@@ -217,6 +217,9 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
     </div>
     <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
     <div class="lvs" id="lvs"></div>
+    <h2 style="margin:30px 0 4px">Real-life driving</h2>
+    <p class="muted" style="margin:0 0 14px">Everyday situations beyond the test: minibus taxis, picking people up and dropping them off, mall car parks and a hospital run. Opens once you pass level 1.</p>
+    <div class="lvs" id="lvs2"></div>
     <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated.</p>
   </section>
 
@@ -445,6 +448,9 @@ function drawBody(c,type,l,w,col,o={}){
   c.fillStyle='#1b2a33';c.fillRect(l-.75,-h+.15,.45,w-.3);
   if(type==='truck'){c.fillStyle='#f1f1ee';rr(c,0,-h,l-cab-.15,w,.15);c.fill();c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=.06;for(let x=.6;x<l-cab-.3;x+=.6){c.beginPath();c.moveTo(x,-h+.1);c.lineTo(x,h-.1);c.stroke()}}
   else{c.fillStyle='#2c2f33';c.fillRect(0,-h*.7,l-cab,w*.7);c.fillStyle='#55595c';c.beginPath();c.arc(1.2,0,.55,0,7);c.fill()}
+ } else if(type==='amb'){
+  c.fillStyle=col;rr(c,0,-h,l,w,.2);c.fill();c.fillStyle='#1b2a33';c.fillRect(l*.8,-h+.12,l*.08,w-.24);c.fillStyle='#d21f2b';c.fillRect(.2,-h,l*.75,.14);c.fillRect(.2,h-.14,l*.75,.14);c.fillStyle='#1f9d55';c.fillRect(l*.35,-.3,.6,.6);
+  const on=(o.t||0)%.4<.2;c.fillStyle=on?'#ff2a2a':'#2a5cff';c.fillRect(l*.7,-h+.2,.25,h-.2);c.fillStyle=on?'#2a5cff':'#ff2a2a';c.fillRect(l*.7,0,.25,h-.2);
  } else {
   const taxi=type==='taxi',bak=type==='bakkie';
   c.fillStyle=col;rr(c,0,-h,l,w,taxi?.25:.5);c.fill();
@@ -523,7 +529,7 @@ function offsetLine(p,off){
 function buildMap(d){
  const N=d.nodes,nn=N.length/2;
  const M={id:d.id,name:d.name,N,roads:[],segs:[],out:[],nb:[],grid:new Map(),segBy:new Map(),J:new Map(),apps:[],zebras:[],sp:[],labels:[],
-  bld:d.bld.map(b=>({p:b.p,v:b.v||0,bb:bbOf(b.p)})),green:d.green.map(g=>({p:g.p,s:g.s,bb:bbOf(g.p)})),water:d.water.map(p=>({p,bb:bbOf(p)}))};
+  poi:(d.poi||[]).map(q=>({k:q[0],n:q[1],x:q[2],y:q[3]})),bld:d.bld.map(b=>({p:b.p,v:b.v||0,bb:bbOf(b.p)})),green:d.green.map(g=>({p:g.p,s:g.s,bb:bbOf(g.p)})),water:d.water.map(p=>({p,bb:bbOf(p)}))};
  for(let i=0;i<nn;i++){M.out.push([]);M.nb.push(new Set())}
  const nodeW=new Float32Array(nn);
  for(const r0 of d.roads){
@@ -636,7 +642,7 @@ function makeRoute(M,D,avoid){
 }
 function routeOf(M,path){const pts=[],cum=[0];for(const n of path)pts.push(M.N[2*n],M.N[2*n+1]);for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(pts[2*i]-pts[2*i-2],pts[2*i+1]-pts[2*i-1]));return{path,pts,cum,len:cum[cum.length-1]}}
 const MAPCACHE={};
-async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fetch('maps/'+id+'.json');if(!r.ok)throw new Error('map');const d=await r.json();return MAPCACHE[id]=buildMap(d)}
+async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fetch('maps/'+id+'.json?v=2');if(!r.ok)throw new Error('map');const d=await r.json();return MAPCACHE[id]=buildMap(d)}
 
 /* ================= game state ================= */
 let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
@@ -648,13 +654,15 @@ function newPlayer(x,y,h){return{x,y,h,v:0,d:0,thr:0,gear:'D',hb:false,th:h}}
 function newRoad(stage,M,code){
  const v=VEH[code],wk=prog().weak||{};
  const S={...stage,ped:Math.min(.9,stage.ped+.15*Math.min(2,wk.ped||0)),trap:Math.min(.9,stage.trap+.15*Math.min(2,(wk.red||0)+(wk.amber||0))),taxi:Math.min(.8,stage.taxi+.1*Math.min(2,wk.follow||0))};
- const rt=makeRoute(M,stage.D,stage.id<6);
+ const plan=stage.real&&(stage.mis||stage.lot)?planReal(M,stage):null;
+ const rt=plan?{s:plan.st.s,fw:plan.st.fw,path:plan.path}:makeRoute(M,stage.D||900,stage.real?true:stage.id<6);
  const s=rt.s,fw=rt.fw,ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,sx=fw?s.ax:s.bx,sy=fw?s.ay:s.by,t=Math.min(6,s.len*.3),off=laneOff(s.r,0);
  const h=Math.atan2(uy,ux),P=newPlayer(sx+ux*t-uy*off,sy+uy*t+ux*off,h);P.x-=Math.cos(h)*(v.len/2-v.ro);P.y-=Math.sin(h)*(v.len/2-v.ro);P.th=h;
  if(v.trailer){P.x+=ux*4;P.y+=uy*4}
  for(const z of M.zebras){z.roll=false;z.ps=null}
  for(const cl of M.clusters){cl.off=R()*29;cl.trapped=false}
- const g={mode:'road',S,M,v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},ai:[],peds:[],route:routeOf(M,rt.path),ri:0,cam:{x:P.x,y:P.y,h,z:8},cd:{},tm:{},toasts:[],spawnT:0,started:false,laneArrive:null};
+ const g={mode:'road',S,M,v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},ai:[],peds:[],route:routeOf(M,rt.path),ri:0,cam:{x:P.x,y:P.y,h,z:8},cd:{},tm:{},toasts:[],spawnT:0,started:false,laneArrive:null,hail:[],trail:[]};
+ if(plan){g.mis=plan.mis||null;g.dest=plan.dest||null}else if(stage.lot){const e=rt.path[rt.path.length-1];g.dest={name:stage.lot==='mall'?'the shopping centre':'the hospital',kind:stage.lot,x:M.N[2*e],y:M.N[2*e+1]}}
  return g;
 }
 function spawnAI(){
@@ -688,7 +696,11 @@ function aiStep(a,dt){
    if(ty==='t'&&!a.stopped.has(to)&&line>-.5){want=Math.min(want,brakeTo(line-.3));if(a.v<.3&&line<3){a.wait+=dt;if(a.wait>1.3){a.stopped.add(to);a.wait=0}}}
    else if(ty==='g'&&line>-.5)want=Math.min(want,Math.max(4,brakeTo(line)))}
  }
- if(a.type==='taxi'){if(a.stopT>0){a.stopT-=dt;want=0;a.hz=true}else{a.hz=false;if(rem>25&&a.t>8&&R()<dt*.05)a.stopT=4+R()*3}}
+ if(a.type==='taxi'){a.pull=a.pull||0;a.cool=(a.cool||0)-dt;
+  if(!a.hail&&a.stopT<=0&&a.cool<=0&&a.k===0&&rem>45&&a.t>5&&R()<dt*(G.S.hail||.05)){const ht=a.t+24+R()*22;if(ht<s.len-10){const o=r.W/2+1.1,ax0=fw?s.ax:s.bx,ay0=fw?s.ay:s.by,h={x:ax0+ux*ht-uy*o,y:ay0+uy*ht+ux*o,s,t:ht};a.hail=h;G.hail.push(h)}}
+  if(a.hail){if(a.s!==a.hail.s){a.hail.gone=true;a.hail=null}else{const d=a.hail.t-a.t;want=Math.min(want,brakeTo(Math.max(0,d)));if(d<28)a.pull=Math.min(1,a.pull+dt*1.1);if(d<1.5&&a.v<.5){a.stopT=3+R()*4;a.hail.board=true;a.hail.taxi=a;a.hail=null;a.hzOn=R()<.35}}}
+  if(a.stopT>0){a.stopT-=dt;want=0;a.pull=Math.min(1,a.pull+dt);a.hz=!!a.hzOn;if(a.stopT<=0){a.cool=25;a.ind=R()<.3?1:0;a.hz=false}}
+  else if(!a.hail){a.pull=Math.max(0,a.pull-dt*.7);if(a.pull===0)a.ind=0}}
  const fx=Math.cos(a.h),fy=Math.sin(a.h);
  const chk=(ox,oy,ol,ov)=>{const rx=ox-a.x,ry=oy-a.y,al=rx*fx+ry*fy;if(al<=0||al>45)return;if(Math.abs(-rx*fy+ry*fx)>1.9)return;want=Math.min(want,Math.max(0,ov)+brakeTo(al-(ol+a.l)/2-2.5))};
  for(const o of G.ai)if(o!==a)chk(o.x,o.y,o.l,o.v*Math.cos(o.h-a.h));
@@ -698,7 +710,7 @@ function aiStep(a,dt){
  a.brk=want<a.v-.3||a.v<.2;
  a.t+=a.v*dt;
  while(a.t>a.s.len){if(!a.next){a.dead=true;return}a.t-=a.s.len;a.s=a.next.s;a.fw=a.next.fw;a.next=null;const nr=a.s.r;a.k=Math.min(a.k,(nr.o?nr.lanes:nr.dirL)-1);if(!a.next){const t2=a.fw?a.s.b:a.s.a,f2=a.fw?a.s.a:a.s.b;a.next=chooseNext(a,t2,f2,a.fw?a.s.ux:-a.s.ux,a.fw?a.s.uy:-a.s.uy)}}
- s=a.s;fw=a.fw;const u2=fw?s.ux:-s.ux,v2=fw?s.uy:-s.uy,ax=fw?s.ax:s.bx,ay=fw?s.ay:s.by,off=laneOff(s.r,a.k)+(a.hz?.6:0);
+ s=a.s;fw=a.fw;const u2=fw?s.ux:-s.ux,v2=fw?s.uy:-s.uy,ax=fw?s.ax:s.bx,ay=fw?s.ay:s.by,off=laneOff(s.r,a.k)+(a.pull||0)*Math.max(.2,s.r.lw/2-a.w/2-.15);
  a.x=ax+u2*a.t-v2*off;a.y=ay+v2*a.t+u2*off;a.h+=wrap(Math.atan2(v2,u2)-a.h)*Math.min(1,dt*7);
 }
 function crossTraffic(A){
@@ -707,7 +719,7 @@ function crossTraffic(A){
 
 /* ================= road update ================= */
 function roadUpdate(dt){
- const P=G.P,v=G.v,S=G.S,M=G.M,k=G.keys;G.t+=dt;
+ const P=G.P,v=G.v,S=G.S,M=G.M,k=G.keys;G.t+=dt;if(G.ind===-1)G.indLT=G.t;else if(G.ind===1)G.indRT=G.t;
  if(G.failed){G.endT-=dt;P.v*=.9;if(G.endT<=0)finish();return}
  const steerIn=(k.left?1:0)-(k.right?1:0);
  let assist=null;
@@ -727,7 +739,10 @@ function roadUpdate(dt){
  // one-way and keep left
  if(loc&&loc.dist<loc.s.r.W/2+1&&P.v>1){const r=loc.s.r;
   if(r.o&&!loc.fw&&!G.nearJ){G.tm.ow=(G.tm.ow||0)+dt;if(G.tm.ow>1.2)fail('oneway','Drove the wrong way down a one-way street')}else G.tm.ow=0;
-  if(!r.o&&!G.nearJ&&loc.latT<-.5){G.tm.ws=(G.tm.ws||0)+dt;if(G.tm.ws>6)fail('wrongside','Drove on the wrong side of the road');else if(G.tm.ws>2.5&&cool('ws',6))pen('wrongside',5,'On the wrong side of the road: keep left')}else G.tm.ws=0;
+  const passing=G.ai.some(a=>a.v<.6&&Math.hypot(a.x-c.x,a.y-c.y)<30);
+  if(!r.o&&!G.nearJ&&loc.latT<-.5){if(!G.wsIn){G.wsIn=true;if(passing){if(G.ind!==1&&G.t-(G.indRT??-99)>3)pen('passsig',3,'Did not indicate before pulling out to pass');if(G.t-G.lastObs>5)pen('obs',3,'No mirror check before pulling out to pass')}}
+   G.tm.ws=(G.tm.ws||0)+dt*(passing?.35:1);if(G.tm.ws>6)fail('wrongside','Drove on the wrong side of the road');else if(G.tm.ws>2.5&&cool('ws',6))pen('wrongside',5,'On the wrong side of the road: keep left')}else{G.tm.ws=0;G.wsIn=false}
+  if(r.edge&&!G.nearJ&&loc.latT+v.wid/2>r.W/2-.15){G.tm.sh=(G.tm.sh||0)+dt;if(G.tm.sh>.8&&cool('shoulder',10))pen('shoulder',3,'Drove over the yellow edge line')}else G.tm.sh=0;
  }
  // lane changes
  if(loc&&!G.nearJ&&P.v>2&&loc.dist<loc.s.r.W/2){const r=loc.s.r,lanes=r.o?r.lanes:r.dirL;
@@ -773,6 +788,8 @@ function roadUpdate(dt){
  // AI
  G.spawnT-=dt;if(G.spawnT<=0){G.spawnT=.3;if(G.ai.length<S.ai)spawnAI()}
  for(const a of G.ai)aiStep(a,dt);
+ for(const h of G.hail){h.age=(h.age||0)+dt;if(h.board&&h.taxi){h.bt=(h.bt||0)+dt;const dx=h.taxi.x-h.x,dy=h.taxi.y-h.y,d=Math.hypot(dx,dy);if(d>.4){h.x+=dx/d*1.3*dt;h.y+=dy/d*1.3*dt}}}
+ G.hail=G.hail.filter(h=>!h.gone&&!(h.board&&h.bt>2.4)&&h.age<120&&Math.hypot(h.x-c.x,h.y-c.y)<300);
  G.ai=G.ai.filter(a=>!a.dead&&Math.hypot(a.x-c.x,a.y-c.y)<320&&a.life<300);
  // pedestrians
  for(const z of M.zebras){const rx=z.x-f.x,ry=z.y-f.y,dd=Math.hypot(rx,ry);if(dd>150){z.roll=false;z.ps=null;continue}
@@ -786,19 +803,24 @@ function roadUpdate(dt){
  for(const a of G.ai){if(Math.hypot(a.x-c.x,a.y-c.y)>30)continue;const ac=circles({x:a.x-Math.cos(a.h)*a.l/2,y:a.y-Math.sin(a.h)*a.l/2,h:a.h},{ro:0,len:a.l,wid:a.w});
   if(pc.some(p=>ac.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<p[2]+q[2]-.1))){fail('crash','Collided with another vehicle');break}}
  for(const p of G.peds)if(pc.some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<q[2]+.35))fail('crash','Hit a pedestrian');
+ for(const p of G.hail)if(pc.some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<q[2]+.35))fail('crash','Hit a pedestrian');
  // route
  const rt=G.route,rp=rt.pts;let bd=1e9,bk=G.ri,bt=0;
  for(let i=Math.max(0,G.ri-2);i<Math.min(rt.path.length-1,G.ri+12);i++){const ax=rp[2*i],ay=rp[2*i+1],dx=rp[2*i+2]-ax,dy=rp[2*i+3]-ay,L=Math.hypot(dx,dy)||1,t=clamp(((c.x-ax)*dx+(c.y-ay)*dy)/L,0,L),d=Math.hypot(c.x-ax-dx/L*t,c.y-ay-dy/L*t);if(d<bd-.5){bd=d;bk=i;bt=t}}
  if(bd<22){G.ri=bk;G.rt=bt}
  G.remain=rt.len-(rt.cum[G.ri]+(G.rt||0));
  if(bd>20&&va>.5){G.tm.or=(G.tm.or||0)+dt;if(G.tm.or>1.5){G.tm.or=0;reroute()}}else G.tm.or=0;
- if(G.remain<16&&va<.4)finish();
+ {const tr=G.trail,l=tr[tr.length-1];if(!l||Math.hypot(l[0]-c.x,l[1]-c.y)>1.5){tr.push([c.x,c.y,P.h]);if(tr.length>220){tr.shift();if(G.amb&&G.amb.ph==='chase')G.amb.k--}}}
+ if(S.amb)ambUpdate(dt,c,va,loc);
+ if(G.mis){misUpdate(dt,c,va,loc);if(G.mis.endT!=null){G.mis.endT-=dt;if(G.mis.endT<=0){finish();return}}}
+ else if(S.lot){if(G.remain<24){enterLot();return}}
+ else if(G.remain<16&&va<.4)finish();
  // camera
  const z=(v.key==='C1'||v.key==='EC'?.8:1)*(9-4.4*clamp(va/28,0,1));
  G.cam.z+=(z-G.cam.z)*Math.min(1,dt*1.5);G.cam.x=c.x;G.cam.y=c.y;G.cam.h+=wrap(P.h-G.cam.h)*Math.min(1,dt*4);
 }
 function reroute(){
- const M=G.M,loc=G.loc;if(!loc)return;const to=loc.fw?loc.s.b:loc.s.a,from=loc.fw?loc.s.a:loc.s.b,dest=G.route.path[G.route.path.length-1];
+ const M=G.M,loc=G.loc;if(!loc)return;if(G.mis&&G.mis.list[G.mis.i]){routeToStop(G.mis.list[G.mis.i]);toast('Route recalculated',0);return}const to=loc.fw?loc.s.b:loc.s.a,from=loc.fw?loc.s.a:loc.s.b,dest=G.route.path[G.route.path.length-1];
  const {dist,prev}=dij(M,to,false);if(!isFinite(dist[dest])){toast('Turn around safely when you can',0);return}
  G.route=routeOf(M,[from,...pathTo(prev,to,dest)]);G.ri=0;toast('Route recalculated',0);
 }
@@ -807,8 +829,225 @@ function gps(){
  for(let k=G.ri+1;k<p.length-1;k++){if(!M.J.has(p[k]))continue;
   const a=Math.atan2(N[2*p[k]+1]-N[2*p[k-1]+1],N[2*p[k]]-N[2*p[k-1]]),b=Math.atan2(N[2*p[k+1]+1]-N[2*p[k]+1],N[2*p[k+1]]-N[2*p[k]]),d=wrap(b-a);
   if(Math.abs(d)>.6){const s=M.segBy.get(p[k]+','+p[k+1]);return{dir:d>0?'left':'right',dist:Math.max(0,rt.cum[k]-(rt.cum[G.ri]+(G.rt||0))),name:s&&s.r.name}}}
- return{dir:'end',dist:Math.max(0,G.remain||0)};
+ const mst=G.mis&&G.mis.list[G.mis.i];return{dir:'end',dist:Math.max(0,(G.remain||0)-(mst?mst.after:0))};
 }
+
+/* ================= real-life driving ================= */
+const REAL=[
+ {id:11,real:1,name:'Minibus taxis',D:1000,ai:15,ped:.45,trap:.3,taxi:.55,hail:.14,desc:'Taxis pull over for passengers, stop without warning and pull out without indicating. Keep your distance and pass them safely.'},
+ {id:12,real:1,name:'Pick up a friend',ai:10,ped:.4,trap:.25,taxi:.35,hail:.06,mis:'pick',desc:'Pick up a friend outside a real shop, then drop them off somewhere else. The examiner watches how you pull over and pull away.'},
+ {id:13,real:1,name:'Trip to the mall',ai:12,ped:.45,trap:.3,taxi:.35,hail:.06,lot:'mall',desc:'Drive to a real mall, through the boom gate and into a parking bay. Watch for trolleys, speed humps and one-way arrows.'},
+ {id:14,real:1,name:'Hospital run',ai:12,ped:.4,trap:.3,taxi:.3,hail:.05,lot:'hosp',amb:1,desc:'Take Gogo to hospital. Give way to an ambulance on the way, drop her at the entrance, then park.'}
+];
+const stageById=id=>STAGES.find(s=>s.id===+id)||REAL.find(s=>s.id===+id);
+const FRIENDS=['Thandi','Sipho','Lerato','Ayanda','Pieter','Fatima','Kagiso','Zanele','Mandla','Ruan','Priya','Lindiwe','Bongani','Naledi'];
+const OKROAD=r=>/^(residential|tertiary|secondary|unclassified|living)/.test(r.h)&&!r.h.endsWith('_link');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startSeg(M){for(let k=0;k<300;k++){const s=pick(M.segs),r=s.r;if(!/^(residential|tertiary|secondary|unclassified|primary|living)/.test(r.h)||r.h.endsWith('_link'))continue;if(Math.hypot((s.ax+s.bx)/2,(s.ay+s.by)/2)>500||s.len<14)continue;const fw=r.o?true:R()<.5;return{s,fw,from:fw?s.a:s.b,to:fw?s.b:s.a}}return null}
+function nearSeg(M,x,y,maxD,ok){let best=null,bd=maxD;for(const s of M.segs){if(!ok(s))continue;const t=clamp((x-s.ax)*s.ux+(y-s.ay)*s.uy,0,s.len),d=Math.hypot(s.ax+s.ux*t-x,s.ay+s.uy*t-y);if(d<bd){bd=d;best={s,t,d}}}return best}
+function stopOn(M,poi){
+ const n=nearSeg(M,poi.x,poi.y,90,s=>OKROAD(s.r)&&!s.r.edge&&s.len>=46);if(!n)return null;const s=n.s,r=s.r;
+ const cross=s.ux*(poi.y-s.ay)-s.uy*(poi.x-s.ax),fw=r.o?true:cross>=0;
+ const Ja=M.J.get(s.a),Jb=M.J.get(s.b),lo=Math.max(18,(Ja?Ja.r:0)+14),hi=s.len-Math.max(18,(Jb?Jb.r:0)+14);if(hi<lo)return null;
+ const ta=clamp(n.t,lo,hi),px=s.ax+s.ux*ta,py=s.ay+s.uy*ta;
+ if(M.zebras.some(z=>Math.hypot(z.x-px,z.y-py)<22))return null;
+ if((M.poi||[]).some(q=>q.k==='stop'&&Math.hypot(q.x-px,q.y-py)<20))return null;
+ const ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,nx=-uy,ny=ux,W=r.W,e=W/2;
+ const bay=[px-ux*6+nx*(e-2.4),py-uy*6+ny*(e-2.4),px+ux*6+nx*(e-2.4),py+uy*6+ny*(e-2.4),px+ux*6+nx*e,py+uy*6+ny*e,px-ux*6+nx*e,py-uy*6+ny*e];
+ return{s,fw,from:fw?s.a:s.b,to:fw?s.b:s.a,t:fw?ta:s.len-ta,after:fw?s.len-ta:ta,x:px,y:py,ux,uy,kx:px+nx*(e+1.1),ky:py+ny*(e+1.1),W,bay,name:poi.n};
+}
+function stopsOf(M){if(M.stops)return M.stops;const pl=(M.poi||[]).filter(q=>q.n&&q.k!=='stop');const out=[];const seen=new Set();for(const q of shuffle(pl)){if(seen.has(q.n))continue;const s=stopOn(M,q);if(s){out.push(s);seen.add(q.n)}}
+ if(out.length<8){const gen=['the spaza shop','the tuck shop','the church','the hair salon','the tavern','the community hall','the corner shop','the school gate','the clinic gate','the shisanyama','the car wash','the library'];const bs=shuffle(M.bld.filter(b=>{const w=b.bb[2]-b.bb[0],h=b.bb[3]-b.bb[1];return w*h>120&&w*h<4000}));let gi=0;for(const b of bs){if(out.length>=14||gi>=gen.length)break;const s=stopOn(M,{k:'place',n:gen[gi],x:(b.bb[0]+b.bb[2])/2,y:(b.bb[1]+b.bb[3])/2});if(s&&!out.some(o=>Math.hypot(o.x-s.x,o.y-s.y)<120)){out.push(s);gi++}}}
+ return M.stops=out}
+function fallbackPOI(M,kind){let best=null,ba=0;for(const b of M.bld){const p=b.p;let A=0;for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;A+=p[i]*p[j+1]-p[j]*p[i+1]}A=Math.abs(A)/2;if(A>ba&&Math.hypot(b.bb[0],b.bb[1])<700){ba=A;best=b}}
+ const x=best?(best.bb[0]+best.bb[2])/2:0,y=best?(best.bb[1]+best.bb[3])/2:0;return{k:kind,n:kind==='mall'?'the shopping centre':'the hospital',x,y}}
+function planReal(M,L){
+ const poi=M.poi||[];
+ for(let tries=0;tries<40;tries++){
+  const st=startSeg(M);if(!st)break;const {dist,prev}=dij(M,st.to,true);
+  if(L.mis==='pick'){
+   const all=stopsOf(M),c1=all.filter(x=>x.s!==st.s&&dist[x.from]>220&&dist[x.from]<850),S1=pick(c1);if(!S1)continue;
+   const d2=dij(M,S1.to,true),c2=all.filter(x=>x.s!==S1.s&&x.name!==S1.name&&d2.dist[x.from]>220&&d2.dist[x.from]<900),S2=pick(c2);if(!S2)continue;
+   const who=pick(FRIENDS),A={...S1,type:'pick',who},B={...S2,type:'drop',who};
+   return{st,path:[st.from,...pathTo(prev,st.to,S1.from),S1.to],mis:{who,list:[A,B],i:0,ph:'go'}};
+  }
+  if(L.lot){
+   const kinds=L.lot==='mall'?['mall']:['hosp','clinic'];let cands=poi.filter(q=>kinds.includes(q.k));
+   if(L.lot==='hosp'&&cands.some(q=>q.k==='hosp'))cands=cands.filter(q=>q.k==='hosp');
+   if(!cands.length)cands=[fallbackPOI(M,L.lot)];
+   const D=pick(cands),n=nearSeg(M,D.x,D.y,300,s=>OKROAD(s.r)||/^(primary|secondary|tertiary)$/.test(s.r.h));if(!n)continue;
+   const node=[n.s.a,n.s.b].sort((a,b)=>Math.hypot(M.N[2*a]-D.x,M.N[2*a+1]-D.y)-Math.hypot(M.N[2*b]-D.x,M.N[2*b+1]-D.y))[0];
+   if(!(dist[node]>(tries<30?(L.amb?600:380):150)&&dist[node]<1900))continue;
+   return{st,path:[st.from,...pathTo(prev,st.to,node)],dest:{name:D.n||(L.lot==='mall'?'the mall':'the hospital'),x:D.x,y:D.y,kind:L.lot}};
+  }
+ }
+ return null;
+}
+function routeToStop(st){
+ const M=G.M,loc=G.loc;if(!loc)return;
+ const pos=loc.s===st.s&&loc.fw===st.fw?(st.fw?loc.t:st.s.len-loc.t):null;
+ if(pos!=null&&pos<st.t-5){G.route=routeOf(M,[st.from,st.to]);G.ri=0;G.rt=pos;return}
+ const to=loc.fw?loc.s.b:loc.s.a,from=loc.fw?loc.s.a:loc.s.b,{dist,prev}=dij(M,to,false);if(!isFinite(dist[st.from]))return;
+ G.route=routeOf(M,[from,...pathTo(prev,to,st.from),st.to]);G.ri=0;
+}
+const progressOf=()=>G.route.cum[G.ri]+(G.rt||0);
+function routeAt(s){const rt=G.route,cm=rt.cum;if(s<0)s=0;if(s>=rt.len)return null;let i=0;while(i<cm.length-2&&cm[i+1]<s)i++;const p=rt.pts,L=cm[i+1]-cm[i]||1,f=(s-cm[i])/L,ux=(p[2*i+2]-p[2*i])/L,uy=(p[2*i+3]-p[2*i+1])/L;return[p[2*i]+(p[2*i+2]-p[2*i])*f,p[2*i+1]+(p[2*i+3]-p[2*i+1])*f,ux,uy]}
+function misText(g){const m=g.mis;if(m){const st=m.list[m.i];if(!st)return'';if(m.ph==='board')return st.type==='pick'?`${m.who} is getting in…`:`${m.who} is getting out…`;if(m.ph==='leave')return'Mirrors, blind spot, signal right, then pull away';return st.type==='pick'?`Pick up ${m.who} outside ${st.name}`:`Drop ${m.who} at ${st.name}`}
+ if(g.dest)return g.dest.kind==='hosp'?`Take Gogo to ${g.dest.name}`:`Drive to ${g.dest.name}`;return''}
+function misUpdate(dt,c,va,loc){
+ const m=G.mis,st=m.list[m.i],v=G.v;if(!st)return;
+ const onSeg=loc&&loc.s===st.s&&loc.fw===st.fw,pos=onSeg?(st.fw?loc.t:st.s.len-loc.t):null,rel=pos==null?null:pos-st.t;
+ if(m.ph==='go'){
+  if(onSeg&&rel>25&&!m.passed){m.passed=true;toast(`You drove past ${st.type==='pick'?m.who:st.name}. Go round the block.`,0);routeToStop(st)}
+  if(!onSeg)m.passed=false;
+  const blocked=G.ai.some(a=>a.v<.5&&Math.hypot(a.x-c.x,a.y-c.y)<10&&((a.x-c.x)*Math.cos(G.P.h)+(a.y-c.y)*Math.sin(G.P.h))>0&&a.type!=='amb');
+  if(onSeg&&Math.abs(rel)<30&&va<.15&&!blocked){m.still=(m.still||0)+dt}else m.still=0;
+  if(m.still>1.2){
+   const gap=st.W/2-(loc.latT+v.wid/2),M=G.M;
+   if(Math.abs(rel)>9)pen('stopspot',2,`Stopped ${Math.round(Math.abs(rel))} m from the ${st.type==='pick'?'pick-up':'drop-off'} point`);
+   for(const n of [st.s.a,st.s.b]){const J=M.J.get(n);if(J&&Math.hypot(J.x-c.x,J.y-c.y)<J.r+8){pen('stopjunc',5,'Stopped too close to an intersection');break}}
+   if(M.zebras.some(z=>Math.hypot(z.x-c.x,z.y-c.y)<12))pen('stopcross',5,'Stopped on or next to a pedestrian crossing');
+   if((M.poi||[]).some(q=>q.k==='stop'&&Math.hypot(q.x-c.x,q.y-c.y)<15))pen('stopbus',4,'Stopped in a bus or taxi stop');
+   if(gap>.8)pen('kerbfar',3,'Stopped too far from the kerb');
+   if(G.t-(G.indLT??-99)>6)pen('pullsig',3,'Did not indicate left before pulling over');
+   if(G.t-G.lastObs>10)pen('pullobs',3,'No mirror check before pulling over');
+   m.ph='board';m.bt=0;const fx=Math.cos(G.P.h),fy=Math.sin(G.P.h),door=[c.x-fy*(v.wid/2+.35),c.y+fx*(v.wid/2+.35)];
+   m.ped=st.type==='pick'?{x:st.kx,y:st.ky,tx:door[0],ty:door[1]}:{x:door[0],y:door[1],tx:door[0]-fy*3,ty:door[1]+fx*3};
+  }
+ } else if(m.ph==='board'){
+  m.bt+=dt;const p=m.ped,dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>.1){p.x+=dx/d*Math.min(d,1.4*dt);p.y+=dy/d*Math.min(d,1.4*dt)}
+  if(va>.3&&!m.moved){m.moved=true;pen('boardmove',10,`Moved off while ${m.who} was getting ${st.type==='pick'?'in':'out'}`)}
+  if(m.bt>3.2){m.ph='leave';m.ped=st.type==='drop'?{x:p.x,y:p.y,tx:p.x,ty:p.y,fade:2}:null;toast(st.type==='pick'?`${m.who} is in. Pull away safely.`:`${m.who} is out. Pull away safely.`,0);m.moved=false}
+ } else if(m.ph==='leave'){
+  if(m.ped&&m.ped.fade){m.ped.fade-=dt;if(m.ped.fade<=0)m.ped=null}
+  if(va>.3){
+   if(G.t-G.lastObs>4)pen('pulloffobs',5,'No blind-spot check before pulling away from the kerb');
+   if(G.ind!==1&&G.t-(G.indRT??-99)>3)pen('pulloffsig',3,'Did not indicate right before pulling away');
+   G.laneArrive=G.t;m.i++;m.ph='go';m.still=0;m.passed=false;
+   if(m.i>=m.list.length){m.endT=2}else{routeToStop(m.list[m.i]);toast(`Now take ${m.who} to ${m.list[m.i].name}`,0)}
+  }
+ }
+}
+function ambUpdate(dt,c,va,loc){
+ const tr=G.trail,rt=G.route;
+ if(!G.amb){if(!G.ambDone&&tr.length>60&&G.remain<rt.len*.8&&G.remain>Math.min(320,rt.len*.4)&&!G.nearJ)G.amb={k:tr.length-58,ph:'chase',v:Math.max(13,va+6),l:5.6,w:2.0,type:'amb',col:'#f7f7f2',warn:false,wait:0,yt:0};return}
+ const A=G.amb;
+ if(A.ph==='chase'){
+  A.k=Math.min(tr.length-7,A.k+A.v*dt/1.5);
+  const i=clamp(Math.floor(A.k),0,tr.length-1),fr=A.k-i,a=tr[i],b=tr[Math.min(tr.length-1,i+1)];A.x=a[0]+(b[0]-a[0])*fr;A.y=a[1]+(b[1]-a[1])*fr;A.h=(b[0]!==a[0]||b[1]!==a[1])?Math.atan2(b[1]-a[1],b[0]-a[0]):a[2];
+  const d=Math.hypot(A.x-c.x,A.y-c.y);
+  if(d<70&&!A.warn){A.warn=true;toast('Ambulance with siren behind you: move left, slow down or stop',0)}
+  if(d<35){A.wait+=dt;const kerb=loc?loc.s.r.W/2-(loc.latT+G.v.wid/2):9,yielding=va<1||(kerb<1.1&&va<7);
+   if(yielding)A.yt+=dt;else A.yt=Math.max(0,A.yt-dt*.5);
+   if(A.yt>1.2){A.ph='pass';toast('Good: you gave way to the ambulance',0)}
+   else if(A.wait>8){pen('emerg',10,'Did not give way to the ambulance');A.ph='pass'}
+   if(A.ph==='pass')A.s=progressOf()-9}
+ } else {
+  A.s+=14*dt;const p=routeAt(A.s);if(!p||A.s>progressOf()+170){G.amb=null;G.ambDone=true;return}
+  const side=Math.min(1,(A.s-(progressOf()-9))/6);A.x=p[0]+p[3]*2.2*side;A.y=p[1]-p[2]*2.2*side;A.h=Math.atan2(p[3],p[2]);
+ }
+}
+function enterLot(){
+ const kind=G.S.lot,v=G.v,big=v.type==='truck'||v.type==='artic',name=G.dest?G.dest.name:'the car park';
+ G.mode='yard';G.list=[big?'alley':kind];G.yi=0;G.cam={x:0,y:0,h:Math.PI/2,z:10};G.ind=0;G.amb=null;G.place=name;G.S={lot:kind};G.c3=null;
+ loadMan();G.Y.still=0;
+ if(big)G.Y.text=`Reverse into the ${kind==='mall'?'loading bay':'goods delivery bay'} at ${name}. Stop fully inside without touching a pole or line.`;
+ $('stage').classList.add('yardm');toast(`You have arrived at ${name}`,0);
+}
+function lot(Y,v,kind){
+ const hosp=kind==='hosp',bw=2.6,dep=5.2,X0=3.6,X1=X0+dep,Y0=2,n=22,top=Y0+n*bw,gy=-34;
+ Y.X0=X0;Y.X1=X1;Y.follow=true;Y.lines=[];Y.kerbs=[];Y.poles=[];Y.cones=[];Y.allowed=0;
+ Y.walls=[[-X0,-58,-X0,0],[X0,-58,X0,0],[-X1-.3,0,-X0,0],[X0,0,X1+.3,0],[-X1-.3,0,-X1-.3,top+3],[X1+.3,0,X1+.3,top+3],[-X1-.3,top+3,X1+.3,top+3]];
+ Y.bounds=[-14,-58,14,top+6];
+ const gr=[],rect=(a,b,c2,d,col)=>gr.push({p:[a,b,c2,b,c2,d,a,d],c:col});
+ rect(-X0,-58,X0,0,'#5a5d61');rect(-X1-.3,0,X1+.3,top+3,'#5a5d61');
+ for(let y=-56;y<-2;y+=4)rect(-.07,y,.07,y+2,'#f4f4f0');
+ const bays=[];for(const side of [-1,1]){const xa=side<0?-X1:X0,xb=side<0?-X0:X1;for(let i=0;i<n;i++){const y0=Y0+i*bw;bays.push({x0:xa,x1:xb,y0,y1:y0+bw,side,i});rect(xa,y0-.06,xb,y0+.06,'#f4f4f0')}rect(xa,top-.06,xb,top+.06,'#f4f4f0')}
+ const arrow=(x,y)=>gr.push({p:[x-.25,y-1.6,x+.25,y-1.6,x+.25,y,x+.7,y,x,y+1.2,x-.7,y,x-.25,y],c:'#f4f4f0'});
+ arrow(-1.8,-52);arrow(-1.8,-24);for(const y of [9,27,47])arrow(0,y);
+ const zy=Y0+bw*10;for(let x=-3.3;x<3.3;x+=1)rect(x,zy,x+.5,zy+3,'#f4f4f0');Y.zebra=[zy,zy+3];
+ Y.humps=hosp?[19]:[-26,19];for(const hy of Y.humps){rect(-X0,hy-.25,X0,hy+.25,'#e2b800');for(let x=-X0;x<X0;x+=.8)rect(x,hy-.25,x+.4,hy+.25,'#202020')}
+ Y.texts=[];
+ if(hosp){Y.amb=bays.filter(b=>b.side>0&&b.i<3);for(const b of Y.amb){rect(b.x0,b.y0+.06,b.x1,b.y1-.06,'#9c8420');for(let k=0;k<3;k++)rect(b.x0+.4+k*1.6,b.y0+.4,b.x0+1.1+k*1.6,b.y1-.4,'#e2b800')}
+  Y.drop={x0:-X0,x1:0,y0:-22,y1:-9,done:false};rect(-X0+.1,-22,-.15,-9,'#2f7a4f');Y.texts.push({x:-1.8,y:-15.5,t:'DROP-OFF'},{x:X0+dep/2,y:Y0+bw*1.5,t:'AMBULANCE'})}
+ const free=bays.filter(b=>b.i>=12&&b.i<=19&&!(Y.amb||[]).includes(b)),T=pick(free);Y.target=T;
+ rect(T.x0+.12,T.y0+.12,T.x1-.12,T.y1-.12,'rgba(62,224,110,.35)');Y.texts.push({x:(T.x0+T.x1)/2,y:(T.y0+T.y1)/2,t:'PARK'});
+ Y.cars=[];const cols=['#e8e8e8','#c0c4c8','#1d1f22','#b3262e','#2a5ca8','#d9d2c3','#8a8f94'];
+ for(const b of bays){if(b===T)continue;if(Y.amb&&Y.amb.includes(b)){if(b.i===1)Y.cars.push({x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,h:Math.PI,l:5.6,w:2.0,col:'#f7f7f2',type:'amb'});continue}
+  if(R()<.62)Y.cars.push({x:(b.x0+b.x1)/2+(R()-.5)*.3,y:(b.y0+b.y1)/2+(R()-.5)*.2,h:(b.side>0?0:Math.PI)+(R()<.35?Math.PI:0),l:4.3,w:1.8,col:pick(cols),type:R()<.15?'bakkie':'car'})}
+ Y.ground=gr;Y.gate={y:gy,x0:-X0,x1:0,open:0,st:0,still:0};Y.peds=[];Y.pedT=3;
+ Y.text=hosp?'Stop at the boom gate. Then stop in the green DROP-OFF zone so Gogo can get out. Keep out of the yellow ambulance bays and park in the green bay. About 10 km/h.'
+  :'Stop at the boom gate to take a ticket. Drive at about 10 km/h, follow the arrows, give way to shoppers and park in the green bay.';
+ Y.goal=()=>{const b=bodies(G.P,v)[0];return b.every(p=>p[0]>T.x0-.05&&p[0]<T.x1+.05&&p[1]>T.y0-.05&&p[1]<T.y1+.05)&&Math.abs(Math.cos(G.P.h))>.95&&(!hosp||Y.drop.done)};
+ Y.upd=lotUpdate;
+ return[-1.8,-48,Math.PI/2];
+}
+function rectOf(o){const fx=Math.cos(o.h),fy=Math.sin(o.h),hl=o.l/2,hw=o.w/2;return[[o.x-fx*hl-fy*hw,o.y-fy*hl+fx*hw],[o.x+fx*hl-fy*hw,o.y+fy*hl+fx*hw],[o.x+fx*hl+fy*hw,o.y+fy*hl-fx*hw],[o.x-fx*hl+fy*hw,o.y-fy*hl-fx*hw]]}
+function polyHit(A,B){for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++)if(segX(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length]))return true;return inPoly(A[0],B)||inPoly(B[0],A)}
+function lotUpdate(dt){
+ const Y=G.Y,P=G.P,v=G.v,f=frontPt(P,v),c=ctr(P,v),va=Math.abs(P.v),polys=bodies(P,v),g=Y.gate;
+ if(g.st===0){if(va<.1&&f.y>g.y-6&&f.y<g.y-.1&&f.x<.6){g.still+=dt;if(g.still>1){g.st=1;toast('Ticket taken. Wait for the boom to lift.',0)}}else g.still=0}
+ if(g.st===1){g.open=Math.min(1,g.open+dt*.8);if(g.open>=1)g.st=2}
+ if(g.st===2&&Math.min(...polys[polys.length-1].map(p=>p[1]))>g.y+2.5)g.st=3;
+ if(g.st===3)g.open=Math.max(0,g.open-dt*.8);
+ if(g.open<.85&&g.st<3&&touches(polys,[g.x0,g.y,g.x1,g.y]))fail('gate','Drove into the boom gate');
+ if(f.y>g.y&&va*3.6>15){G.tm.ls=(G.tm.ls||0)+dt;if(G.tm.ls>1.2&&cool('lotspeed',10))pen('lotspeed',3,'Too fast for a car park: keep to about 10 km/h')}else G.tm.ls=0;
+ Y.hp=Y.hp||{};for(const hy of Y.humps){const was=Y.hp[hy]??f.y;if(was<hy&&f.y>=hy&&va*3.6>12)pen('hump',3,'Went over a speed hump too fast');Y.hp[hy]=f.y}
+ if(c.y>0&&Math.abs(c.x)<Y.X0&&P.v*Math.sin(P.h)<-1.2){G.tm.lw=(G.tm.lw||0)+dt;if(G.tm.lw>1.2&&cool('lotway',10))pen('lotway',5,'Drove against the one-way arrows')}else G.tm.lw=0;
+ for(const l of Y.walls)if(touches(polys,l)){fail('wall','Hit the car park wall');break}
+ for(const o of Y.cars)if(Math.hypot(o.x-c.x,o.y-c.y)<12&&polys.some(q=>polyHit(q,rectOf(o)))){fail('crash','Hit a parked car');break}
+ if(Y.amb&&!Y.ambHit&&polys[0].some(p=>Y.amb.some(b=>p[0]>b.x0+.1&&p[0]<b.x1&&p[1]>b.y0&&p[1]<b.y1))){Y.ambHit=1;pen('ambbay',10,'Drove into an ambulance bay')}
+ const D=Y.drop;
+ if(D&&!D.done){const inside=polys[0].every(p=>p[0]>D.x0-.3&&p[0]<D.x1+.3&&p[1]>D.y0-.6&&p[1]<D.y1+.6);
+  if(inside&&va<.1){D.t=(D.t||0)+dt;if(D.t>.6&&!D.ped){D.ped={x:c.x-1.3,y:c.y,tx:-Y.X0-2.5,ty:c.y+1.5};toast('Gogo is getting out…',0)}if(D.t>3.4){D.done=true;toast('Gogo is out. Now park in the green bay.',0)}}
+  else if(D.ped&&va>.3&&!D.moved){D.moved=1;pen('boardmove',10,'Moved off while Gogo was getting out')}
+  if(!D.ped&&c.y>D.y1+6){D.done=true;pen('dropmiss',10,'Did not stop in the drop-off zone for Gogo')}}
+ if(D&&D.ped){const p=D.ped,dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>.1){p.x+=dx/d*Math.min(d,1.2*dt);p.y+=dy/d*Math.min(d,1.2*dt)}else if(D.done)D.ped=null}
+ // shoppers
+ Y.pedT-=dt;if(Y.pedT<=0&&f.y>-4&&Y.peds.length<3){Y.pedT=4+R()*5;const s=R()<.5?-1:1;
+  if(R()<.5&&f.y<Y.zebra[0]-4)Y.peds.push({x:s*(Y.X1+.6),y:Y.zebra[0]+1.5,vx:-s*1.05,vy:0,tr:R()<.7});
+  else{const yy=f.y+12+R()*12;if(yy<Y0top(Y))Y.peds.push({x:s*(Y.X0+.8),y:yy,vx:-s*1.1,vy:0,tr:R()<.5})}}
+ const fx=Math.cos(P.h),fy=Math.sin(P.h);
+ for(const p of Y.peds){p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(circHit(polys,[p.x,p.y],.4))fail('crash','Hit a pedestrian');
+  if(!p.warned&&Math.abs(p.x)<Y.X0+.3&&va>1.2){const rx=p.x-f.x,ry=p.y-f.y,al=P.v>=0?rx*fx+ry*fy:-(rx*fx+ry*fy),lt=Math.abs(-rx*fy+ry*fx);if(al>-.5&&al<5&&lt<2.4){p.warned=1;pen('lotped',5,'Did not give way to a pedestrian in the car park')}}}
+ Y.peds=Y.peds.filter(p=>Math.abs(p.x)<Y.X1+2);
+}
+const Y0top=Y=>Y.bounds[3]-8;
+Object.assign(TIPS,{
+ passsig:'To pass a stopped taxi: check your mirrors and blind spot, signal right, and pull out only when the road is clear.',
+ shoulder:'The yellow line marks the edge of the road. Do not drive over it to get past traffic.',
+ pullsig:'Before pulling over: check your mirrors, signal left, then ease over and stop close to and parallel with the kerb.',
+ pullobs:'Check your mirrors before you slow down and pull over, so you know who is behind you.',
+ stopjunc:'Never stop close to an intersection. Other drivers cannot see past you and turning traffic may hit you.',
+ stopcross:'Never stop on or next to a pedestrian crossing. It blocks pedestrians and hides them from other drivers.',
+ stopbus:'Bus and taxi stops are for buses and taxis. Find a legal spot further along.',
+ kerbfar:'Stop close to the kerb, within about half a metre, so you do not block the lane.',
+ stopspot:'Plan ahead so you stop right next to the person you are picking up.',
+ boardmove:'Keep the car still until your passenger is fully in or out and the door is closed.',
+ pulloffobs:'Before pulling away from the kerb: mirrors, then a look over your right shoulder for the blind spot.',
+ pulloffsig:'Signal right before you pull away from the kerb so traffic behind knows what you are doing.',
+ emerg:'When an ambulance, fire engine or police car comes with lights and siren, move left, slow down or stop safely, and let it pass.',
+ hump:'Cross speed humps slowly. In a car park, keep to about 10 km/h.',
+ lotspeed:'Car parks are full of people walking between cars. Keep to about 10 km/h.',
+ lotway:'Follow the arrows painted in car parks. Driving against them can cause a head-on collision.',
+ lotped:'Shoppers, trolleys and children appear between parked cars. Go slowly and give way.',
+ ambbay:'Ambulance bays must stay clear at all times, even for a moment.',
+ dropmiss:'At a hospital, use the drop-off zone so your passenger does not have to walk through traffic.',
+ gate:'Stop at the boom gate and wait for it to lift fully before you drive on.',
+ wall:'In a car park, go slowly and check your mirrors so you keep clear of walls and pillars.'
+});
+Object.assign(YNAME,{mall:'Mall car park',hosp:'Hospital car park'});
+function realBrief(L,v,m){const big=v.type==='truck'||v.type==='artic';
+ const marks={11:['Keeping a safe following distance behind taxis that stop suddenly','Passing a stopped taxi: mirrors, signal right, and only pull out when the road is clear','Staying off the yellow edge line','Everything from the road levels: robots, stop streets, speed, keeping left'],
+  12:['Mirrors and signal left before pulling over','Stopping close to the kerb, away from intersections, crossings and bus or taxi stops','Keeping still while your friend gets in or out','Blind spot and signal right before pulling away'],
+  13:big?['Following the directions to the mall','Reversing into the loading bay without touching a pole or line']:['Stopping at the boom gate','About 10 km/h, and slowly over speed humps','Following the one-way arrows','Giving way to shoppers and trolleys','Parking inside the green bay without touching other cars'],
+  14:big?['Moving left and slowing or stopping for the ambulance','Reversing into the goods delivery bay']:['Moving left and slowing or stopping for the ambulance','Dropping Gogo in the green drop-off zone','Keeping out of the yellow ambulance bays','Parking in the green bay']}[L.id];
+ return `<span class="muted">Real-life driving · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
+ <h3 style="font-size:20px;margin-top:14px">Where</h3><p style="margin:6px 0">Real streets in <b>${m.name}, ${m.prov}</b>. ${L.lot==='mall'?'You drive to a real mall from the map, then into its car park.':L.lot==='hosp'?'You drive to a real hospital or clinic from the map (a stand-in building on maps that have none), then into its grounds.':L.mis?'Your friend waits outside a real shop or business from the map. Follow the directions and pull over next to the green bay.':'Follow the yellow line and the turn instructions.'}</p>
+ <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul>${marks.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="rule">Real-life practice: the K53 test does not include this exact situation, but the same rules apply.</div>`}
+function pedTop(c,x,y,col,wave){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+.15,y-.15,.45,.3,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(x,y,.3,.4,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(x,y,.19,0,7);c.fill();if(wave){c.strokeStyle=col;c.lineWidth=.14;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+.55,y+.55);c.stroke()}}
 
 /* ================= yard ================= */
 function newYard(code){
@@ -840,6 +1079,7 @@ function loadMan(){
  if(kind==='uturn'){Y.lines=[[-3.6,-2,-3.6,13],[3.6,-2,3.6,13],[-3.6,13,3.6,13]];Y.bounds=[-12,-3,12,16];
   st=[-1.9,1,Math.PI/2];Y.goal=()=>Math.abs(wrap(G.P.h+Math.PI/2))<.35&&G.P.y<4;Y.text='Ride forward and turn around inside the box without touching any line. Finish heading back.'}
  if(kind==='estop'){Y.lines=[[-3,-2,-3,170],[3,-2,3,170]];Y.follow=true;st=[-1.2,1,Math.PI/2];Y.text='Ride straight and reach at least 30 km/h. When STOP appears, stop as quickly as you safely can.';Y.goal=()=>Y.phase===3}
+ if(kind==='mall'||kind==='hosp')st=lot(Y,v,kind);
  G.P=newPlayer(st[0],st[1],st[2]);G.P.th=st[2];if(G.v.trailer){G.P.x+=Math.cos(st[2])*(G.v.trailer.len-5);}
  G.Y=Y;G.ind=0;G.keys={};
 }
@@ -865,6 +1105,7 @@ function yardUpdate(dt){
  for(const l of Y.kerbs)if(touches(polys,l)){fail('kerbyard','Touched the kerb');break}
  for(const p of Y.poles)if(circHit(polys,p,.15)){fail('pole','Touched a pole');break}
  for(const p of Y.cones)if(circHit(polys,p,.3)){fail('slalom','Hit a cone');break}
+ if(Y.upd&&!G.failed)Y.upd(dt);
  if(Y.kind==='incline'){const fy=frontPt(P,v).y;
   if(Y.phase===0){if(fy>Y.lineY+.4){pen('overshot',5,'Stopped over the line');Y.phase=1}else if(!mv&&Y.still>.8&&fy>Y.lineY-2.5)Y.phase=1;if(Y.phase===1){Y.stopY=P.y;Y.phase=2;toast('Now pull away without rolling back',0)}}
   else if(Y.phase===2&&Y.stopY-P.y>.5)fail('roll','Rolled back on the incline');}
@@ -906,11 +1147,15 @@ function drawRoad(c,g,w,h,hudOn=true){
  c.strokeStyle='#f4f4f0';for(const a of apps){c.lineWidth=.45;c.setLineDash(a.type==='g'?[.6,.4]:[]);c.beginPath();c.moveTo(a.x1,a.y1);c.lineTo(a.x2,a.y2);c.stroke()}c.setLineDash([]);
  c.fillStyle='#f4f4f0';for(const z of M.zebras){if(Math.abs(z.x-X)>vr||Math.abs(z.y-Yc)>vr)continue;c.save();c.translate(z.x,z.y);c.rotate(Math.atan2(z.uy,z.ux));for(let q=-z.W/2+.4;q<z.W/2-.3;q+=1)c.fillRect(-1.5,q,3,.5);c.restore()}
  if(g.route){const rp=g.route.pts;c.strokeStyle='rgba(255,199,44,.42)';c.lineWidth=2.4;c.lineCap='round';c.beginPath();const i0=Math.max(0,g.ri||0);c.moveTo(rp[2*i0],rp[2*i0+1]);for(let i=i0+1;i<rp.length/2;i++)c.lineTo(rp[2*i],rp[2*i+1]);c.stroke();
-  const ex=rp[rp.length-2],ey=rp[rp.length-1];c.fillStyle='#ffc72c';c.beginPath();c.arc(ex,ey,3.2,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=.6;c.stroke()}
+  const ex=rp[rp.length-2],ey=rp[rp.length-1];if(!g.mis){c.fillStyle='#ffc72c';c.beginPath();c.arc(ex,ey,3.2,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=.6;c.stroke()}}
  const bl=M.bld.filter(b=>vis(b.bb));
  c.fillStyle=night?'rgba(0,0,0,.35)':'rgba(40,30,20,.2)';for(const b of bl){const sh=Math.min(40,2+b.v*1.3);c.save();c.translate(sh*.45,-sh*.6);fillPoly(c,b.p);c.restore()}
  bl.forEach((b,i)=>{const hsh=hash(b.p[0],b.p[1]);c.fillStyle=b.v>=8?(hsh<.5?'#8fa6b8':'#a7b7c2'):['#bfb8ab','#c9a98a','#a9a59c','#d6cfc0','#b4876a'][Math.floor(hsh*5)];fillPoly(c,b.p)});
- for(const a of g.ai){c.save();c.translate(a.x,a.y);c.rotate(a.h);c.translate(-a.l/2,0);drawBody(c,a.type,a.l,a.w,a.col,{brake:a.brk,hz:a.hz,t:g.t});c.restore()}
+ const mst=g.mis&&g.mis.list[g.mis.i];if(mst&&g.mis.ph==='go'){c.fillStyle='rgba(62,224,110,.45)';fillPoly(c,mst.bay)}
+ for(const a of g.ai){c.save();c.translate(a.x,a.y);c.rotate(a.h);c.translate(-a.l/2,0);drawBody(c,a.type,a.l,a.w,a.col,{brake:a.brk,hz:a.hz,ind:a.ind,t:g.t});c.restore()}
+ for(const hh of g.hail||[])pedTop(c,hh.x,hh.y,'#2e6db0',!hh.board);
+ if(g.mis){const mp=g.mis.ph==='go'&&mst&&mst.type==='pick'?{x:mst.kx,y:mst.ky}:g.mis.ph!=='go'?g.mis.ped:null;if(mp)pedTop(c,mp.x,mp.y,'#7b3fa0',g.mis.ph==='go')}
+ if(g.amb){const a=g.amb;c.save();c.translate(a.x,a.y);c.rotate(a.h);c.translate(-a.l/2,0);drawBody(c,'amb',a.l,a.w,a.col,{t:g.t});c.restore()}
  for(const p of g.peds){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(p.x+.15,p.y-.15,.45,.3,0,0,7);c.fill();c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.z.ux*Math.sign(p.dq),-p.z.uy*Math.sign(p.dq)));c.fillStyle='#c0392b';c.beginPath();c.ellipse(0,0,.28,.42,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(0,0,.2,0,7);c.fill();c.restore()}
  if(g.P)drawPlayer(c,g.P,g.v,{brake:g.keys.down,ind:g.ind,t:g.t,rev:g.P.gear==='R'});
  c.restore();
@@ -948,6 +1193,12 @@ function drawYard(c,g,w,h){
   c.fillStyle='#fff';c.fillRect(-3.6,Y.lineY,7.2,.4)}
  if(Y.bay){c.fillStyle='rgba(255,199,44,.12)';c.fillRect(Y.bay[0],Y.bay[1],Y.bay[2]-Y.bay[0],Y.bay[3]-Y.bay[1])}
  if(Y.box){c.fillStyle='rgba(255,199,44,.12)';c.fillRect(Y.box[0],Y.box[1],Y.box[2]-Y.box[0],Y.box[3]-Y.box[1])}
+ if(Y.ground)for(const q of Y.ground){c.fillStyle=q.c;fillPoly(c,q.p)}
+ if(Y.walls){c.strokeStyle='#a8a398';c.lineWidth=.3;for(const l of Y.walls){c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke()}}
+ if(Y.cars)for(const o of Y.cars){c.save();c.translate(o.x,o.y);c.rotate(o.h);c.translate(-o.l/2,0);drawBody(c,o.type,o.l,o.w,o.col,{t:o.type==='amb'?0:g.t});c.restore()}
+ if(Y.gate){const q=Y.gate;c.fillStyle='#3a3d40';c.fillRect(q.x0-1,q.y-1.1,.6,.7);c.save();c.translate(q.x0,q.y);c.scale(1-q.open*.92,1);c.fillStyle='#e8e8e8';c.fillRect(0,-.08,q.x1-q.x0,.16);c.fillStyle='#d21f2b';for(let x=.3;x<q.x1-q.x0;x+=.8)c.fillRect(x,-.08,.4,.16);c.restore()}
+ if(Y.peds)for(const p of Y.peds){if(p.tr){c.fillStyle='#9aa1a8';c.fillRect(p.x+Math.sign(p.vx)*.5-.35,p.y-.3,.7,.6)}pedTop(c,p.x,p.y,'#2e6db0',false)}
+ if(Y.drop&&Y.drop.ped)pedTop(c,Y.drop.ped.x,Y.drop.ped.y,'#7b3fa0',false);
  c.lineCap='butt';
  for(const l of Y.kerbs){c.strokeStyle='#bdb8ae';c.lineWidth=.5;c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke();c.fillStyle='#8a9a5a';const sgn=l[1]===0&&Y.kind==='turn'?-1:1;c.fillRect(l[0],l[1]+(sgn>0?.25:-6.25),l[2]-l[0],6)}
  c.strokeStyle='#f4f4f0';c.lineWidth=.15;for(const l of Y.lines){c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke()}
@@ -956,6 +1207,7 @@ function drawYard(c,g,w,h){
  drawPlayer(c,g.P,g.v,{brake:g.keys.down,ind:g.ind,t:g.t,rev:g.P.gear==='R'});
  c.restore();
  if(Y.kind==='estop'&&Y.phase===2){c.fillStyle='rgba(200,16,46,.9)';rr(c,w/2-110,h*.3,220,70,12);c.fill();c.fillStyle='#fff';c.font='700 48px "Barlow Condensed"';c.textAlign='center';c.textBaseline='middle';c.fillText('STOP!',w/2,h*.3+36)}
+ if(Y.texts){c.font='700 13px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';for(const t of Y.texts){const q=scr(cam,cx,cy,t.x,t.y);c.fillStyle='rgba(0,0,0,.55)';c.fillText(t.t,q[0]+1,q[1]+1);c.fillStyle='#fff';c.fillText(t.t,q[0],q[1])}}
  hud(c,g,w,h);
 }
 function arrow(c,x,y,d,on){c.fillStyle=on?'#3ee06e':'rgba(255,255,255,.18)';poly(c,[[x+d*10,y],[x-d*4,y-9],[x-d*4,y+9]]);c.fill()}
@@ -966,6 +1218,7 @@ function turnIcon(c,x,y,dir){c.save();c.translate(x,y);c.strokeStyle='#fff';c.fi
  c.restore()}
 function hud(c,g,w,h){
  const P=g.P;c.textBaseline='alphabetic';
+ if(g.amb&&g.amb.ph==='chase'&&Math.hypot(g.amb.x-P.x,g.amb.y-P.y)<80){const on=g.t%.5<.25;c.fillStyle=on?'rgba(255,40,40,.4)':'rgba(40,90,255,.4)';c.fillRect(0,0,12,h);c.fillRect(w-12,0,12,h)}
  c.fillStyle='rgba(6,32,21,.92)';c.fillRect(0,0,w,64);
  const blink=g.t%.7<.35;arrow(c,16,32,-1,g.ind<0&&blink);
  c.fillStyle='#fff';c.textAlign='left';c.font='700 42px "Barlow Condensed",sans-serif';const sp=String(Math.round(Math.abs(P.v)*3.6));c.fillText(sp,32,47);
@@ -980,8 +1233,9 @@ function hud(c,g,w,h){
  if(g.mode==='road'){
   const gp=gps(),cw=Math.min(340,w-24);c.fillStyle='rgba(15,94,62,.95)';rr(c,12,74,cw,62,12);c.fill();turnIcon(c,44,106,gp.dir);
   c.textAlign='left';c.fillStyle='#fff';c.font='700 24px "Barlow Condensed"';c.fillText(gp.dir==='end'?`${Math.round(gp.dist)} m`:`${Math.round(gp.dist/10)*10} m`,74,100);
-  c.font='500 14px Barlow';c.fillStyle='#dff0e6';const tx=gp.dir==='end'?'Stop at the destination':`Turn ${gp.dir}${gp.name?' onto '+gp.name:''}`;c.fillText(tx.length>40?tx.slice(0,39)+'…':tx,74,122,cw-70);
+  c.font='500 14px Barlow';c.fillStyle='#dff0e6';const tx=gp.dir==='end'?(g.mis||g.dest?misText(g):'Stop at the destination'):`Turn ${gp.dir}${gp.name?' onto '+gp.name:''}`;c.fillText(tx.length>40?tx.slice(0,39)+'…':tx,74,122,cw-70);
   ty=148;
+  const mt=misText(g);if(mt&&gp.dir!=='end'){c.fillStyle='rgba(6,32,21,.9)';rr(c,12,142,cw,34,10);c.fill();c.fillStyle='#ffc72c';c.font='600 14px Barlow';c.textAlign='left';c.fillText(mt.length>48?mt.slice(0,47)+'…':mt,24,164,cw-24);ty=186}
   const mm=g.M.mini,r=54,mx=w-r-12,my=r+76;if(w>520||true){c.save();c.beginPath();c.arc(mx,my,r,0,7);c.clip();c.fillStyle='#e9e4d8';c.fillRect(mx-r,my-r,2*r,2*r);
    const pc=ctr(P,g.v),ix=(pc.x-mm.x0)*mm.ms+2,iy=(mm.y1-pc.y)*mm.ms+2;c.drawImage(mm.cv,mx-ix,my-iy);
    const rp=g.route.pts;c.strokeStyle='#e8590c';c.lineWidth=3;c.beginPath();for(let i=g.ri;i<rp.length/2;i++){const X=mx+(rp[2*i]-pc.x)*mm.ms,Yy=my-(rp[2*i+1]-pc.y)*mm.ms;i===g.ri?c.moveTo(X,Yy):c.lineTo(X,Yy)}c.stroke();
@@ -1046,6 +1300,7 @@ function yard3(Y){if(Y.s3)return Y.s3;const out=[],b=Y.bounds,pd=45,rect=(r,c,L)
  if(Y.bay)rect(Y.bay,'#69654f',3);if(Y.box)rect(Y.box,'#69654f',3);
  for(const l of Y.kerbs){const sgn=l[1]===0&&Y.kind==='turn'?-1:1;rect([l[0],l[1]+(sgn>0?.25:-6.25),l[2],l[1]+(sgn>0?6.25:-.25)],'#8a9a5a',2);lineQuads(out,[l[0],l[1],l[2],l[3]],.25,'#bdb8ae',3)}
  for(const l of Y.lines)lineQuads(out,[l[0],l[1],l[2],l[3]],.075,'#f4f4f0',4);
+ if(Y.ground)for(const q of Y.ground)out.push({p:q.p,c:q.c,L:3});
  return Y.s3=out}
 function near3(cells,e,R){const st=ST3++,out=[],x0=Math.floor((e.x-R)/G3C),x1=Math.floor((e.x+R)/G3C),y0=Math.floor((e.y-R)/G3C),y1=Math.floor((e.y+R)/G3C);
  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const L=cells.get(gk3(x,y));if(!L)continue;
@@ -1076,6 +1331,7 @@ function veh3(c,e,x,y,h,s0,s1,w,type,col,o,glow){
  else if(type==='truck'||type==='artic'){const cab=type==='artic'?2.4:2.3,cabF=()=>box3(c,e,x,y,h,s1-cab,s1,hw,.55,type==='artic'?3.2:3.0,col),rest=type==='truck'?()=>box3(c,e,x,y,h,s0,s1-cab-.15,hw,1.0,3.6,'#f1f1ee'):()=>box3(c,e,x,y,h,s0,s1-cab,hw*.8,.6,1.15,'#2c2f33');
   const cf=Math.hypot(x+fx*(s1-cab/2)-e.x,y+fy*(s1-cab/2)-e.y),rf=Math.hypot(x+fx*(s0+(L-cab)/2)-e.x,y+fy*(s0+(L-cab)/2)-e.y);if(cf>rf){cabF();rest()}else{rest();cabF()}}
  else if(type==='trailer')box3(c,e,x,y,h,s0,s1,hw,1.2,4.0,'#d8d8d2');
+ else if(type==='amb'){box3(c,e,x,y,h,s0,s1,hw,.3,1.1,col);box3(c,e,x,y,h,s0+.1,s1-.85,hw*.98,1.1,2.55,col,'#ececE8')}
  else if(type==='taxi'){box3(c,e,x,y,h,s0,s1,hw,.3,1.15,col);box3(c,e,x,y,h,s0+.15,s1-.6,hw*.97,1.15,2.05,col,'#26313b')}
  else if(type==='bakkie'){box3(c,e,x,y,h,s0,s1,hw,.32,1.0,col);box3(c,e,x,y,h,s0+L*.44,s0+L*.72,hw*.9,1.0,1.75,col,'#26313b')}
  else{box3(c,e,x,y,h,s0,s1,hw,.28,.95,col);box3(c,e,x,y,h,s0+L*.22,s0+L*.72,hw*.86,.95,1.45,col,'#26313b')}
@@ -1085,6 +1341,7 @@ function veh3(c,e,x,y,h,s0,s1,w,type,col,o,glow){
  if(back){if(type==='moto')glow.push([...P(s0,0,.8),o.brake?'#ff2a2a':night?'#d11':'#8a1010',o.brake?.16:.1]);
   else for(const sd of [1,-1]){glow.push([...P(s0-.02,sd*lo,lz),o.brake?'#ff2a2a':night?'#d01818':'#8a1010',o.brake?.17:.12]);if(o.rev)glow.push([...P(s0-.02,sd*(lo-.25),lz),'#ffffff',.1])}}
  if(front&&type!=='trailer'&&night){for(const sd of type==='moto'?[0]:[1,-1])glow.push([...P(s1+.02,sd*lo,.7),'#fff7c2',.24])}
+ if(o.siren){const on=(o.t||0)%.4<.2;glow.push([...P(s1-1,hw*.6,2.62),on?'#ff2a2a':'#2a5cff',.24],[...P(s1-1,-hw*.6,2.62),on?'#2a5cff':'#ff2a2a',.24])}
  if(blink&&(o.ind||o.hz))for(const sd of [1,-1]){if(!(o.hz||(o.ind<0&&sd>0)||(o.ind>0&&sd<0)))continue;if(back)glow.push([...P(s0-.03,sd*(hw-.05),lz),'#ffa31a',.13]);if(front&&type!=='trailer')glow.push([...P(s1+.03,sd*(hw-.05),.7),'#ffa31a',.13])}
 }
 function bld3(c,e,b,near){const p=b.p,n=p.length/2,ws=[];
@@ -1097,10 +1354,10 @@ function bld3(c,e,b,near){const p=b.p,n=p.length/2,ws=[];
    for(let k=0;k<Math.min(b.fl,14);k++){const z0=k*3.2+1.05,z1=k*3.2+2.35;if(z1>b.h-.3)break;const q=prj(e,[tr(e,a0[0],a0[1],z0),tr(e,b0[0],b0[1],z0),tr(e,b0[0],b0[1],z1),tr(e,a0[0],a0[1],z1)]);if(q)fillS(c,q,col)}}}
  if(e.z>b.h)gpoly(c,e,p,b.h,shade(b.col,1.05));
 }
-function ped3(c,e,p){const a=sp3(e,p.x,p.y,0),b=sp3(e,p.x,p.y,1.72);if(!a||!b)return;const H=a[1]-b[1],W=Math.max(2,H*.3),X=a[0];
+function ped3(c,e,p,col,wave){const a=sp3(e,p.x,p.y,0),b=sp3(e,p.x,p.y,1.72);if(!a||!b)return;const H=a[1]-b[1],W=Math.max(2,H*.3),X=a[0];
  c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(X,a[1],W*.8,W*.25,0,0,7);c.fill();
  c.fillStyle=shade('#2d2f3a',1);c.fillRect(X-W*.32,a[1]-H*.46,W*.64,H*.46);
- c.fillStyle=shade('#c0392b',1);rr(c,X-W/2,b[1]+H*.16,W,H*.4,W*.2);c.fill();
+ c.fillStyle=shade(col||'#c0392b',1);rr(c,X-W/2,b[1]+H*.16,W,H*.4,W*.2);c.fill();if(wave){c.strokeStyle=shade(col||'#c0392b',1);c.lineWidth=Math.max(1,W*.28);c.lineCap='round';c.beginPath();c.moveTo(X+W*.4,b[1]+H*.22);c.lineTo(X+W*.75,b[1]-H*.06);c.stroke()}
  c.fillStyle=shade('#5a3a22',1);c.beginPath();c.arc(X,b[1]+H*.085,H*.085,0,7);c.fill()}
 function pole3(c,e,x,y,z1,wm,col){const a=sp3(e,x,y,0),b=sp3(e,x,y,z1);if(!a||!b)return null;const W=Math.max(1,wm*a[2]);c.fillStyle=col;c.fillRect(a[0]-W/2,b[1],W,a[1]-b[1]);return b}
 function sign3(c,e,x,y,kind,val,facing){const t=pole3(c,e,x,y,2.1,.07,shade('#8d9196',1));if(!t)return;const s=Math.max(3,.75*t[2]);if(s<4)return;
@@ -1127,20 +1384,30 @@ function render3(c,g,e,o){
  if(!yard&&g.route&&o.main&&o.route){const rp=g.route.pts,i0=Math.max(0,g.ri||0);let cnt=0;
   for(let i=i0;i+1<rp.length/2&&cnt<500;i++,cnt++){const ax=rp[2*i],ay=rp[2*i+1];if(Math.hypot(ax-e.x,ay-e.y)>o.range)break;gi.push({p:quadL(ax,ay,rp[2*i+2],rp[2*i+3],.55),c:'rgba(255,199,44,.38)',L:7,cx:ax,cy:ay})}
   const ex=rp[rp.length-2],ey=rp[rp.length-1];if(Math.hypot(ex-e.x,ey-e.y)<o.range)gi.push({p:circP(ex,ey,3.2,16),c:'#ffc72c',L:8,cx:ex,cy:ey})}
+ if(!yard&&g.mis){const mst=g.mis.list[g.mis.i];if(mst&&g.mis.ph==='go')gi.push({p:mst.bay,c:'rgba(62,224,110,.45)',L:7,cx:mst.x,cy:mst.y})}
  gi.sort((a,b)=>a.L-b.L);
  for(const it of gi){if(!yard&&it.L===4&&Math.hypot(it.cx-e.x,it.cy-e.y)>o.range*.5)continue;gpoly(c,e,it.p,0,it.c[0]==='#'?shade(it.c,1):it.c)}
  // upright objects, far to near
  const obs=[],glow=[],add=(d,f)=>obs.push([d,f]),dE=(x,y)=>Math.hypot(x-e.x,y-e.y),inF=(x,y,r)=>{const dx=x-e.x,dy=y-e.y,f=dx*e.ch+dy*e.sh;return f>-r&&Math.abs(dx*e.sh-dy*e.ch)-r<(Math.max(0,f)+r)*e.fov+2};
  if(!yard&&o.bldR){for(const b of near3(scene3(g.M).bc,e,o.bldR)){const nx=clamp(e.x,b.bb[0],b.bb[2]),ny=clamp(e.y,b.bb[1],b.bb[3]);add(Math.hypot(nx-e.x,ny-e.y),()=>bld3(c,e,b,o.main))}}
  if(!yard){
-  for(const a of g.ai){const d=dE(a.x,a.y);if(d>o.range||!inF(a.x,a.y,a.l))continue;add(d-a.l/2,()=>veh3(c,e,a.x,a.y,a.h,-a.l/2,a.l/2,a.w,a.type,a.col,{brake:a.brk,hz:a.hz,t:g.t,night},glow))}
+  for(const a of g.ai){const d=dE(a.x,a.y);if(d>o.range||!inF(a.x,a.y,a.l))continue;add(d-a.l/2,()=>veh3(c,e,a.x,a.y,a.h,-a.l/2,a.l/2,a.w,a.type,a.col,{brake:a.brk,hz:a.hz,ind:a.ind,t:g.t,night},glow))}
+  for(const hh of g.hail||[]){const d=dE(hh.x,hh.y);if(d>o.range||!inF(hh.x,hh.y,1))continue;add(d,()=>ped3(c,e,hh,'#2e6db0',!hh.board))}
+  if(g.mis){const mst=g.mis.list[g.mis.i],mp=g.mis.ph==='go'&&mst&&mst.type==='pick'?{x:mst.kx,y:mst.ky}:g.mis.ph!=='go'?g.mis.ped:null;if(mp&&inF(mp.x,mp.y,1))add(dE(mp.x,mp.y),()=>ped3(c,e,mp,'#7b3fa0',g.mis.ph==='go'))}
+  if(g.amb){const a=g.amb,d=dE(a.x,a.y);if(d<o.range)add(d-a.l/2,()=>veh3(c,e,a.x,a.y,a.h,-a.l/2,a.l/2,a.w,'amb',a.col,{t:g.t,night,siren:1},glow))}
   for(const p of g.peds){const d=dE(p.x,p.y);if(d>o.range||!inF(p.x,p.y,1))continue;add(d,()=>ped3(c,e,p))}
   const sr=Math.min(o.range,130);
   for(const a of g.M.apps){const d=dE(a.sx,a.sy);if(d>sr||!inF(a.sx,a.sy,1))continue;const facing=Math.cos(a.ang-e.h)>.3;
    if(a.type==='s')add(d,()=>{const t=pole3(c,e,a.sx,a.sy,2.55,.12,shade('#55595c',1));if(t)glow.push(['robot',a.sx,a.sy,phase(a.j.cl,a.ang,g.t),facing])});
    else add(d,()=>sign3(c,e,a.sx,a.sy,a.type==='t'?'stop':'yield',a.j.all==='t'?1:0,facing))}
   for(const s of g.M.sp){const d=dE(s.x,s.y);if(d>sr||!inF(s.x,s.y,1))continue;add(d,()=>sign3(c,e,s.x,s.y,'speed',s.v,true))}
- } else {const Y=g.Y;for(const p of Y.poles)if(inF(p[0],p[1],1))add(dE(p[0],p[1]),()=>ypole3(c,e,p[0],p[1]));for(const p of Y.cones)if(inF(p[0],p[1],1))add(dE(p[0],p[1]),()=>cone3(c,e,p[0],p[1]))}
+ } else {const Y=g.Y;
+  if(Y.walls)for(const l of Y.walls){const mx=(l[0]+l[2])/2,my=(l[1]+l[3])/2,len=Math.hypot(l[2]-l[0],l[3]-l[1]),hh=Math.atan2(l[3]-l[1],l[2]-l[0]);add(distSeg([e.x,e.y],[l[0],l[1]],[l[2],l[3]]),()=>box3(c,e,mx,my,hh,-len/2,len/2,.15,0,.9,'#b9b4aa'))}
+  if(Y.cars)for(const q of Y.cars){const d=dE(q.x,q.y);if(d<o.range&&inF(q.x,q.y,3))add(d-q.l/2,()=>veh3(c,e,q.x,q.y,q.h,-q.l/2,q.l/2,q.w,q.type,q.col,{t:0},glow))}
+  if(Y.gate){const q=Y.gate;add(dE(q.x0,q.y),()=>{box3(c,e,q.x0-.7,q.y-.8,Math.PI/2,-.3,.3,.3,0,1.3,'#3a3d40');const L2=q.x1-q.x0,an=q.open*Math.PI/2,a=sp3(e,q.x0,q.y,1.0),b=sp3(e,q.x0+L2*Math.cos(an),q.y,1.0+L2*Math.sin(an));if(a&&b){c.strokeStyle='#e8e8e8';c.lineCap='butt';c.lineWidth=Math.max(2,.14*a[2]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([Math.max(2,.4*a[2]),Math.max(2,.4*a[2])]);c.strokeStyle='#d21f2b';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}})}
+  if(Y.peds)for(const p of Y.peds){if(!inF(p.x,p.y,1))continue;add(dE(p.x,p.y),()=>{if(p.tr)box3(c,e,p.x+Math.sign(p.vx)*.7,p.y,0,-.4,.4,.28,.3,.95,'#a9b0b6');ped3(c,e,p,'#2e6db0')})}
+  if(Y.drop&&Y.drop.ped){const p=Y.drop.ped;add(dE(p.x,p.y),()=>ped3(c,e,p,'#7b3fa0'))}
+  for(const p of Y.poles)if(inF(p[0],p[1],1))add(dE(p[0],p[1]),()=>ypole3(c,e,p[0],p[1]));for(const p of Y.cones)if(inF(p[0],p[1],1))add(dE(p[0],p[1]),()=>cone3(c,e,p[0],p[1]))}
  if(o.self&&g.P){const P=g.P,v=g.v,lo={brake:g.keys.down,ind:g.ind,t:g.t,rev:P.gear==='R',night},C=ctr(P,v);
   add(dE(C.x,C.y)-v.len/2,()=>veh3(c,e,P.x,P.y,P.h,-v.ro,v.len-v.ro,v.wid,v.type,v.color,lo,glow));
   if(v.trailer){const t=v.trailer,hx=P.x+Math.cos(P.h)*.4,hy=P.y+Math.sin(P.h)*.4,tc=t.front-t.len/2;add(dE(hx+Math.cos(P.th)*tc,hy+Math.sin(P.th)*tc)-t.len/2,()=>veh3(c,e,hx,hy,P.th,-(t.len-t.front),t.front,v.wid,'trailer','#d8d8d2',lo,glow))}}
@@ -1282,7 +1549,11 @@ function showLevels(){
   const st=demoLock?`<div class="st">Create a free account to unlock</div>`:locked?`<div class="st">Locked: pass ${L.id===1?'the yard test':'level '+(L.id-1)} first</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${passed?'ok':'no'}">Best ${best}${passed?' · Passed':' · Need 90+'}</div>`;
   const sub=L.yard?YARDSETS[v.key].map(k=>YNAME[k]).join(', '):`${mname} · about ${(L.D/1000).toFixed(1)} km${L.night?' · night':''}${L.rain?' · rain':''}`;
   return `<button class="lv ${L.yard?'yard':''}" data-id="${L.id}" ${locked?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">${L.yard?'Yard':L.id}</span>${L.yard?'':`<span class="pips" aria-label="Difficulty ${L.id} of 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=L.id?'on':''}"></i>`).join('')}</span>`}</div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
- document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>brief(STAGES[b.dataset.id]));
+ $('lvs2').innerHTML=REAL.map((L,i)=>{const best=p.best[L.id],lockMsg=demo?'Create a free account to unlock':p.unlocked<2?'Locked: pass level 1 first':i>0&&!((p.best[REAL[i-1].id]||0)>=90)?`Locked: pass ${REAL[i-1].name} first`:null;
+  const st=lockMsg?`<div class="st">${lockMsg}</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${best>=90?'ok':'no'}">Best ${best}${best>=90?' · Passed':' · Need 90+'}</div>`;
+  const sub=`${mname} · ${L.lot==='mall'?'drive to a real mall':L.lot==='hosp'?'drive to a real hospital':L.mis?'pick-up and drop-off':'taxi-heavy traffic'}`;
+  return `<button class="lv" data-id="${L.id}" ${lockMsg?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">R${i+1}</span></div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
  if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
  show('s-levels');
 }
@@ -1296,12 +1567,12 @@ function brief(L){
  if(v.trailer)notes.push('Reversing an articulated truck: steer the opposite way to where you want the trailer to go, in small amounts.');
  if(L.rain)notes.push('Wet road: braking is weaker and you need 1.5 times the normal following distance.');
  const weak=Object.entries(p.weak||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>TIPS[k]?k:null).filter(Boolean);
- const WN={ped:'pedestrians at zebra crossings',red:'robots',amber:'amber robots',follow:'following distance',stop:'stop streets',stopobs:'observation at intersections',turnsig:'indicating before turns',speed:'speed limits',wrongside:'keeping left',kerb:'kerbs',signal:'lane changes',obs:'observation',pole:'poles',line:'lines',moves:'number of shunts',roll:'rolling back',moveobs:'observation before moving off'};
+ const WN={ped:'pedestrians at zebra crossings',red:'robots',amber:'amber robots',follow:'following distance',stop:'stop streets',stopobs:'observation at intersections',turnsig:'indicating before turns',speed:'speed limits',wrongside:'keeping left',kerb:'kerbs',signal:'lane changes',obs:'observation',pole:'poles',line:'lines',moves:'number of shunts',roll:'rolling back',moveobs:'observation before moving off',passsig:'passing stopped taxis',shoulder:'the yellow edge line',pullsig:'indicating before pulling over',kerbfar:'stopping close to the kerb',stopjunc:'where you stop',pulloffobs:'observation before pulling away',emerg:'emergency vehicles',lotped:'pedestrians in car parks',lotspeed:'car park speed'};
  const wl=weak.map(k=>WN[k]).filter(Boolean);
  const body=L.yard?`<span class="muted">Yard test · ${esc(v.code)}</span><h2>Yard test</h2><p class="muted" style="margin:0 0 12px">The examiner watches you do each manoeuvre in a marked yard. Touching a pole, line or kerb is an immediate fail.</p>
   <h3 style="font-size:20px;margin-top:14px">Manoeuvres</h3><ul>${YARDSETS[v.key].map(k=>`<li><b>${YNAME[k]}</b></li>`).join('')}</ul>
   <div class="rule">Use <b>R</b> to switch between drive and reverse. Go slowly: creep with short taps of the gas. Press <b>O</b> to observe before every movement.</div>`
- :`<span class="muted">Level ${L.id} of 6 · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
+ :L.real?realBrief(L,v,m):`<span class="muted">Level ${L.id} of 6 · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
   <h3 style="font-size:20px;margin-top:14px">Your route</h3><p style="margin:6px 0">About ${(L.D/1000).toFixed(1)} km through real streets in <b>${m.name}, ${m.prov}</b>. Follow the yellow line and the turn instructions. Stop at the yellow dot to finish.</p>
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
@@ -1319,7 +1590,7 @@ async function startStage(L){
  if(L.yard){G=newYard(v);G.stage=L;$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
  else{const b=$('start');b.disabled=true;b.textContent='Loading map…';
   try{const M=await loadMap(save.settings.map||'sandton');G=newRoad(L,M,v);G.stage=L;}catch(e){b.disabled=false;b.textContent='Start road test';$('berr').textContent='The map could not load. Check your connection and try again.';return}
-  $('play-title').textContent=`Level ${L.id}: ${L.name}`;$('play-place').textContent=`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
+  $('play-title').textContent=L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`;$('play-place').textContent=G.mis?`${G.M.name} · pick up ${G.mis.who} outside ${G.mis.list[0].name}`:G.dest?`${G.M.name} · to ${G.dest.name}`:`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
  renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
 }
 function stopGame(){cancelAnimationFrame(raf);G=null}
@@ -1330,12 +1601,12 @@ function finish(){
  if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);
  const L=G.stage,p=prog(),score=G.failed?0:Math.round(G.score),pass=!G.failed&&score>=90;
  for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;
- p.best[L.id]=Math.max(p.best[L.id]||0,score);const was=p.unlocked;if(pass)p.unlocked=Math.max(p.unlocked,L.id+1);persist();saveProgressCloud(save.profile.code);cloud(()=>sb.from('attempts').insert({player_id:user.id,licence_code:save.profile.code,level:L.id,map:L.yard?null:(save.settings.map||'sandton'),score,passed:pass,fail_reason:G.failed?G.failed.msg.slice(0,200):null}));
- const next=STAGES[L.id+1];
- $('res-main').innerHTML=`<span class="muted">${L.yard?'Yard test':`Level ${L.id}: ${L.name}`}${G.M?' · '+esc(G.M.name):''}</span>
+ const prevBest=p.best[L.id]||0;p.best[L.id]=Math.max(prevBest,score);const was=p.unlocked;if(pass&&!L.real)p.unlocked=Math.max(p.unlocked,L.id+1);persist();saveProgressCloud(save.profile.code);cloud(()=>sb.from('attempts').insert({player_id:user.id,licence_code:save.profile.code,level:L.id,map:L.yard?null:(save.settings.map||'sandton'),score,passed:pass,fail_reason:G.failed?G.failed.msg.slice(0,200):null}));
+ const next=L.real?REAL.find(x=>x.id===L.id+1):STAGES[L.id+1],newly=L.real?pass&&prevBest<90:p.unlocked>was;
+ $('res-main').innerHTML=`<span class="muted">${L.yard?'Yard test':L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`}${G.M?' · '+esc(G.M.name):''}</span>
   <div class="score ${pass?'pass':'fail'}">${G.failed?'Fail':score}</div>
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
-  <p>${pass?(next?(p.unlocked>was?`${next.yard?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
+  <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
   <div class="acts">${demo&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">Create free account to unlock level ${next.id}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
  const seen=new Set();
  $('res-errs').innerHTML=G.pens.length?G.pens.map(x=>{const tip=!seen.has(x.code)&&TIPS[x.code];seen.add(x.code);return `<div class="err ${x.pts===0?'adv':''}"><b>${esc(x.msg)} · ${x.pts==='Fail'?'immediate fail':x.pts?'−'+x.pts:'advice'}</b>${tip?`<span>${tip}</span>`:''}</div>`}).join(''):'<p>A clean drive. No errors recorded.</p>';

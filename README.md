@@ -3,6 +3,7 @@
 A practice game for the South African K53 driver's licence test, played on real streets from OpenStreetMap (Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban, Cape Town).
 
 - Four camera views: top-down map, behind the vehicle, bonnet, and a right-hand-drive driver's seat with working rear-view and side mirrors (press C to switch).
+- Real-life driving (opens after level 1): minibus taxis that stop suddenly and pick up passengers, picking up and dropping off a friend at real shops, a trip to a real mall car park (boom gate, speed humps, one-way arrows, shoppers), and a hospital run with an ambulance to give way to. Trucks get loading and delivery bays instead.
 - A no-login demo (yard test and level 1, saved on the device), plus free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
 - Yard test (alley docking, parallel parking, turn in the road, incline start; motorcycle slalom, U-turn, emergency stop) and six road levels marked by a K53 examiner.
 
