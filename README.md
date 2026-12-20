@@ -4,6 +4,7 @@ A practice game for the South African K53 driver's licence test, played on real 
 
 - Four camera views: top-down map, behind the vehicle, bonnet, and a right-hand-drive driver's seat with working rear-view and side mirrors (press C to switch).
 - Real-life driving (opens after level 1): minibus taxis that stop suddenly and pick up passengers, picking up and dropping off a friend at real shops, a trip to a real mall car park (boom gate, speed humps, one-way arrows, shoppers), and a hospital run with an ambulance to give way to. Trucks get loading and delivery bays instead.
+- All 11 written official languages: English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, Xitsonga, siSwati, Tshivenḓa and isiNdebele. Pick one from the menu at the top; it starts in the browser's language and is saved to the player's account. Road signs and street names stay as they are in real life. The African-language translations still need checking by native speakers.
 - A no-login demo (yard test and level 1, saved on the device), plus free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
 - Yard test (alley docking, parallel parking, turn in the road, incline start; motorcycle slalom, U-turn, emergency stop) and six road levels marked by a K53 examiner.
 

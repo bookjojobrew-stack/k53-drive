@@ -24,7 +24,8 @@ a{color:inherit}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;background:none;border:0;padding:0}
 .logo b{font:700 26px/1 "Barlow Condensed",sans-serif}
 .logo i{width:34px;height:34px;border-radius:50%;background:#fff;border:5px solid var(--r);display:grid;place-items:center;font:700 12px/1 "Barlow Condensed";color:#111;font-style:normal}
-.who{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.langsel{margin-left:auto;display:flex;align-items:center;flex-shrink:0}@media(max-width:560px){.top{flex-wrap:wrap;row-gap:8px}.logo{flex-shrink:0}.logo b{white-space:nowrap}.langsel select{max-width:132px;font-size:14px;padding:6px 6px}.who{flex-basis:100%;justify-content:flex-start}.who:empty{display:none}}.langsel select{min-height:40px;border-radius:8px;padding:6px 10px;font-size:15px;background:#0f5e3e;color:#fff;border:1px solid #2f7a58;font-family:inherit}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
 main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .screen[hidden]{display:none!important}
@@ -40,7 +41,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:22px;background:linear-gradient(transparent,rgba(5,25,16,.94) 35%)}
 .hero h1{font-size:clamp(34px,5vw,50px)}
 .hero p{margin:8px 0 0;max-width:46ch;color:#e2efe8}
-.hero .tag{position:absolute;left:14px;top:14px;background:rgba(6,32,21,.85);border-radius:8px;padding:6px 10px;font-size:14px}
+.hero .tag{position:absolute;left:14px;top:14px;background:rgba(6,32,21,.85);border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 28px)}
 .field{display:grid;gap:6px;margin:0 0 16px}
 .field>span,.lbl{font-weight:600}
 .field input[type=text],.field input[type=email],.field input[type=password],.field select{font-size:16px;padding:11px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;min-height:48px}
@@ -145,6 +146,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 <body>
 <header class="top">
   <button class="logo" id="home-btn" aria-label="K53 Drive home"><i>K53</i><b>K53 Drive</b></button>
+  <label class="langsel" data-notr><span class="sr">Language</span><select id="langsel" aria-label="Language"></select></label>
   <div class="who" id="who"></div>
 </header>
 <main>
@@ -296,6 +298,46 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 <script>
 {
 const $=i=>document.getElementById(i);
+/* ================= language ================= */
+const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
+const LANG_KEY='k53drive.lang',I18N_V=2;
+let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
+function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
+ for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
+ for(const sep of [' · ','  ·  ',', ']){if(!k.includes(sep))continue;let hit=false;const parts=k.split(sep).map(p=>{const q=p.replace(/[.:]$/,''),e=q.length<p.length?p.slice(q.length):'';const v=DICT[p]||DICT[q]&&DICT[q]+e;if(v){hit=true;return v}const w=trLookup(p);if(w!==p)hit=true;return w});if(hit){const o=parts.join(sep);return k===s?o:s.replace(k,o)}}
+ if(window.__miss&&/[A-Za-z]{2}/.test(k))window.__miss.add(k);return s}
+function L_(s,...a){if(s==null)return s;s=String(s);let r=s;
+ if(DICT){r=TRC.get(s);if(r===undefined){r=trLookup(s);if(TRC.size>5000)TRC.clear();TRC.set(s,r)}}
+ return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]==null?m:a[i]):r}
+function setDict(d){DICT=d;TRC=new Map();PAT=[];if(!d)return;
+ for(const k in d)if(/\{\d\}/.test(k)){const re=new RegExp('^'+k.split(/(\{\d\})/).map(p=>/^\{\d\}$/.test(p)?'(.+?)':p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$');PAT.push([re,d[k],k.replace(/\{\d\}/g,'').length])}
+ PAT.sort((a,b)=>b[2]-a[2])}
+const ORIG=new WeakMap(),AORIG=new WeakMap(),TR_ATTRS=['placeholder','aria-label','title'];
+function skipNode(el){return !el||el.closest&&el.closest('script,style,[data-notr]')}
+function trText(n){const v=n.nodeValue;if(!v||!/[A-Za-z]/.test(v)&&!ORIG.has(n))return;if(skipNode(n.parentElement))return;
+ const o=ORIG.get(n),en=o&&v===o[1]?o[0]:v,t=L_(en);ORIG.set(n,[en,t]);if(t!==v)n.nodeValue=t}
+function trAttrs(el){if(skipNode(el))return;let m=AORIG.get(el);if(!m){m={};AORIG.set(el,m)}
+ for(const a of TR_ATTRS){const v=el.getAttribute(a);if(v==null)continue;const en=m[a]&&v===m[a][1]?m[a][0]:v,t=L_(en);m[a]=[en,t];if(t!==v)el.setAttribute(a,t)}}
+function trTree(root){if(root.nodeType===3)return trText(root);if(root.nodeType!==1)return;
+ if(root.hasAttribute&&TR_ATTRS.some(a=>root.hasAttribute(a)))trAttrs(root);
+ for(const el of root.querySelectorAll('[placeholder],[aria-label],[title]'))trAttrs(el);
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trText(n)}
+const trMO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttrs(m.target);else for(const n of m.addedNodes)trTree(n)}});
+{const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return ft.call(this,DICT&&typeof t==='string'?L_(t):t,...r)}}
+async function setLang(code,keep){if(!LANGS.some(l=>l[0]===code))code='en';
+ let d=null;if(code!=='en'){d=DICTS[code];if(!d){try{d=await fetch(`i18n/${code}.json?v=${I18N_V}`).then(r=>{if(!r.ok)throw 0;return r.json()});DICTS[code]=d}catch(e){d=null;code='en'}}}
+ LANG=code;setDict(d);document.documentElement.lang=code==='en'?'en-ZA':code+'-ZA';
+ try{localStorage.setItem(LANG_KEY,code)}catch(e){}
+ const ls=document.getElementById('langsel');if(ls)ls.value=code;
+ trTree(document.body);try{onLangChange()}catch(e){}
+ if(!keep&&typeof save!=='undefined'&&save.settings&&save.settings.lang!==code){save.settings.lang=code;try{persist();saveSettingsCloud()}catch(e){}}}
+function initLang(){const ls=document.getElementById('langsel');ls.innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
+ ls.addEventListener('change',()=>setLang(ls.value));
+ let c=null;try{c=localStorage.getItem(LANG_KEY)}catch(e){}
+ if(!c){const nav=(navigator.languages||[navigator.language||'']).map(x=>x.toLowerCase().split('-')[0]);c=nav.find(x=>LANGS.some(l=>l[0]===x))||'en'}
+ trMO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS});
+ ls.value=c;if(c!=='en')setLang(c,true)}
+
 const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(i,k=0)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
 const wrap=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
@@ -395,7 +437,7 @@ async function loadCloud(){
  const [pl,pr]=await Promise.all([sb.from('players').select('*').eq('id',user.id).maybeSingle(),sb.from('progress').select('*').eq('player_id',user.id)]);
  if(pl.error)throw pl.error;if(pr.error)throw pr.error;
  save={profile:null,progress:{},settings:{assist:true,map:null}};
- if(pl.data){const d=pl.data;save.profile={name:d.full_name,age:d.age,gender:d.gender,prov:d.province,town:d.town,code:d.licence_code};save.settings={assist:true,map:null,...(d.settings||{})}}
+ if(pl.data){const d=pl.data;save.profile={name:d.full_name,age:d.age,gender:d.gender,prov:d.province,town:d.town,code:d.licence_code};save.settings={assist:true,map:null,...(d.settings||{})};if(save.settings.lang&&save.settings.lang!==LANG)setLang(save.settings.lang,true);else if(!save.settings.lang&&LANG!=='en'){save.settings.lang=LANG;saveSettingsCloud()}}
  for(const r of pr.data||[])save.progress[r.licence_code]={unlocked:r.unlocked,best:r.best||{},weak:r.weak||{}};
  persist();
 }
@@ -646,10 +688,10 @@ async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fet
 
 /* ================= game state ================= */
 let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
-function toast(msg,pts){G.toasts.push({msg,pts,t:G.t})}
-function pen(code,pts,msg){if(G.failed||G.done)return;G.score=Math.max(0,G.score-pts);G.pens.push({code,pts,msg});toast(msg,pts);renderSheet()}
+function toast(msg,pts){G.toasts.push({msg:L_(msg),pts,t:G.t})}
+function pen(code,pts,msg){if(G.failed||G.done)return;G.score=Math.max(0,G.score-pts);msg=L_(msg);G.pens.push({code,pts,msg});toast(msg,pts);renderSheet()}
 function cool(k,s){if((G.cd[k]||-99)>G.t)return false;G.cd[k]=G.t+s;return true}
-function fail(code,msg){if(G.failed||G.done)return;G.failed={code,msg};G.pens.push({code,pts:'Fail',msg});G.endT=2.2;renderSheet()}
+function fail(code,msg){if(G.failed||G.done)return;msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg});G.endT=2.2;renderSheet()}
 function newPlayer(x,y,h){return{x,y,h,v:0,d:0,thr:0,gear:'D',hb:false,th:h}}
 function newRoad(stage,M,code){
  const v=VEH[code],wk=prog().weak||{};
@@ -1044,7 +1086,7 @@ function realBrief(L,v,m){const big=v.type==='truck'||v.type==='artic';
   13:big?['Following the directions to the mall','Reversing into the loading bay without touching a pole or line']:['Stopping at the boom gate','About 10 km/h, and slowly over speed humps','Following the one-way arrows','Giving way to shoppers and trolleys','Parking inside the green bay without touching other cars'],
   14:big?['Moving left and slowing or stopping for the ambulance','Reversing into the goods delivery bay']:['Moving left and slowing or stopping for the ambulance','Dropping Gogo in the green drop-off zone','Keeping out of the yellow ambulance bays','Parking in the green bay']}[L.id];
  return `<span class="muted">Real-life driving · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
- <h3 style="font-size:20px;margin-top:14px">Where</h3><p style="margin:6px 0">Real streets in <b>${m.name}, ${m.prov}</b>. ${L.lot==='mall'?'You drive to a real mall from the map, then into its car park.':L.lot==='hosp'?'You drive to a real hospital or clinic from the map (a stand-in building on maps that have none), then into its grounds.':L.mis?'Your friend waits outside a real shop or business from the map. Follow the directions and pull over next to the green bay.':'Follow the yellow line and the turn instructions.'}</p>
+ <h3 style="font-size:20px;margin-top:14px">Where</h3><p style="margin:6px 0"><span data-notr>${esc(L_('Real streets in {0}.',m.name+', '+m.prov))}</span> ${L.lot==='mall'?'You drive to a real mall from the map, then into its car park.':L.lot==='hosp'?'You drive to a real hospital or clinic from the map (a stand-in building on maps that have none), then into its grounds.':L.mis?'Your friend waits outside a real shop or business from the map. Follow the directions and pull over next to the green bay.':'Follow the yellow line and the turn instructions.'}</p>
  <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul>${marks.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="rule">Real-life practice: the K53 test does not include this exact situation, but the same rules apply.</div>`}
 function pedTop(c,x,y,col,wave){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+.15,y-.15,.45,.3,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(x,y,.3,.4,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(x,y,.19,0,7);c.fill();if(wave){c.strokeStyle=col;c.lineWidth=.14;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+.55,y+.55);c.stroke()}}
@@ -1211,7 +1253,8 @@ function drawYard(c,g,w,h){
  hud(c,g,w,h);
 }
 function arrow(c,x,y,d,on){c.fillStyle=on?'#3ee06e':'rgba(255,255,255,.18)';poly(c,[[x+d*10,y],[x-d*4,y-9],[x-d*4,y+9]]);c.fill()}
-function wrapText(c,t,x,y,mw,lh){const ws=t.split(' ');let line='';for(const wd of ws){const tt=line?line+' '+wd:wd;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);y+=lh;line=wd}else line=tt}c.fillText(line,x,y);return y}
+function wrapCount(c,t,mw){t=L_(t);const ws=t.split(' ');let line='',n=1;for(const wd of ws){const tt=line?line+' '+wd:wd;if(c.measureText(tt).width>mw&&line){n++;line=wd}else line=tt}return n}
+function wrapText(c,t,x,y,mw,lh){t=L_(t);const ws=t.split(' ');let line='';for(const wd of ws){const tt=line?line+' '+wd:wd;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);y+=lh;line=wd}else line=tt}c.fillText(line,x,y);return y}
 function turnIcon(c,x,y,dir){c.save();c.translate(x,y);c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=5;c.lineCap='round';c.beginPath();
  if(dir==='end'){c.arc(0,0,10,0,7);c.stroke();c.beginPath();c.arc(0,0,4,0,7);c.fill()}
  else{const s=dir==='left'?-1:1;c.moveTo(0,16);c.lineTo(0,0);c.quadraticCurveTo(0,-8,s*10,-8);c.stroke();poly(c,[[s*18,-8],[s*9,-15],[s*9,-1]]);c.fill()}
@@ -1233,24 +1276,25 @@ function hud(c,g,w,h){
  if(g.mode==='road'){
   const gp=gps(),cw=Math.min(340,w-24);c.fillStyle='rgba(15,94,62,.95)';rr(c,12,74,cw,62,12);c.fill();turnIcon(c,44,106,gp.dir);
   c.textAlign='left';c.fillStyle='#fff';c.font='700 24px "Barlow Condensed"';c.fillText(gp.dir==='end'?`${Math.round(gp.dist)} m`:`${Math.round(gp.dist/10)*10} m`,74,100);
-  c.font='500 14px Barlow';c.fillStyle='#dff0e6';const tx=gp.dir==='end'?(g.mis||g.dest?misText(g):'Stop at the destination'):`Turn ${gp.dir}${gp.name?' onto '+gp.name:''}`;c.fillText(tx.length>40?tx.slice(0,39)+'…':tx,74,122,cw-70);
+  c.font='500 14px Barlow';c.fillStyle='#dff0e6';const tx=gp.dir==='end'?(g.mis||g.dest?misText(g):'Stop at the destination'):L_(gp.name?`Turn ${gp.dir} onto {0}`:`Turn ${gp.dir}`,gp.name);const tt=L_(tx);c.fillText(tt.length>48?tt.slice(0,47)+'…':tt,74,122,cw-70);
   ty=148;
-  const mt=misText(g);if(mt&&gp.dir!=='end'){c.fillStyle='rgba(6,32,21,.9)';rr(c,12,142,cw,34,10);c.fill();c.fillStyle='#ffc72c';c.font='600 14px Barlow';c.textAlign='left';c.fillText(mt.length>48?mt.slice(0,47)+'…':mt,24,164,cw-24);ty=186}
+  const mt=L_(misText(g));if(mt&&gp.dir!=='end'){c.fillStyle='rgba(6,32,21,.9)';rr(c,12,142,cw,34,10);c.fill();c.fillStyle='#ffc72c';c.font='600 14px Barlow';c.textAlign='left';c.fillText(mt.length>48?mt.slice(0,47)+'…':mt,24,164,cw-24);ty=186}
   const mm=g.M.mini,r=54,mx=w-r-12,my=r+76;if(w>520||true){c.save();c.beginPath();c.arc(mx,my,r,0,7);c.clip();c.fillStyle='#e9e4d8';c.fillRect(mx-r,my-r,2*r,2*r);
    const pc=ctr(P,g.v),ix=(pc.x-mm.x0)*mm.ms+2,iy=(mm.y1-pc.y)*mm.ms+2;c.drawImage(mm.cv,mx-ix,my-iy);
    const rp=g.route.pts;c.strokeStyle='#e8590c';c.lineWidth=3;c.beginPath();for(let i=g.ri;i<rp.length/2;i++){const X=mx+(rp[2*i]-pc.x)*mm.ms,Yy=my-(rp[2*i+1]-pc.y)*mm.ms;i===g.ri?c.moveTo(X,Yy):c.lineTo(X,Yy)}c.stroke();
    c.save();c.translate(mx,my);c.rotate(-P.h+Math.PI/2);c.fillStyle='#0b4a31';poly(c,[[0,-7],[5,5],[0,2],[-5,5]]);c.fill();c.restore();c.restore();
    c.strokeStyle='rgba(6,32,21,.9)';c.lineWidth=3;c.beginPath();c.arc(mx,my,r,0,7);c.stroke()}
  } else {
-  const Y=g.Y,cw=Math.min(560,w-24),y0=h-100;c.fillStyle='rgba(15,94,62,.95)';rr(c,12,y0,cw,88,12);c.fill();c.textAlign='left';c.fillStyle='#fff';c.font='700 22px "Barlow Condensed"';
-  c.fillText(`${YNAME[Y.kind]}  ·  ${g.yi+1} of ${g.list.length}`,26,y0+26);c.font='500 14px Barlow';c.fillStyle='#dff0e6';wrapText(c,Y.text,26,y0+46,cw-30,18);
-  if(Y.allowed){c.textAlign='right';c.fillStyle='#ffc72c';c.font='600 13px Barlow';c.fillText(`Moves ${Y.moves} of ${Y.allowed}`,cw,y0+26)}
+  const Y=g.Y,cw=Math.min(560,w-24),mvT=Y.allowed?L_(`Moves ${Y.moves} of ${Y.allowed}`):'';c.font='600 13px Barlow';const mvw=mvT?c.measureText(mvT).width+14:0;
+  c.font='500 14px Barlow';const nl=wrapCount(c,Y.text,cw-30),ch=Math.max(88,52+nl*18),y0=h-12-ch;c.fillStyle='rgba(15,94,62,.95)';rr(c,12,y0,cw,ch,12);c.fill();c.textAlign='left';c.fillStyle='#fff';c.font='700 22px "Barlow Condensed"';
+  c.fillText(L_(`${YNAME[Y.kind]}  ·  ${g.yi+1} of ${g.list.length}`),26,y0+26,Math.max(60,cw-mvw-30));c.font='500 14px Barlow';c.fillStyle='#dff0e6';wrapText(c,Y.text,26,y0+46,cw-30,18);
+  if(mvT){c.textAlign='right';c.fillStyle='#ffc72c';c.font='600 13px Barlow';c.fillText(mvT,cw,y0+26)}
   ty=78;
  }
  for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.93)':'rgba(15,94,62,.93)';c.font='600 15px Barlow';const tw=Math.min(w-30,c.measureText(t.msg).width+70);rr(c,w/2-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,w/2,ty+21,w-40);c.globalAlpha=1;ty+=38}
- if(g.t<6&&!g.failed&&g.mode==='road'){c.fillStyle='rgba(6,32,21,.85)';rr(c,w/2-170,h-120,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText('Press O to observe, then ↑ to pull off.',w/2,h-95);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,h-73)}
- if(g.paused){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Barlow Condensed"';c.fillText('Paused',w/2,h/2);c.font='500 16px Barlow';c.fillText('Press P or tap Pause to continue',w/2,h/2+30)}
- if(g.failed){c.fillStyle='rgba(120,10,18,.9)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26)}
+ if(g.t<6&&!g.failed&&g.mode==='road'){c.fillStyle='rgba(6,32,21,.85)';rr(c,w/2-170,h-120,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText('Press O to observe, then ↑ to pull off.',w/2,h-95,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,h-73,320)}
+ if(g.paused){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Barlow Condensed"';c.fillText('Paused',w/2,h/2,w-24);c.font='500 16px Barlow';c.fillText('Press P or tap Pause to continue',w/2,h/2+30,w-24)}
+ if(g.failed){c.fillStyle='rgba(120,10,18,.9)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34,w-40);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26,w-40)}
 }
 
 /* ================= 3D views ================= */
@@ -1558,7 +1602,8 @@ function showLevels(){
  show('s-levels');
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-function brief(L){
+let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels()}
+function brief(L){curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(save.settings.map||'sandton'));
  const notes=[];
  if(v.cap)notes.push('Heavy goods vehicle: never above 80 km/h.');
@@ -1573,7 +1618,7 @@ function brief(L){
   <h3 style="font-size:20px;margin-top:14px">Manoeuvres</h3><ul>${YARDSETS[v.key].map(k=>`<li><b>${YNAME[k]}</b></li>`).join('')}</ul>
   <div class="rule">Use <b>R</b> to switch between drive and reverse. Go slowly: creep with short taps of the gas. Press <b>O</b> to observe before every movement.</div>`
  :L.real?realBrief(L,v,m):`<span class="muted">Level ${L.id} of 6 · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
-  <h3 style="font-size:20px;margin-top:14px">Your route</h3><p style="margin:6px 0">About ${(L.D/1000).toFixed(1)} km through real streets in <b>${m.name}, ${m.prov}</b>. Follow the yellow line and the turn instructions. Stop at the yellow dot to finish.</p>
+  <h3 style="font-size:20px;margin-top:14px">Your route</h3><p style="margin:6px 0">${esc(L_('About {0} km through real streets in {1}. Follow the yellow line and the turn instructions. Stop at the yellow dot to finish.',(L.D/1000).toFixed(1),m.name+', '+m.prov))}</p>
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
  $('brief-main').innerHTML=body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
@@ -1622,7 +1667,7 @@ function renderQ(){const box=$('quiz');
  const q=Q.qs[Q.i],order=q.a.map((a,i)=>({a,i})).sort(()=>R()-.5);
  box.innerHTML=`<span class="muted">Question ${Q.i+1} of ${Q.qs.length} · ${Q.right} right</span><h2 style="font-size:30px;margin:8px 0">${q.q}</h2>${q.s?'<canvas class="qsign" id="qsign"></canvas>':''}<div class="opts">${order.map(o=>`<button data-i="${o.i}">${o.a}</button>`).join('')}</div><p id="qexp" class="muted"></p><div class="acts"><button class="btn" id="qnext" hidden>Next question</button><button class="btn alt" id="qquit">Back to levels</button></div>`;
  if(q.s){const cv=$('qsign'),d=devicePixelRatio||1;cv.width=120*d;cv.height=120*d;const c=cv.getContext('2d');c.scale(d,d);const [k,v]=q.s;if(k==='robot')drawSign(c,'robot',60,60,90,v==='off'?'none':v);else if(k==='stop')drawSign(c,'stop',60,v===1?50:60,84,v);else drawSign(c,k,60,62,96,v)}
- box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(Q.answered)return;Q.answered=true;const ok=b.dataset.i==='0';if(ok)Q.right++;b.classList.add(ok?'right':'wrong');box.querySelector('.opts button[data-i="0"]').classList.add('right');$('qexp').textContent=(ok?'Correct. ':'Not quite. ')+q.e;$('qnext').hidden=false;$('qnext').focus()});
+ box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(Q.answered)return;Q.answered=true;const ok=b.dataset.i==='0';if(ok)Q.right++;b.classList.add(ok?'right':'wrong');box.querySelector('.opts button[data-i="0"]').classList.add('right');$('qexp').textContent=L_(ok?'Correct.':'Not quite.')+' '+L_(q.e);$('qexp').dataset.notr='';$('qnext').hidden=false;$('qnext').focus()});
  $('qnext').onclick=()=>{Q.i++;Q.answered=false;renderQ()};$('qquit').onclick=showLevels;
 }
 $('to-school').onclick=startQuiz;
@@ -1697,7 +1742,7 @@ function start(data){
  if(demoSave())$('demo-btn').textContent='Continue the demo';
  sb.auth.getSession().then(({data})=>{if(!data.session){showCard('authform')}});
 }
-start();
+initLang();start();
 }
 </script>
 </body>
