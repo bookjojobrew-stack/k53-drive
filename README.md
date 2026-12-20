@@ -11,6 +11,7 @@ A practice game for the South African K53 driver's licence test, played on real 
 - Mock test day: pre-trip check, yard test and road test back to back with full K53 controls. Failing a part ends the test, and the result shows a scoresheet for each part.
 - After every test, each mistake has a "See where it happened" map showing the spot and the last few seconds of your path.
 - Installable app that works offline: add it to the home screen from the banner (Android/Chrome) or Share > Add to Home Screen (iPhone). After the first visit the game, all seven maps and your chosen language work without internet. Progress made offline syncs to your account when you reconnect. Bump `VERSION` in `sw.js` on every release.
+- Learner's licence practice test, like the real one: 28 rules-of-the-road questions (pass mark 22), 28 road-sign questions (pass mark 23) and 8 vehicle-controls questions (pass mark 6) for code 1, 2 or 3, in 60 minutes and marked at the end. Also quick 10-question practice with instant explanations, and a "Practise my mistakes" list. The question bank is written for this game from the K53 rules; it is not the official question bank. Works offline and in all 11 languages.
 - A no-login demo (yard test and level 1, saved on the device), plus free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
 - Yard test (alley docking, parallel parking, turn in the road, incline start; motorcycle slalom, U-turn, emergency stop) and six road levels marked by a K53 examiner.
 

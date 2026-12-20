@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="K53 Drive">
-<meta name="claude:search" content="A driving game for practising the South African K53 driver's licence test on real streets from OpenStreetMap: Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban and Cape Town. Players create a free account and learner profile that saves their progress, choose a licence code, pass a yard test (alley docking, parallel parking, turn in the road, incline start) and then follow GPS routes while an examiner marks robots, stop streets, indicators and keeping left. Includes a road-sign quiz. Also known as a driving test simulator or learner driver game.">
+<meta name="claude:search" content="A driving game for practising the South African K53 driver's licence test on real streets from OpenStreetMap: Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban and Cape Town. Players create a free account and learner profile that saves their progress, choose a licence code, pass a yard test (alley docking, parallel parking, turn in the road, incline start) and then follow GPS routes while an examiner marks robots, stop streets, indicators and keeping left. Includes a learner's licence practice test (rules of the road, road signs and vehicle controls), a pre-trip check and a mock test day. Also known as a driving test simulator or learner driver game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -160,6 +160,23 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 .opts button{text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;min-height:52px;font-size:16px}
 .opts button.right{border-color:#178a4c;background:color-mix(in srgb,#178a4c 14%,transparent)}
 .opts button.wrong{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}
+#lt{max-width:860px}#lt .lvs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}#lt .lv{align-content:start;min-height:0}#lt .lv .pl{min-height:2.6em}
+.lv.lrn .num{background:#1d4fa3;box-shadow:0 0 0 2px #1d4fa3}
+.lsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.lsecs>div{background:var(--chip);border-radius:10px;padding:10px 12px;display:grid;gap:2px;border-left:4px solid var(--line)}
+.lsecs>div.ok{border-color:#178a4c}.lsecs>div.no{border-color:var(--r)}.lsecs span{font-size:14px;color:var(--mute)}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.lchips .btn{padding:8px 12px;min-height:40px;font-size:15px}
+.lthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ltime{font-variant-numeric:tabular-nums;font-size:18px}
+.lq{font-size:clamp(22px,3.4vw,28px);margin:8px 0}
+.lsign{width:120px;height:120px;display:block;margin:8px 0 10px}
+.lctrl{width:100%;max-width:440px;display:block;margin:8px 0 10px}
+.opts button.sel{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 16%,transparent);font-weight:600}
+.lnav{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
+.lnav button{width:34px;height:34px;border-radius:7px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;padding:0}
+.lnav button.a{background:var(--chip);border-color:var(--g2)}.lnav button.cur{outline:3px solid var(--y);outline-offset:1px}
+.okc{color:#178a4c}.noc{color:var(--r)}
+.lrev{display:grid;gap:10px;margin-top:10px}.lrev .err{display:grid;gap:3px}.lrev .lsign{width:70px;height:70px;margin:0 0 4px}.lrev span.ok{color:#178a4c;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -235,7 +252,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
       <div><h2 id="lv-title">Your road test</h2><p id="lv-sub"></p></div>
       <div class="lvtools">
         <label class="mapsel">Practice area<select id="mapsel"></select></label>
-        <button class="btn alt" id="to-school" style="color:#fff">Road sign quiz</button>
+        <button class="btn alt" id="to-school" style="color:#fff">Learner's licence test</button>
       </div>
     </div>
     <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
@@ -322,8 +339,8 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
     <div class="card" id="pt"></div>
   </section>
 
-  <section id="s-school" class="screen" hidden>
-    <div class="quiz card" id="quiz"></div>
+  <section id="s-learn" class="screen" hidden>
+    <div class="quiz card" id="lt"></div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -332,7 +349,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=6;
+const LANG_KEY='k53drive.lang',I18N_V=7;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -430,28 +447,128 @@ const TIPS={
  estop:'In an emergency stop, brake firmly straight away and keep the vehicle straight.',
  notfast:'Reach the requested speed before the emergency stop signal.'
 };
-const QUIZ=[
- {s:['stop'],q:'What must you do at this sign?',a:['Stop completely behind the line, then go when it is safe','Slow down and go if the road looks clear','Stop only if other traffic is coming'],e:'A stop sign always means a full stop, even when the road is empty.'},
- {s:['yield'],q:'What does this sign mean?',a:['Give way to traffic on the road you are entering','Stop completely every time','You have right of way'],e:'Slow down and yield. Stop only if traffic is coming.'},
- {s:['robot','off'],q:'The robot is dead because of load shedding. What do you do?',a:['Treat it as a 4-way stop','Drive through carefully at the speed limit','Hoot and go first'],e:'A robot that is out works like a 4-way stop: first to stop, first to go.'},
- {s:['speed',60],q:'Unless a sign says otherwise, what is the general speed limit in a town or city?',a:['60 km/h','80 km/h','40 km/h'],e:'60 km/h on public roads in urban areas.'},
- {s:['speed',100],q:'What is the general speed limit on a public road outside an urban area (not a freeway)?',a:['100 km/h','120 km/h','80 km/h'],e:'100 km/h outside urban areas.'},
- {s:['speed',120],q:'What is the general speed limit on a freeway?',a:['120 km/h','140 km/h','100 km/h'],e:'120 km/h on freeways.'},
- {s:['speed',80],q:'What is the maximum speed for a goods vehicle with a GVM over 9 000 kg?',a:['80 km/h','100 km/h','120 km/h'],e:'Heavy goods vehicles are limited to 80 km/h.'},
- {s:null,q:'What is the minimum following distance in good conditions?',a:['2 seconds','1 second','One car length'],e:'At least 2 seconds; more for heavy vehicles, rain or poor visibility.'},
- {s:['noover'],q:'What does this sign mean?',a:['No overtaking','Two-way traffic ahead','Overtaking lane ahead'],e:'You may not overtake while this restriction applies.'},
- {s:['robot','A'],q:'The robot turns amber as you approach. What should you do?',a:['Stop, unless you are too close to stop safely','Speed up to get through','Hoot and continue'],e:'Amber means stop if you can do so safely.'},
- {s:['robot','R'],q:'What does a flashing red robot mean?',a:['Stop, then proceed as at a stop sign','Proceed with caution without stopping','The road is closed'],e:'Flashing red works like a stop sign. Flashing amber means proceed with caution.'},
- {s:['stop',1],q:'At a 4-way stop, who may go first?',a:['The first vehicle to come to a complete stop','The vehicle on the right','The biggest vehicle'],e:'First to stop, first to go.'},
- {s:null,q:'What is the legal blood alcohol limit for an ordinary driver?',a:['Less than 0.05 g per 100 ml of blood','Less than 0.08 g per 100 ml','There is no limit'],e:'Under 0.05 g per 100 ml; professional drivers under 0.02 g.'},
- {s:null,q:'In the K53 system, what do you do before changing lanes?',a:['Check mirrors and blind spot, signal, then move','Signal and move at the same time','Move first, then signal'],e:'Observe, signal, then move, and cancel the indicator afterwards.'},
- {s:['w-ped'],q:'A pedestrian is on the zebra crossing ahead. What do you do?',a:['Stop and give way until they have crossed','Hoot so they hurry','Drive around them'],e:'Pedestrians on a crossing have right of way.'},
- {s:null,q:'On which side of the road do you drive in South Africa?',a:['The left','The right','Either, if the road is clear'],e:'Keep left, pass right.'},
- {s:null,q:'When may you use your hooter?',a:['Only to warn other road users of danger','To greet friends','To tell slow drivers to hurry'],e:'The hooter is a warning device only.'},
- {s:['w-cow'],q:'What does this warning sign tell you?',a:['Livestock may be on the road ahead','A farm stall is ahead','A cattle market is open'],e:'Slow down and be ready to stop for animals.'},
- {s:null,q:'How long is a learner\'s licence valid?',a:['24 months','12 months','5 years'],e:'A learner\'s licence is valid for 24 months.'},
- {s:null,q:'It starts raining heavily. What do you do with your following distance?',a:['Increase it','Keep it the same','Reduce it so you can see the car ahead'],e:'Wet roads mean longer stopping distances, so leave a bigger gap.'}
-];
+/* ================= learner's licence: question bank ================= */
+const SGM='What does this sign mean?',RMM='What does this road marking mean?',RBM='What does this robot mean?';
+const LBANK={
+A:[
+ {id:'a1',q:'Unless a sign says otherwise, what is the general speed limit in a town or city?',a:['60 km/h','80 km/h','40 km/h'],e:'60 km/h on public roads in urban areas.'},
+ {id:'a2',q:'What is the general speed limit on a public road outside an urban area (not a freeway)?',a:['100 km/h','120 km/h','80 km/h'],e:'100 km/h outside urban areas.'},
+ {id:'a3',q:'What is the general speed limit on a freeway?',a:['120 km/h','140 km/h','100 km/h'],e:'120 km/h on freeways.'},
+ {id:'a4',q:'What is the maximum speed for a goods vehicle with a GVM over 9 000 kg?',a:['80 km/h','100 km/h','120 km/h'],e:'Heavy goods vehicles are limited to 80 km/h.'},
+ {id:'a5',q:'What is the minimum following distance in good conditions?',a:['2 seconds','1 second','One car length'],e:'At least 2 seconds; more for heavy vehicles, rain or poor visibility.'},
+ {id:'a6',q:'What is the legal blood alcohol limit for an ordinary driver?',a:['Less than 0.05 g per 100 ml of blood','Less than 0.08 g per 100 ml','There is no limit'],e:'Under 0.05 g per 100 ml; professional drivers under 0.02 g.'},
+ {id:'a7',q:'What is the blood alcohol limit for a professional driver?',a:['Less than 0.02 g per 100 ml of blood','Less than 0.05 g per 100 ml','Less than 0.08 g per 100 ml'],e:'Professional drivers, such as taxi, bus and truck drivers, have a stricter limit of 0.02 g.'},
+ {id:'a8',q:'How long is a learner\'s licence valid?',a:['24 months','12 months','5 years'],e:'A learner\'s licence is valid for 24 months.'},
+ {id:'a9',q:'What is the minimum age for a learner\'s licence for a light motor vehicle?',a:['17 years','16 years','18 years'],e:'You must be 17 to get a learner\'s licence for a light motor vehicle.'},
+ {id:'a10',q:'You have a learner\'s licence for a car. Who must sit next to you when you drive?',a:['A person with a driving licence for that vehicle','Any adult','Nobody, if you drive slowly'],e:'A licensed driver for that class of vehicle must sit beside you while you are a learner.'},
+ {id:'a11',q:'May a learner motorcyclist carry a passenger?',a:['No','Yes, if the passenger has a licence','Yes, during the day'],e:'A learner may not carry a passenger on a motorcycle.'},
+ {id:'a12',q:'What must you have with you whenever you drive as a learner?',a:['Your learner\'s licence','Your ID book only','Nothing'],e:'Always carry your learner\'s licence, and later your driving licence, when you drive.'},
+ {id:'a13',q:'When must your headlights be on?',a:['From sunset to sunrise, and when you cannot see 150 m ahead','Only on freeways','Only when it rains'],e:'Use headlights between sunset and sunrise, and any time visibility is less than 150 m.'},
+ {id:'a14',q:'When must you dip your headlights?',a:['When meeting oncoming traffic or following close behind another vehicle','Only in town','Never at night'],e:'Bright lights dazzle other drivers. Dip them for oncoming traffic and when following.'},
+ {id:'a15',q:'On which side of the road do you drive in South Africa?',a:['The left','The right','Either, if the road is clear'],e:'Keep left, pass right.'},
+ {id:'a16',q:'On which side do you normally overtake another vehicle?',a:['On the right','On the left','On either side'],e:'Overtake on the right. Passing on the left is only allowed in a few cases, such as when the vehicle ahead is turning right.'},
+ {id:'a17',q:'When may you pass another vehicle on the left?',a:['When it is turning right and there is room to pass safely','Whenever it is driving slowly','Never'],e:'You may pass on the left when the vehicle ahead is turning right, or on a road with more than one lane in your direction.'},
+ {id:'a18',q:'Another vehicle is overtaking you. What must you do?',a:['Keep left and do not speed up','Speed up so it cannot pass','Move to the right'],e:'It is against the law to increase your speed while being overtaken.'},
+ {id:'a19',q:'Where may you not overtake?',a:['Near the top of a hill, on a blind curve or at a pedestrian crossing','On a straight road with a broken line','On a freeway'],e:'Never overtake where you cannot see far enough ahead, or at a crossing.'},
+ {id:'a20',q:'When may you drive on the shoulder of the road, left of the yellow line?',a:['In daylight, to let a faster vehicle pass, when it is safe','Whenever traffic is slow','At night, to avoid dazzling'],e:'Only between sunrise and sunset, when you can see at least 150 m, to let faster traffic pass.'},
+ {id:'a21',q:'May you use a cellphone in your hand while driving?',a:['No, only hands-free','Yes, for short calls','Yes, at a red robot'],e:'You may only use a phone hands-free while driving.'},
+ {id:'a22',q:'Who must wear a seatbelt when one is fitted?',a:['The driver and every passenger','Only the driver','Only passengers in front'],e:'Everyone in the vehicle must wear a seatbelt where one is fitted.'},
+ {id:'a23',q:'You want to turn right at an intersection. A car is coming from the front. What do you do?',a:['Give way to it, then turn','Turn first because you signalled','Hoot and turn'],e:'When turning right, yield to oncoming traffic.'},
+ {id:'a24',q:'You are turning left and a pedestrian is crossing the road you are turning into. What do you do?',a:['Give way to the pedestrian','Hoot and turn','Turn quickly before they reach you'],e:'Pedestrians crossing the road you turn into have right of way.'},
+ {id:'a25',q:'At a traffic circle, who has right of way?',a:['Traffic already in the circle, coming from your right','The biggest vehicle','Traffic entering from your left'],e:'Yield to vehicles from your right that are already in the circle.'},
+ {id:'a26',q:'At a 4-way stop, who may go first?',a:['The first vehicle to come to a complete stop','The vehicle on the right','The biggest vehicle'],e:'First to stop, first to go.'},
+ {id:'a27',q:'An ambulance with its siren and lights on is behind you. What do you do?',a:['Move left and stop if needed so it can pass','Speed up to stay ahead','Carry on as normal'],e:'Make way for emergency vehicles, stopping on the left if necessary.'},
+ {id:'a28',q:'When may you use your hooter?',a:['Only to warn other road users of danger','To greet friends','To tell slow drivers to hurry'],e:'The hooter is a warning device only.'},
+ {id:'a29',q:'Your car breaks down on the road. Where do you place the warning triangle?',a:['At least 45 m behind the vehicle','Right next to the vehicle','On the roof'],e:'Place it at least 45 m behind so other drivers get enough warning.'},
+ {id:'a30',q:'You are involved in a crash in which someone is injured. What must you do?',a:['Stop, help the injured and report it to the police','Leave if it was not your fault','Only swap phone numbers'],e:'You must stop, help, and report the crash to the police within 24 hours.'},
+ {id:'a31',q:'What is the minimum tread depth for tyres?',a:['1 mm','0.5 mm','3 cm'],e:'Tyres need at least 1 mm of tread across the whole tread.'},
+ {id:'a32',q:'Where may you not stop your vehicle?',a:['On a pedestrian crossing, a bridge or in a tunnel','Next to an empty kerb','In a parking bay'],e:'Never stop where you would block others or put people in danger.'},
+ {id:'a33',q:'May you stop on a freeway?',a:['Only in an emergency','Yes, on the shoulder to rest','Yes, to pick up passengers'],e:'Stopping on a freeway is only allowed in an emergency.'},
+ {id:'a34',q:'Which of these may not use a freeway?',a:['Pedestrians and cyclists','Trucks','Buses'],e:'Pedestrians, cyclists and animal-drawn vehicles are not allowed on freeways.'},
+ {id:'a35',q:'On a freeway with two lanes in your direction, which lane do you normally drive in?',a:['The left lane, using the right lane to overtake','The right lane','Either lane'],e:'Keep left and use the right lane for overtaking.'},
+ {id:'a36',q:'It starts raining heavily. What do you do with your following distance?',a:['Increase it','Keep it the same','Reduce it so you can see the car ahead'],e:'Wet roads mean longer stopping distances, so leave a bigger gap.'},
+ {id:'a37',q:'In the K53 system, what do you do before changing lanes?',a:['Check mirrors and blind spot, signal, then move','Signal and move at the same time','Move first, then signal'],e:'Observe, signal, then move, and cancel the indicator afterwards.'},
+ {id:'a38',q:'What must you do before pulling off from the side of the road?',a:['Check mirrors and blind spot, then signal','Hoot and pull off','Only check the rear-view mirror'],e:'Look all round, including the blind spot, and signal before moving off.'},
+ {id:'a39',q:'You feel tired on a long trip. What should you do?',a:['Stop in a safe place and rest','Open the window and drive faster','Drink coffee and keep going'],e:'Tired drivers react slowly. Stop and rest.'},
+ {id:'a40',q:'When may you make a U-turn?',a:['Where it is allowed and safe, without getting in other traffic\'s way','Anywhere if you signal','Only on a freeway'],e:'Never make a U-turn where a sign forbids it or where it is unsafe.'},
+ {id:'a41',q:'Where must your vehicle licence disc be displayed?',a:['On the windscreen','In the glove box','On the back window'],e:'The licence disc must be visible on the windscreen.'},
+ {id:'a42',q:'The robot is dead because of load shedding. What do you do?',a:['Treat it as a 4-way stop','Drive through carefully at the speed limit','Hoot and go first'],e:'A robot that is out works like a 4-way stop: first to stop, first to go.'},
+ {id:'a43',q:'You approach a school with children next to the road. What do you do?',a:['Slow down and be ready to stop','Hoot to warn them','Keep your speed'],e:'Children can run into the road without looking.'},
+ {id:'a44',q:'May you drive after taking medicine that makes you drowsy?',a:['No','Yes, if you drive slowly','Yes, during the day'],e:'Driving under the influence of drugs, including some medicines, is against the law.'},
+ {id:'a45',q:'May you park on the wrong side of the road, facing oncoming traffic?',a:['No','Yes, at night','Yes, if there is space'],e:'Park on the left side, facing the same way as the traffic.'},
+ {id:'a46',q:'You drive in thick fog. What do you do?',a:['Slow down and use dipped headlights','Use bright lights','Keep your normal speed'],e:'Bright lights reflect off fog. Use dipped lights and slow down.'}
+],
+B:[
+ {id:'b1',s:['stop'],q:'What must you do at this sign?',a:['Stop completely behind the line, then go when it is safe','Slow down and go if the road looks clear','Stop only if other traffic is coming'],e:'A stop sign always means a full stop, even when the road is empty.'},
+ {id:'b2',s:['stop4'],q:SGM,a:['4-way stop: the first vehicle to stop goes first','Stop for 4 seconds','Only 4 vehicles may wait here'],e:'At a 4-way stop, vehicles go in the order they stopped.'},
+ {id:'b3',s:['yield'],q:SGM,a:['Give way to traffic on the road you are entering','Stop completely every time','You have right of way'],e:'Slow down and yield. Stop only if traffic is coming.'},
+ {id:'b4',s:['speed',60],q:SGM,a:['You may not drive faster than 60 km/h','Drive at least 60 km/h','Recommended speed 60 km/h'],e:'A number in a red ring is a maximum speed limit.'},
+ {id:'b5',s:['speed',40],q:SGM,a:['You may not drive faster than 40 km/h','The road is 40 m wide','Minimum speed 40 km/h'],e:'A number in a red ring is a maximum speed limit.'},
+ {id:'b6',s:['noover'],q:SGM,a:['No overtaking','Two-way traffic ahead','Overtaking lane ahead'],e:'You may not overtake while this restriction applies.'},
+ {id:'b7',s:['nou'],q:SGM,a:['No U-turn','No right turn','Road ends ahead'],e:'A red ring with a red diagonal bar forbids what the symbol shows.'},
+ {id:'b8',s:['nol'],q:SGM,a:['No left turn','Turn left only','Sharp curve to the left'],e:'A red ring with a red diagonal bar forbids what the symbol shows.'},
+ {id:'b9',s:['nor'],q:SGM,a:['No right turn','Turn right only','Sharp curve to the right'],e:'A red ring with a red diagonal bar forbids what the symbol shows.'},
+ {id:'b10',s:['nopark'],q:SGM,a:['No parking','Parking area','Police station'],e:'You may stop briefly to load or drop off passengers, but you may not park.'},
+ {id:'b11',s:['park'],q:SGM,a:['Parking area','No parking','Petrol station'],e:'A white P on a blue background shows where you may park.'},
+ {id:'b12',s:['w','ped'],q:SGM,a:['Pedestrian crossing ahead','Pedestrians only','No pedestrians'],e:'A red triangle warns of danger ahead. Be ready to stop for people crossing.'},
+ {id:'b13',s:['w','kids'],q:SGM,a:['Children may cross ahead','Playground for hire','Family parking'],e:'Slow down near schools and playgrounds.'},
+ {id:'b14',s:['w','cow'],q:SGM,a:['Livestock may be on the road ahead','A farm stall is ahead','A cattle market is open'],e:'Slow down and be ready to stop for animals.'},
+ {id:'b15',s:['w','robot'],q:SGM,a:['Robot ahead','Railway crossing ahead','Road closed ahead'],e:'Be ready to stop at the robot ahead.'},
+ {id:'b16',s:['w','cross'],q:SGM,a:['Crossroads ahead','Hospital ahead','Church ahead'],e:'Another road crosses yours ahead. Watch for traffic from both sides.'},
+ {id:'b17',s:['w','tee'],q:SGM,a:['T-junction ahead: the road ends and you must turn','Crossroads ahead','Two-way traffic'],e:'Your road ends at a junction ahead. Slow down to turn left or right.'},
+ {id:'b18',s:['w','sidel'],q:SGM,a:['Side road joining from the left ahead','Road narrows on the left','Turn left only'],e:'Watch for vehicles coming out of the side road.'},
+ {id:'b19',s:['w','curver'],q:SGM,a:['Sharp curve to the right ahead','Turn right only','No right turn'],e:'Slow down before the curve, not in it.'},
+ {id:'b20',s:['w','curvel'],q:SGM,a:['Sharp curve to the left ahead','Turn left only','No left turn'],e:'Slow down before the curve, not in it.'},
+ {id:'b21',s:['w','narrow'],q:SGM,a:['The road narrows ahead','Bridge ahead','Speed hump ahead'],e:'Be ready to give way to oncoming traffic where the road gets narrow.'},
+ {id:'b22',s:['w','twoway'],q:SGM,a:['Two-way traffic ahead','One-way road','Overtaking lane'],e:'Traffic will be coming towards you on the same road.'},
+ {id:'b23',s:['w','hump'],q:SGM,a:['Speed hump ahead','Hill ahead','Bad road surface for 2 km'],e:'Slow down before the hump.'},
+ {id:'b24',s:['w','merge'],q:SGM,a:['Traffic merging from the left ahead','Road ends','Lane closed'],e:'Let merging traffic in safely and keep a gap.'},
+ {id:'b25',s:['w','rail'],q:SGM,a:['Railway level crossing ahead','Road works ahead','Steep hill ahead'],e:'Slow down, look and listen for trains.'},
+ {id:'b26',s:['tw','ped'],q:'Why is this warning sign yellow?',a:['It is a temporary sign, for example at road works','It is only for heavy vehicles','It only applies at night'],e:'Temporary signs have a yellow background. They are used at road works and detours.'},
+ {id:'b27',s:['robot','R'],q:RBM,a:['Stop behind the stop line and wait','Go if the road is clear','Slow down and go'],e:'Red means stop.'},
+ {id:'b28',s:['robot','A'],q:'The robot turns amber as you approach. What should you do?',a:['Stop, unless you are too close to stop safely','Speed up to get through','Hoot and continue'],e:'Amber means stop if you can do so safely.'},
+ {id:'b29',s:['robot','G'],q:RBM,a:['Go if the way is clear','Go, you always have right of way','Stop and wait'],e:'Green means go, but only when the intersection is clear and safe.'},
+ {id:'b30',s:['robot','RA'],q:'The robot is red with a green arrow to the left. What may you do?',a:['Turn left, giving way to pedestrians','Go straight','Turn right'],e:'A green arrow lets you go only in the direction it points.'},
+ {id:'b31',s:['robot','fR'],q:'What does a flashing red robot mean?',a:['Stop, then proceed as at a stop sign','Proceed with caution without stopping','The road is closed'],e:'Flashing red works like a stop sign. Flashing amber means proceed with caution.'},
+ {id:'b32',s:['robot','fA'],q:'What does a flashing amber robot mean?',a:['Proceed with caution','Stop and wait for green','The robot is about to turn green'],e:'Slow down, look, and give way where needed.'},
+ {id:'b33',s:['mk','solid'],q:RMM,a:['A no-overtaking line: you may not cross it','You may cross it to overtake','Parking along the line'],e:'You may not cross or straddle a solid white centre line.'},
+ {id:'b34',s:['mk','broken'],q:RMM,a:['A lane line: you may cross it when it is safe','You may never cross it','Bus lane'],e:'Broken lines may be crossed to overtake or change lanes, when safe.'},
+ {id:'b35',s:['mk','double'],q:'Your side of the centre line is broken and the other side is solid. May you overtake?',a:['Yes, when it is safe','No, never','Only at night'],e:'The line on your side counts. Broken on your side means you may cross when it is safe.'},
+ {id:'b36',s:['mk','edge'],q:'What does the yellow line on the left of the road show?',a:['The edge of the roadway','A no-parking zone','A cycle lane'],e:'The yellow line separates the road from the shoulder.'},
+ {id:'b37',s:['mk','stop'],q:'Where must you stop at a stop street?',a:['Behind the stop line','On the stop line','Past the line where you can see'],e:'Your vehicle must stop behind the line. Then move forward to see, if you need to.'},
+ {id:'b38',s:['mk','zebra'],q:'What must you do at this crossing?',a:['Give way to pedestrians on the crossing','Hoot and drive across','Stop only at night'],e:'Pedestrians on a zebra crossing have right of way.'},
+ {id:'b39',s:['mk','island'],q:'May you drive over this painted island?',a:['No','Yes, to overtake','Yes, to park'],e:'Painted islands keep traffic apart. Do not drive on them.'}
+],
+C2:[
+ {id:'c1',q:'Which control do you use to change gear, together with the gear lever?',a:['5','6','7'],e:'Press the clutch (5) while you move the gear lever (8).'},
+ {id:'c2',q:'Which controls do you use to stop the vehicle?',a:['5 and 6','6 and 7','7 and 8'],e:'Brake (6), and press the clutch (5) just before you stop so the engine does not stall.'},
+ {id:'c3',q:'Which control do you use to make the vehicle go faster?',a:['7','6','5'],e:'The accelerator (7) is the pedal on the right.'},
+ {id:'c4',q:'Which controls do you use when you turn?',a:['1 and 2','1 and 3','3 and 4'],e:'Signal with the indicator (2), then steer (1).'},
+ {id:'c5',q:'Which control do you use to warn other road users?',a:['3','2','4'],e:'The hooter (3).'},
+ {id:'c6',q:'Which control stops the parked vehicle from rolling away?',a:['9','6','8'],e:'Pull the handbrake (9) every time you park.'},
+ {id:'c7',q:'Which control do you use to dip your headlights?',a:['4','2','3'],e:'The light switch (4).'},
+ {id:'c8',q:'Which control do you use to signal that you are pulling off?',a:['2','3','9'],e:'The indicator (2).'},
+ {id:'c9',q:'Which control do you press to keep the engine from stalling when you stop?',a:['5','6','7'],e:'The clutch (5).'},
+ {id:'c10',q:'Which control do you use to select reverse?',a:['8','9','1'],e:'The gear lever (8), with the clutch pressed.'},
+ {id:'c11',q:'Which controls do you use to pull off on an uphill?',a:['5, 7 and 9','2, 3 and 4','1, 6 and 8'],e:'Find the clutch\'s biting point (5), give some accelerator (7), then release the handbrake (9).'}
+],
+C3:[
+ {id:'c31',q:'The low air pressure warning comes on. What do you do?',a:['Stop safely and do not drive on until the pressure is restored','Keep driving and brake harder','Pump the brake pedal while driving'],e:'Low air pressure means the brakes may fail.'},
+ {id:'c32',q:'Why do you use the exhaust brake or retarder on a long downhill?',a:['To save the service brakes from overheating','To use less fuel','To make the vehicle louder'],e:'Brakes that overheat can fade and stop working.'},
+ {id:'c33',q:'What must you check before driving a vehicle with air brakes?',a:['That the air pressure has built up to the working level','That the hooter works only','That the radio works'],e:'Wait for full pressure before you pull off.'}
+],
+C1:[
+ {id:'m1',q:'Which control do you use to make the motorcycle go faster?',a:['2','3','4'],e:'Turn the throttle (2) on the right handlebar.'},
+ {id:'m2',q:'Which controls do you use to change gear?',a:['4 and 5','3 and 6','2 and 7'],e:'Pull in the clutch lever (4) and move the gear lever (5) with your left foot.'},
+ {id:'m3',q:'Which controls do you use to brake?',a:['3 and 6','4 and 5','2 and 7'],e:'Use the front brake lever (3) and the rear brake pedal (6) together.'},
+ {id:'m4',q:'Which control do you use to signal a turn?',a:['7','8','9'],e:'The indicator switch (7).'},
+ {id:'m5',q:'Which control do you use to warn other road users?',a:['8','7','9'],e:'The hooter (8).'},
+ {id:'m6',q:'Which control do you use to dip your headlight?',a:['9','8','7'],e:'The light switch (9).'},
+ {id:'m7',q:'Which control do you use to steer?',a:['1','2','6'],e:'The handlebars (1).'},
+ {id:'m8',q:'Which control do you pull in so the engine does not stall when you stop?',a:['4','3','5'],e:'The clutch lever (4) on the left handlebar.'},
+ {id:'m9',q:'Which control is operated with your right foot?',a:['6','5','4'],e:'The rear brake pedal (6).'},
+ {id:'m10',q:'Which control is operated with your left foot?',a:['5','6','3'],e:'The gear lever (5).'}
+]};
 
 /* ================= save ================= */
 let save={profile:null,progress:{},settings:{assist:true,map:null}};
@@ -1693,7 +1810,7 @@ $('signup').addEventListener('submit',e=>{e.preventDefault();
  save.profile={name,age:+$('page').value,gender:g.value,prov,town,code:veh.value,created:save.profile?.created||Date.now()};
  if(!save.settings.map||changedCode===false&&!save.settings.map)save.settings.map=PROVMAP[prov]||'sandton';
  persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c);try{localStorage.removeItem('k53drive.demo')}catch(e){}});showLevels()});
-function showLevels(){MOCK=null;PTS=null;stopGame();
+function showLevels(){MOCK=null;PTS=null;stopGame();clearInterval(lTick);LT=null;
  const p=prog(),v=VEH[save.profile.code];
  $('lv-title').textContent=`${v.code} driving test`;
  $('lv-sub').textContent=`${v.name}. Pass the yard test first, then the road levels on real streets. Score 90 or more with no immediate-fail errors to unlock the next level.`;
@@ -1714,12 +1831,13 @@ function showLevels(){MOCK=null;PTS=null;stopGame();
  $('lvs3').innerHTML=`<button class="lv mock" id="lv-mock" ${mLock&&!demo?'disabled':''}><div><span class="num">K53</span></div><h3>Mock test day</h3><div class="pl">${esc(v.code)} · ${mname} · about ${(STAGES[6].D/1000).toFixed(1)} km</div>${mLock?`<div class="st">${mLock}</div>`:stx(p.best.mock)}</button>`;
  document.querySelectorAll('.lv[data-id]').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
  if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
+ $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv lrn" id="lv-lrn"><div><span class="num">L</span></div><h3>Learner's licence</h3><div class="pl">Practise the three-section learner's test: rules, signs and controls.</div>${p.best.lrn?`<div class="st ${p.best.lrn[2]?'ok':'no'}">${p.best.lrn[2]?L_('Best: {0} out of {1} · Passed',p.best.lrn[0],p.best.lrn[1]):L_('Best: {0} out of {1} · Not passed yet',p.best.lrn[0],p.best.lrn[1])}</div>`:'<div class="st">Not attempted</div>'}</button>`);$('lv-lrn').onclick=learnHub;
  $('lv-pre').onclick=startPretrip;
  if(demo){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goSignup}else $('lv-mock').onclick=mockIntro;
  show('s-levels');syncInstall();
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT()}
+let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
 function brief(L){curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(save.settings.map||'sandton'));
  const notes=[];
@@ -1922,18 +2040,140 @@ function snap(){if(!G||!G.P||!G.cam)return null;const cam0=G.cam;
   c.lineWidth=3.5/z;c.beginPath();c.arc(G.P.x,G.P.y,Math.max(18/z,fullLen(G.v)*.75),0,7);c.stroke();c.restore();
   return cv.toDataURL('image/jpeg',.72)}catch(e){return null}finally{G.cam=cam0;NOHUD=false}}
 
-/* ================= quiz ================= */
-let Q=null;
-function startQuiz(){Q={qs:QUIZ.slice().sort(()=>R()-.5).slice(0,10),i:0,right:0,answered:false};renderQ();show('s-school')}
-function renderQ(){const box=$('quiz');
- if(Q.i>=Q.qs.length){box.innerHTML=`<span class="muted">Road sign quiz</span><h2 style="font-size:44px;margin:6px 0">${Q.right} out of ${Q.qs.length}</h2><p>${Q.right>=9?'Excellent. You know your rules of the road.':Q.right>=7?'Good. Go through the ones you missed again.':'Keep practising. Read the K53 manual section on signs and rules.'}</p><div class="acts"><button class="btn" id="qa">Another 10 questions</button><button class="btn alt" id="qb">Back to levels</button></div>`;$('qa').onclick=startQuiz;$('qb').onclick=showLevels;return}
- const q=Q.qs[Q.i],order=q.a.map((a,i)=>({a,i})).sort(()=>R()-.5);
- box.innerHTML=`<span class="muted">Question ${Q.i+1} of ${Q.qs.length} · ${Q.right} right</span><h2 style="font-size:30px;margin:8px 0">${q.q}</h2>${q.s?'<canvas class="qsign" id="qsign"></canvas>':''}<div class="opts">${order.map(o=>`<button data-i="${o.i}">${o.a}</button>`).join('')}</div><p id="qexp" class="muted"></p><div class="acts"><button class="btn" id="qnext" hidden>Next question</button><button class="btn alt" id="qquit">Back to levels</button></div>`;
- if(q.s){const cv=$('qsign'),d=devicePixelRatio||1;cv.width=120*d;cv.height=120*d;const c=cv.getContext('2d');c.scale(d,d);const [k,v]=q.s;if(k==='robot')drawSign(c,'robot',60,60,90,v==='off'?'none':v);else if(k==='stop')drawSign(c,'stop',60,v===1?50:60,84,v);else drawSign(c,k,60,62,96,v)}
- box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(Q.answered)return;Q.answered=true;const ok=b.dataset.i==='0';if(ok)Q.right++;b.classList.add(ok?'right':'wrong');box.querySelector('.opts button[data-i="0"]').classList.add('right');$('qexp').textContent=L_(ok?'Correct.':'Not quite.')+' '+L_(q.e);$('qexp').dataset.notr='';$('qnext').hidden=false;$('qnext').focus()});
- $('qnext').onclick=()=>{Q.i++;Q.answered=false;renderQ()};$('qquit').onclick=showLevels;
-}
-$('to-school').onclick=startQuiz;
+/* ================= learner's licence: signs, diagrams, test ================= */
+const LSEC={A:{name:'Rules of the road',n:28,pass:22},B:{name:'Road signs',n:28,pass:23},C:{name:'Vehicle controls',n:8,pass:6}};
+const LCLS={'1':'Code 1: motorcycle','2':'Code 2: light motor vehicle','3':'Code 3: heavy motor vehicle'};
+const lclsOf=k=>k==='A'?'1':k==='B'?'2':'3';
+function lPool(sec,cls){return(sec!=='C'?LBANK[sec]:cls==='1'?LBANK.C1:cls==='3'?LBANK.C2.concat(LBANK.C3):LBANK.C2).map(q=>LQ[q.id])}
+const LQ=Object.fromEntries([].concat(...['A','B','C1','C2','C3'].map(k=>LBANK[k].map(q=>[q.id,{...q,sec:k[0]}]))));
+function sgnSVG(s){const [k,v]=s,R='#c8102e',K='#111',ring='<circle cx="50" cy="50" r="44" fill="#fff" stroke="'+R+'" stroke-width="9"/>',bar='<line x1="20" y1="20" x2="80" y2="80" stroke="'+R+'" stroke-width="8"/>';
+ const arrow=(d)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="8" stroke-linejoin="round"/>`;
+ let b='';
+ if(k==='stop'||k==='stop4'){const o=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;o.push((50+46*Math.cos(a)).toFixed(1)+','+(46+46*Math.sin(a)).toFixed(1))}
+  b=`<polygon points="${o}" fill="${R}" stroke="#fff" stroke-width="4"/><text x="50" y="57" font-size="26" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="#fff" text-anchor="middle">STOP</text>`;
+  if(k==='stop4')b=`<g transform="translate(10 0) scale(.8)">${b}</g><rect x="18" y="78" width="64" height="20" fill="#fff" stroke="${R}" stroke-width="2"/><text x="50" y="94" font-size="16" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${R}" text-anchor="middle">4-WAY</text>`}
+ else if(k==='yield')b=`<polygon points="6,12 94,12 50,92" fill="${R}" stroke-linejoin="round"/><polygon points="22,22 78,22 50,72" fill="#fff"/>`;
+ else if(k==='speed')b=ring+`<text x="50" y="${v>99?63:66}" font-size="${v>99?34:42}" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${K}" text-anchor="middle">${v}</text>`;
+ else if(k==='noover')b=ring+`<rect x="28" y="30" width="18" height="40" rx="5" fill="${R}"/><rect x="54" y="30" width="18" height="40" rx="5" fill="${K}"/>`;
+ else if(k==='nou')b=ring+arrow('M40 72 V44 a12 12 0 0 1 24 0 V62')+`<polygon points="54,58 74,58 64,72" fill="${K}"/>`+bar;
+ else if(k==='nol'||k==='nor'){const m=k==='nol'?'':' transform="translate(100 0) scale(-1 1)"';b=ring+`<g${m}>${arrow('M58 76 V46 H38')}<polygon points="40,34 24,46 40,58" fill="${K}"/></g>`+bar}
+ else if(k==='nopark')b=ring+`<text x="50" y="66" font-size="44" font-weight="700" font-family="Arial,sans-serif" fill="${K}" text-anchor="middle">P</text>`+bar;
+ else if(k==='park')b=`<rect x="8" y="8" width="84" height="84" rx="8" fill="#1d4fa3"/><text x="50" y="72" font-size="62" font-weight="700" font-family="Arial,sans-serif" fill="#fff" text-anchor="middle">P</text>`;
+ else if(k==='w'||k==='tw'){
+  const fig=(x,s=1)=>`<g transform="translate(${x} 0) scale(${s})" fill="${K}" stroke="${K}" stroke-width="4" stroke-linecap="round"><circle cx="0" cy="${38/s}" r="5" stroke="none"/><path d="M0 ${45/s} V${62/s} M0 ${62/s} L-6 ${76/s} M0 ${62/s} L6 ${76/s} M-7 ${52/s} L7 ${49/s}" fill="none"/></g>`;
+  const sym={ped:fig(50),kids:fig(42)+`<g transform="translate(0 6)">${fig(60,.85)}</g>`,
+   cow:`<g fill="${K}"><rect x="30" y="50" width="34" height="16" rx="4"/><rect x="62" y="44" width="12" height="11" rx="3"/><rect x="32" y="64" width="5" height="12"/><rect x="56" y="64" width="5" height="12"/></g>`,
+   robot:`<rect x="41" y="30" width="18" height="46" rx="4" fill="${K}"/><circle cx="50" cy="40" r="5" fill="${R}"/><circle cx="50" cy="53" r="5" fill="#ffb000"/><circle cx="50" cy="66" r="5" fill="#21c25e"/>`,
+   cross:arrow('M50 32 V78 M30 56 H70'),tee:arrow('M50 78 V46 M28 46 H72'),sidel:arrow('M54 78 V30 M54 56 L34 46'),
+   curver:arrow('M42 78 V56 Q42 42 60 40')+`<polygon points="58,30 72,40 58,50" fill="${K}"/>`,
+   curvel:arrow('M58 78 V56 Q58 42 40 40')+`<polygon points="42,30 28,40 42,50" fill="${K}"/>`,
+   narrow:arrow('M36 78 V62 L42 46 V32 M64 78 V62 L58 46 V32'),
+   twoway:arrow('M40 78 V40 M60 32 V70')+`<polygon points="32,44 40,30 48,44" fill="${K}"/><polygon points="52,66 60,80 68,66" fill="${K}"/>`,
+   hump:`<path d="M22 74 Q50 40 78 74 Z" fill="${K}"/>`,
+   merge:arrow('M56 78 V32 M38 74 Q40 58 54 52'),
+   rail:`<g stroke="${K}" stroke-width="5"><path d="M38 78 L46 32 M62 78 L54 32"/><path d="M36 68 H64 M38 56 H62 M40 44 H60" stroke-width="4"/></g>`}[v]||'';
+  b=`<polygon points="50,8 94,86 6,86" fill="${k==='tw'?'#ffc72c':'#fff'}" stroke="${R}" stroke-width="8" stroke-linejoin="round"/>`+sym}
+ else if(k==='robot'){const on=c=>v==='RA'?c==='R':v.startsWith('f')?v==='f'+c:v===c,col={R:'#e3262e',A:'#ffb000',G:'#21c25e'};
+  b=`<rect x="34" y="4" width="32" height="92" rx="7" fill="#222"/>`+['R','A','G'].map((c,i)=>`<circle cx="50" cy="${20+i*30}" r="11" fill="${on(c)?col[c]:'#3d3d3d'}"/>`).join('');
+  if(v==='RA')b+=`<rect x="68" y="66" width="28" height="28" rx="5" fill="#222"/><path d="M90 80 H76" stroke="#21c25e" stroke-width="5"/><polygon points="78,72 70,80 78,88" fill="#21c25e"/>`;
+  if(v.startsWith('f')){const y=v==='fR'?20:50,c=col[v[1]];b+=[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return `<line x1="${50+16*Math.cos(a)}" y1="${y+16*Math.sin(a)}" x2="${50+24*Math.cos(a)}" y2="${y+24*Math.sin(a)}" stroke="${c}" stroke-width="3"/>`}).join('')}}
+ else if(k==='mk'){const road='<rect x="0" y="0" width="100" height="100" fill="#55595c"/>',W='#fff',Y='#ffc72c';
+  const dash=(x,col=W)=>[0,1,2,3].map(i=>`<rect x="${x-2}" y="${i*28+4}" width="4" height="16" fill="${col}"/>`).join('');
+  b=road+({solid:`<rect x="48" y="0" width="4" height="100" fill="${W}"/>`,broken:dash(50),double:`<rect x="52" y="0" width="4" height="100" fill="${W}"/>`+dash(46),
+   edge:dash(50)+`<rect x="10" y="0" width="4" height="100" fill="${Y}"/><rect x="0" y="0" width="10" height="100" fill="#8a7d63"/>`,
+   stop:`<rect x="48" y="0" width="4" height="54" fill="${W}"/><rect x="0" y="54" width="48" height="7" fill="${W}"/><text x="24" y="86" font-size="16" font-weight="700" font-family="Arial,sans-serif" fill="${W}" text-anchor="middle">STOP</text>`,
+   zebra:[0,1,2,3,4,5].map(i=>`<rect x="${6+i*16}" y="30" width="9" height="40" fill="${W}"/>`).join(''),
+   island:`<polygon points="40,0 60,0 60,100 40,100" fill="none" stroke="${W}" stroke-width="3"/>`+[0,1,2,3,4,5].map(i=>`<line x1="40" y1="${i*18+4}" x2="60" y2="${i*18+18}" stroke="${W}" stroke-width="3"/>`).join('')}[v]||'')}
+ return `<svg class="lsign" viewBox="0 0 100 100" role="img" aria-hidden="true" data-notr>${b}</svg>`}
+function ctrlSVG(cls){const n=(x,y,i)=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffc72c" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="14" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#111">${i}</text>`;
+ if(cls==='1')return `<svg class="lctrl" viewBox="0 0 320 190" role="img" aria-label="${L_('Motorcycle controls, numbered 1 to 9')}" data-notr>
+  <rect width="320" height="190" rx="12" fill="#e9efe9"/><path d="M40 60 Q160 30 280 60" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/>
+  <rect x="22" y="50" width="34" height="18" rx="6" fill="#222"/><rect x="264" y="50" width="34" height="18" rx="6" fill="#222"/>
+  <path d="M60 74 Q80 92 104 86" stroke="#555" stroke-width="6" fill="none"/><path d="M260 74 Q240 92 216 86" stroke="#555" stroke-width="6" fill="none"/>
+  <rect x="140" y="58" width="40" height="30" rx="8" fill="#555"/><rect x="66" y="40" width="16" height="12" rx="3" fill="#888"/><rect x="66" y="22" width="16" height="12" rx="3" fill="#888"/><rect x="86" y="30" width="16" height="12" rx="3" fill="#888"/>
+  <path d="M90 150 L130 140" stroke="#444" stroke-width="8" stroke-linecap="round"/><path d="M230 140 L270 150" stroke="#444" stroke-width="8" stroke-linecap="round"/>
+  <rect x="140" y="110" width="40" height="70" rx="10" fill="#c8102e"/>
+  ${n(160,26,1)}${n(282,86,2)}${n(232,104,3)}${n(88,104,4)}${n(90,170,5)}${n(270,170,6)}${n(60,28,7)}${n(110,22,8)}${n(118,48,9)}</svg>`;
+ return `<svg class="lctrl" viewBox="0 0 320 190" role="img" aria-label="${L_('Vehicle controls, numbered 1 to 9')}" data-notr>
+  <rect width="320" height="190" rx="12" fill="#e9efe9"/><circle cx="210" cy="70" r="52" fill="none" stroke="#333" stroke-width="10"/><circle cx="210" cy="70" r="16" fill="#555"/>
+  <path d="M158 70 H194 M226 70 H262 M210 86 V122" stroke="#333" stroke-width="7"/><path d="M262 92 L298 100" stroke="#666" stroke-width="7" stroke-linecap="round"/><path d="M158 92 L122 100" stroke="#666" stroke-width="7" stroke-linecap="round"/>
+  <rect x="150" y="150" width="28" height="18" rx="4" fill="#444"/><rect x="196" y="150" width="28" height="18" rx="4" fill="#444"/><rect x="246" y="146" width="18" height="30" rx="4" fill="#444"/>
+  <path d="M70 160 V110" stroke="#555" stroke-width="7"/><circle cx="70" cy="104" r="12" fill="#222"/><path d="M30 170 L52 130" stroke="#555" stroke-width="9" stroke-linecap="round"/>
+  ${n(150,26,1)}${n(300,120,2)}${n(210,70,3)}${n(112,118,4)}${n(164,140,5)}${n(210,140,6)}${n(255,134,7)}${n(94,96,8)}${n(26,144,9)}</svg>`}
+
+let LT=null;
+const LMISS=()=>'k53drive.lmiss'+(user?'.'+user.id:demo?'.demo':'');
+function lMiss(){try{return JSON.parse(localStorage.getItem(LMISS())||'[]').filter(id=>LQ[id])}catch(e){return[]}}
+function lMissSet(a){try{localStorage.setItem(LMISS(),JSON.stringify([...new Set(a)]))}catch(e){}}
+function lItem(q){return{q,order:shuffle([0,1,2]),pick:null}}
+function lClass(){return(LT&&LT.cls)||(save.settings.lcls)||lclsOf(save.profile&&save.profile.code)}
+function learnHub(){stopGame();LT=null;const cls=lClass(),miss=lMiss(),p=prog(),b=p.best.lrn;
+ $('lt').innerHTML=`<span class="muted">Learner's licence</span><h2 style="font-size:34px;margin:4px 0 6px">Learner's licence practice test</h2>
+ <p>The real test has three sections. You must pass each one.</p>
+ <div class="lsecs">${['A','B','C'].map(k=>`<div><b>${L_(LSEC[k].name)}</b><span>${L_('{0} questions · pass mark {1}',LSEC[k].n,LSEC[k].pass)}</span></div>`).join('')}</div>
+ <label class="mapsel" style="margin:14px 0 4px">Licence code for the vehicle controls section<select id="lcls">${Object.keys(LCLS).map(c=>`<option value="${c}">${LCLS[c]}</option>`).join('')}</select></label>
+ ${b?`<p class="st ${b[2]?'ok':'no'}" style="font-weight:600">${b[2]?L_('Best: {0} out of {1} · Passed',b[0],b[1]):L_('Best: {0} out of {1} · Not passed yet',b[0],b[1])}</p>`:''}
+ <div class="lvs" style="margin-top:14px">
+  <button class="lv" id="lt-full"><div><span class="num">64</span></div><h3>Full practice test</h3><div class="pl">64 questions in 60 minutes, marked at the end like the real test.</div></button>
+  <div class="lv" id="lt-quick"><div><span class="num">10</span></div><h3>Quick practice</h3><div class="pl">10 questions with the answer explained straight away.</div>
+   <div class="lchips">${[['A','Rules'],['B','Signs'],['C','Controls'],['X','Mixed']].map(([k,t])=>`<button class="btn alt" data-k="${k}">${t}</button>`).join('')}</div></div>
+  <button class="lv" id="lt-miss" ${miss.length?'':'disabled'}><div><span class="num">${miss.length}</span></div><h3>Practise my mistakes</h3><div class="pl">${miss.length?L_('{0} questions you got wrong before.',miss.length):L_('Questions you get wrong are saved here.')}</div></button>
+ </div><div class="acts"><button class="btn alt" id="lt-back">Back to levels</button></div>`;
+ $('lcls').value=cls;$('lcls').onchange=()=>{save.settings.lcls=$('lcls').value;persist();saveSettingsCloud()};
+ $('lt-quick').querySelectorAll('button').forEach(b=>b.onclick=()=>startLearn('quick',b.dataset.k));
+ $('lt-full').onclick=()=>startLearn('full');$('lt-miss').onclick=()=>startLearn('miss');$('lt-back').onclick=showLevels;
+ show('s-learn')}
+function startLearn(mode,sec){const cls=$('lcls')?$('lcls').value:lClass();let qs=[];
+ if(mode==='full')qs=[].concat(...['A','B','C'].map(k=>shuffle(lPool(k,cls)).slice(0,LSEC[k].n)));
+ else if(mode==='miss')qs=shuffle(lMiss().map(id=>LQ[id])).slice(0,20);
+ else{const pool=sec==='X'?[].concat(lPool('A',cls),lPool('B',cls),lPool('C',cls)):lPool(sec,cls);qs=shuffle(pool).slice(0,10)}
+ if(!qs.length)return learnHub();
+ LT={mode,cls,items:qs.map(lItem),i:0,t0:Date.now(),dur:mode==='full'?3600e3:0,done:false};
+ clearInterval(lTick);if(LT.dur)lTick=setInterval(lTimer,1000);renderLT();show('s-learn')}
+let lTick=0;
+function lLeft(){return Math.max(0,LT.dur-(Date.now()-LT.t0))}
+function fmtT(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function lTimer(){if(!LT||LT.done||!LT.dur){clearInterval(lTick);return}const el=$('lt-time');if(el)el.textContent=fmtT(lLeft());if(lLeft()<=0){clearInterval(lTick);lFinish(true)}}
+function lPic(q,cls){return q.s?sgnSVG(q.s):q.sec==='C'?ctrlSVG(LT.cls):''}
+function renderLT(){const box=$('lt'),it=LT.items[LT.i],q=it.q,full=LT.mode==='full',n=LT.items.length;
+ const secHead=full?`${L_('Section {0}',q.sec)}: ${L_(LSEC[q.sec].name)}`:L_(LT.mode==='miss'?'Practise my mistakes':'Quick practice');
+ const right=LT.items.filter(x=>x.pick===0).length;
+ box.innerHTML=`<div class="lthead"><span class="muted" data-notr>${esc(secHead)}</span>${full?`<span class="ltime" aria-label="${L_('Time left')}">⏱ <b id="lt-time">${fmtT(lLeft())}</b></span>`:''}</div>
+ <span class="muted">${full?L_('Question {0} of {1}',LT.i+1,n):L_('Question {0} of {1} · {2} right',LT.i+1,n,right)}</span>
+ <h2 class="lq">${esc(q.q)}</h2>${lPic(q)}
+ <div class="opts">${it.order.map(o=>`<button data-i="${o}" class="${full?(it.pick===o?'sel':''):it.pick==null?'':o===0?'right':it.pick===o?'wrong':''}" ${!full&&it.pick!=null?'disabled':''}>${esc(q.a[o])}</button>`).join('')}</div>
+ <p id="qexp" class="muted" data-notr>${!full&&it.pick!=null?esc(L_(it.pick===0?'Correct.':'Not quite.')+' '+L_(q.e)):''}</p>
+ ${full?`<div class="lnav" aria-label="${L_('Jump to a question')}">${LT.items.map((x,j)=>`<button data-j="${j}" class="${x.pick!=null?'a':''} ${j===LT.i?'cur':''}" aria-label="${L_('Question {0}',j+1)}">${j+1}</button>`).join('')}</div>`:''}
+ <div class="acts">${full?`<button class="btn alt" id="lt-prev" ${LT.i?'':'disabled'}>Previous</button>`:''}
+  <button class="btn" id="lt-next" ${!full&&it.pick==null?'hidden':''}>${LT.i<n-1?L_('Next question'):L_(full?'Finish the test':'See my score')}</button>
+  ${full&&LT.i<n-1?`<button class="btn alt" id="lt-end">Finish the test</button>`:''}<button class="btn alt" id="lt-quit">Leave</button></div>`;
+ box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const o=+b.dataset.i;
+  if(full){it.pick=o;box.querySelectorAll('.opts button').forEach(x=>x.classList.toggle('sel',x===b));const nb=box.querySelector(`.lnav [data-j="${LT.i}"]`);if(nb)nb.classList.add('a');return}
+  if(it.pick!=null)return;it.pick=o;lRecord(q.id,o===0);SFX[o===0?'note':'pen']&&sOn()&&SFX[o===0?'note':'pen']();renderLT();$('lt-next').focus()});
+ box.querySelectorAll('.lnav button').forEach(b=>b.onclick=()=>{LT.i=+b.dataset.j;renderLT()});
+ if($('lt-prev'))$('lt-prev').onclick=()=>{LT.i--;renderLT()};
+ $('lt-next').onclick=()=>{if(LT.i<n-1){LT.i++;renderLT();scrollTo(0,0)}else lFinish()};
+ if($('lt-end'))$('lt-end').onclick=()=>lFinish();
+ $('lt-quit').onclick=()=>{if(full&&!confirm(L_('Leave the test? Your answers will not be marked.')))return;clearInterval(lTick);LT=null;learnHub()}}
+function lRecord(id,ok){let m=lMiss();if(ok)m=m.filter(x=>x!==id);else m.push(id);lMissSet(m)}
+function lFinish(timeUp){const full=LT.mode==='full',un=LT.items.filter(x=>x.pick==null).length;
+ if(full&&!timeUp&&un&&!confirm(L_('You have {0} unanswered questions. Finish anyway?',un)))return;
+ clearInterval(lTick);LT.done=true;const used=Date.now()-LT.t0;
+ if(full)LT.items.forEach(x=>{if(x.pick!=null)lRecord(x.q.id,x.pick===0)});
+ const secs=full?['A','B','C'].map(k=>{const xs=LT.items.filter(x=>x.q.sec===k),r=xs.filter(x=>x.pick===0).length;return{k,r,n:xs.length,ok:r>=LSEC[k].pass}}):[];
+ const right=LT.items.filter(x=>x.pick===0).length,n=LT.items.length,pass=full?secs.every(s=>s.ok):right/n>=.8;
+ if(full){const p=prog(),b=p.best.lrn;if(!b||pass&&!b[2]||(pass===!!b[2]&&right>b[0])){p.best.lrn=[right,n,pass?1:0];persist();saveProgressCloud(save.profile.code)}}
+ if(sOn())SFX[pass?'pass':'fail']();
+ const wrong=LT.items.filter(x=>x.pick!=null&&x.pick!==0),unans=LT.items.filter(x=>x.pick==null).length;
+ $('lt').innerHTML=`<span class="muted">${L_(full?'Full practice test':LT.mode==='miss'?'Practise my mistakes':'Quick practice')}</span>
+ <h2 style="font-size:44px;margin:6px 0" class="${pass?'okc':'noc'}">${full?L_(pass?'Passed':'Not yet'):L_('{0} out of {1}',right,n)}</h2>
+ ${full?`<p>${timeUp?L_('Time is up.')+' ':''}${L_(pass?'You passed every section. You are ready to book your learner\'s test.':'You need to pass every section. Practise the ones you failed and try again.')}</p>
+ <div class="lsecs">${secs.map(s=>`<div class="${s.ok?'ok':'no'}"><b>${L_(LSEC[s.k].name)}</b><span>${L_('{0} out of {1} · need {2}',s.r,s.n,LSEC[s.k].pass)}</span><span>${L_(s.ok?'Passed':'Failed')}</span></div>`).join('')}</div>
+ <p class="muted">${L_('Time used: {0}',fmtT(used))}${unans?' · '+L_('Not answered: {0}',unans):''}</p>`:`<p>${right===n?L_('Excellent. You know your rules of the road.'):right/n>=.7?L_('Good. Go through the ones you missed again.'):L_('Keep practising. Read the K53 manual section on signs and rules.')}</p>`}
+ ${wrong.length?`<h3 style="margin-top:18px">${L_('Questions you got wrong ({0})',wrong.length)}</h3><div class="lrev" data-notr>${wrong.map(x=>`<div class="err">${x.q.s?sgnSVG(x.q.s):''}<b>${esc(L_(x.q.q))}</b>${x.pick!=null?`<span>${esc(L_('Your answer: {0}',L_(x.q.a[x.pick])))}</span>`:`<span>${esc(L_('Not answered'))}</span>`}<span class="ok">${esc(L_('Correct answer: {0}',L_(x.q.a[0])))}</span><span>${esc(L_(x.q.e))}</span></div>`).join('')}</div>`:''}
+ <div class="acts">${wrong.length?`<button class="btn" id="lt-again">Practise my mistakes</button>`:''}<button class="btn ${wrong.length?'alt':''}" id="lt-hub">Learner's licence menu</button><button class="btn alt" id="lt-lv">Back to levels</button></div>`;
+ if($('lt-again'))$('lt-again').onclick=()=>startLearn('miss');$('lt-hub').onclick=learnHub;$('lt-lv').onclick=showLevels;scrollTo(0,0)}
+$('to-school').onclick=learnHub;
 
 /* ================= hero ================= */
 async function drawHero(){
