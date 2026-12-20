@@ -10,6 +10,7 @@ A practice game for the South African K53 driver's licence test, played on real 
 - Pre-trip check: walk around the vehicle tapping each thing to check (tyres, lights, mirrors, leaks, licence disc, and for trucks the load, coupling and air lines), then do the in-seat checks in a safe order. Separate versions for motorcycles, cars, medium trucks and articulated trucks.
 - Mock test day: pre-trip check, yard test and road test back to back with full K53 controls. Failing a part ends the test, and the result shows a scoresheet for each part.
 - After every test, each mistake has a "See where it happened" map showing the spot and the last few seconds of your path.
+- Installable app that works offline: add it to the home screen from the banner (Android/Chrome) or Share > Add to Home Screen (iPhone). After the first visit the game, all seven maps and your chosen language work without internet. Progress made offline syncs to your account when you reconnect. Bump `VERSION` in `sw.js` on every release.
 - A no-login demo (yard test and level 1, saved on the device), plus free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
 - Yard test (alley docking, parallel parking, turn in the road, incline start; motorcycle slalom, U-turn, emergency stop) and six road levels marked by a K53 examiner.
 

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K53 Drive</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4a31">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="K53 Drive">
 <meta name="claude:search" content="A driving game for practising the South African K53 driver's licence test on real streets from OpenStreetMap: Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban and Cape Town. Players create a free account and learner profile that saves their progress, choose a licence code, pass a yard test (alley docking, parallel parking, turn in the road, incline start) and then follow GPS routes while an examiner marks robots, stop streets, indicators and keeping left. Includes a road-sign quiz. Also known as a driving test simulator or learner driver game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +78,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .demo-vehs button span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 .demo-vehs button:hover{border-color:var(--g2)}
 .banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--y);color:#111;border-radius:12px;padding:12px 16px;margin:0 0 16px}
-.banner p{margin:0;font-weight:600}
+.banner p{margin:0;font-weight:600}.banner.inst{flex-direction:column;align-items:flex-start;gap:6px}.banner.inst .ib{font-weight:400}.banner.inst .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.banner.inst .btn.alt{background:transparent;color:#111;border:2px solid #111}
 .banner .btn{background:#111;color:#fff;min-height:44px;padding:8px 16px;font-size:16px}
 .ok-msg{color:#178a4c;font-weight:600;margin:0 0 8px}
 .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;padding:8px 0;font-size:14px}
@@ -233,6 +239,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
       </div>
     </div>
     <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
+    <div class="banner inst" id="inst-banner" hidden><p>Install K53 Drive</p><p class="ib">Add it to your home screen. After the first visit it works without internet, so practising needs no data.</p><p class="ib" id="inst-ios" hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p><div class="acts"><button class="btn" id="inst-go">Install app</button><button class="btn alt" id="inst-no">Not now</button></div></div>
     <div class="lvs" id="lvs"></div>
     <h2 style="margin:30px 0 4px">Mock test day</h2>
     <p class="muted" style="margin:0 0 14px">Pre-trip check, yard test and road test in one go, with full K53 controls. Fail a part and the test ends there, like the real thing.</p>
@@ -325,7 +332,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=5;
+const LANG_KEY='k53drive.lang',I18N_V=6;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -350,7 +357,7 @@ function trTree(root){if(root.nodeType===3)return trText(root);if(root.nodeType!
 const trMO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttrs(m.target);else for(const n of m.addedNodes)trTree(n)}});
 {const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return ft.call(this,DICT&&typeof t==='string'?L_(t):t,...r)}}
 async function setLang(code,keep){if(!LANGS.some(l=>l[0]===code))code='en';
- let d=null;if(code!=='en'){d=DICTS[code];if(!d){try{d=await fetch(`i18n/${code}.json?v=${I18N_V}`).then(r=>{if(!r.ok)throw 0;return r.json()});DICTS[code]=d}catch(e){d=null;code='en'}}}
+ let d=null;if(code!=='en'){d=DICTS[code];if(!d){try{d=await fetch(`i18n/${code}.json?v=${I18N_V}`).then(r=>{if(!r.ok)throw 0;return r.json()});DICTS[code]=d}catch(e){toastPage('That language needs internet the first time you choose it. Try again when you are online.');const l0=document.getElementById('langsel');if(l0)l0.value=LANG;return}}}
  LANG=code;setDict(d);document.documentElement.lang=code==='en'?'en-ZA':code+'-ZA';
  try{localStorage.setItem(LANG_KEY,code)}catch(e){}
  const ls=document.getElementById('langsel');if(ls)ls.value=code;
@@ -453,8 +460,17 @@ const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 let user=null,demo=false;const DEMO_MAX=1;
 const cacheKey=()=>demo?'k53drive.demo':'k53drive.v2'+(user?'.'+user.id:'');
 function persist(){try{localStorage.setItem(cacheKey(),JSON.stringify(save))}catch(e){}}
-async function cloud(op){if(!sb||!user)return;try{const {error}=await op();if(error)throw error}catch(e){console.warn('Cloud save failed',e);toastPage('Could not save to your account. Check your connection.')}}
-function toastPage(msg){let t=$('ptoast');if(!t){t=document.createElement('div');t.id='ptoast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#8c1b22;color:#fff;padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw';document.body.append(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,5000)}
+const PEND=()=>'k53drive.pending.'+(user&&user.id);
+function markPend(){try{localStorage.setItem(PEND(),'1')}catch(e){}}
+async function cloud(op){if(!sb||!user)return false;if(!navigator.onLine){markPend();return false}
+ try{const {error}=await op();if(error)throw error;return true}catch(e){console.warn('Cloud save failed',e);markPend();toastPage('Could not save to your account right now. Your progress is safe on this device and will sync later.');return false}}
+async function flushSync(){if(!sb||!user||!save.profile||!navigator.onLine)return;let pend=null;try{pend=localStorage.getItem(PEND())}catch(e){}if(!pend)return;
+ try{localStorage.removeItem(PEND())}catch(e){}
+ const r=await Promise.all([saveProfileCloud(),...Object.keys(save.progress).map(c=>saveProgressCloud(c))]);
+ if(r.every(Boolean))toastPage('Back online. Your progress is saved to your account.',1)}
+addEventListener('online',()=>flushSync());
+addEventListener('offline',()=>toastPage(user?'You are offline. The game still works, and your progress will sync later.':'You are offline. The game still works.'));
+function toastPage(msg,ok){let t=$('ptoast');if(!t){t=document.createElement('div');t.id='ptoast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#8c1b22;color:#fff;padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw';document.body.append(t)}t.style.background=ok?'#178a4c':'#8c1b22';t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,5000)}
 function saveProfileCloud(){const p=save.profile;return cloud(()=>sb.from('players').upsert({id:user.id,full_name:p.name,age:p.age,gender:p.gender,province:p.prov,town:p.town,licence_code:p.code,settings:save.settings}))}
 function saveSettingsCloud(){return cloud(()=>sb.from('players').update({settings:save.settings}).eq('id',user.id))}
 function saveProgressCloud(code){const p=save.progress[code];return cloud(()=>sb.from('progress').upsert({player_id:user.id,licence_code:code,unlocked:p.unlocked,best:p.best,weak:p.weak}))}
@@ -1700,7 +1716,7 @@ function showLevels(){MOCK=null;PTS=null;stopGame();
  if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
  $('lv-pre').onclick=startPretrip;
  if(demo){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goSignup}else $('lv-mock').onclick=mockIntro;
- show('s-levels');
+ show('s-levels');syncInstall();
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
 let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT()}
@@ -1971,7 +1987,9 @@ $('newpass').addEventListener('submit',async e=>{e.preventDefault();const pw=$('
 async function logout(){stopGame();try{await sb.auth.signOut()}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('in');showCard('authform');show('s-home')}
 let loading=false;
 async function afterLogin(){if(loading)return;loading=true;demo=false;showCard('boot-card');$('boot-card').textContent='Loading your progress…';
- try{await loadCloud()}catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.progress)save=c}catch(_){}toastPage('Could not load your saved progress. Using what is saved on this device.')}
+ try{let local=null;try{if(localStorage.getItem(PEND()))local=JSON.parse(localStorage.getItem(cacheKey()))}catch(_){}
+  if(local&&local.profile){save=local;setTimeout(flushSync,0)}else await loadCloud()}
+ catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.progress)save=c}catch(_){}toastPage(navigator.onLine?'Could not load your saved progress. Using what is saved on this device.':'You are offline. Using the progress saved on this device. It will sync when you are back online.')}
  loading=false;fillHome();
  if(!save.profile){try{const old=JSON.parse(localStorage.getItem('k53drive.v2')),dm=demoSave();if(old&&old.profile&&!Object.keys(save.progress).length){save.profile=null;save.progress=old.progress||{};save.settings={assist:true,map:null,...(old.settings||{})};fillHomeFrom(old.profile)}else if(dm&&dm.profile&&!Object.keys(save.progress).length){save.progress=dm.progress||{};for(const c in save.progress)save.progress[c].unlocked=Math.min(save.progress[c].unlocked,DEMO_MAX+1);save.settings={assist:true,map:null,...(dm.settings||{})};const r=$('veh-'+dm.profile.code);if(r)r.checked=true;$('prof-sub').textContent='Your demo progress will be saved to your new account.'}}catch(_){}}
  if(save.profile)showLevels();else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
@@ -1989,6 +2007,18 @@ function start(data){
  if(demoSave())$('demo-btn').textContent='Continue the demo';
  sb.auth.getSession().then(({data})=>{if(!data.session){showCard('authform')}});
 }
+
+/* ================= install + offline ================= */
+let instEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function syncInstall(){const b=$('inst-banner');if(!b)return;let no=0;try{no=+localStorage.getItem('k53drive.instno')||0}catch(e){}
+ const show=!isStandalone()&&Date.now()-no>14*864e5&&(instEvt||isIOS());b.hidden=!show;$('inst-go').hidden=!instEvt;$('inst-ios').hidden=!!instEvt||!isIOS()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;syncInstall()});
+addEventListener('appinstalled',()=>{instEvt=null;syncInstall()});
+$('inst-go').onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;syncInstall()};
+$('inst-no').onclick=()=>{try{localStorage.setItem('k53drive.instno',Date.now())}catch(e){}syncInstall()};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline mode unavailable',e)));
 initLang();start();
 }
 </script>
