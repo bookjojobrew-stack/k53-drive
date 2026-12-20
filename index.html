@@ -129,6 +129,18 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 .score{font:700 clamp(72px,12vw,120px)/1 "Barlow Condensed"}
 .verdict{font:700 clamp(30px,4vw,42px)/1.05 "Barlow Condensed";margin:6px 0 10px}
 .pass{color:#178a4c}.fail{color:var(--r)}
+.lv.pre .num{background:#178a4c;box-shadow:0 0 0 2px #178a4c}.lv.mock .num{background:var(--r);box-shadow:0 0 0 2px var(--r)}
+.ptwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+.ptd{position:relative;width:100%;max-width:330px;aspect-ratio:200/320;margin:0 auto}.ptd svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid #fff;background:var(--y);color:#111;font:700 19px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.spot.done{background:#178a4c;color:#fff}
+.ptinfo{min-height:64px;padding:10px 12px;border-radius:10px;background:var(--chip);margin:10px 0}.ptinfo:empty{background:transparent}
+.ptin{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.ptin button:disabled{opacity:.8;cursor:default}
+.mparts{display:grid;gap:6px;margin:8px 0 12px}.mp{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--chip);border-left:4px solid var(--line)}
+.mp.ok{border-color:#178a4c}.mp.no{border-color:var(--r)}.mp.na{opacity:.6}.mp b{white-space:nowrap}
+.mph{font-size:18px;margin:12px 0 0}
+.where summary{cursor:pointer;color:inherit;text-decoration:underline;font-size:14px;font-weight:600;margin-top:6px}.where img{display:block;width:100%;max-width:360px;border-radius:8px;margin-top:6px}
+@media (max-width:760px){.ptwrap{grid-template-columns:minmax(0,1fr)}}
 .errs{display:grid;gap:10px;margin-top:10px}
 .err{border-left:4px solid var(--r);padding:8px 12px;background:var(--chip);border-radius:0 10px 10px 0}
 .err.adv{border-color:#e0a400}
@@ -222,6 +234,9 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
     </div>
     <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
     <div class="lvs" id="lvs"></div>
+    <h2 style="margin:30px 0 4px">Mock test day</h2>
+    <p class="muted" style="margin:0 0 14px">Pre-trip check, yard test and road test in one go, with full K53 controls. Fail a part and the test ends there, like the real thing.</p>
+    <div class="lvs" id="lvs3"></div>
     <h2 style="margin:30px 0 4px">Real-life driving</h2>
     <p class="muted" style="margin:0 0 14px">Everyday situations beyond the test: minibus taxis, picking people up and dropping them off, mall car parks and a hospital run. Opens once you pass level 1.</p>
     <div class="lvs" id="lvs2"></div>
@@ -296,6 +311,10 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
     </div>
   </section>
 
+  <section id="s-pre" class="screen" hidden>
+    <div class="card" id="pt"></div>
+  </section>
+
   <section id="s-school" class="screen" hidden>
     <div class="quiz card" id="quiz"></div>
   </section>
@@ -306,7 +325,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=4;
+const LANG_KEY='k53drive.lang',I18N_V=5;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -694,11 +713,11 @@ const MAPCACHE={};
 async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fetch('maps/'+id+'.json?v=3');if(!r.ok)throw new Error('map');const d=await r.json();return MAPCACHE[id]=buildMap(d)}
 
 /* ================= game state ================= */
-let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
+let MOCK=null,NOHUD=false;let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
 function toast(msg,pts,quiet){if(!quiet){pts>0?SFX.pen():SFX.note();say(msg)}G.toasts.push({msg:L_(msg),pts,t:G.t})}
-function pen(code,pts,msg){if(G.failed||G.done)return;G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg});toast(raw,pts);renderSheet()}
+function pen(code,pts,msg){if(G.failed||G.done)return;G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
 function cool(k,s){if((G.cd[k]||-99)>G.t)return false;G.cd[k]=G.t+s;return true}
-function fail(code,msg){if(G.failed||G.done)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg});G.endT=2.2;renderSheet()}
+function fail(code,msg){if(G.failed||G.done)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg,img:snap()});G.endT=2.2;renderSheet()}
 function newPlayer(x,y,h){return{x,y,h,v:0,d:0,thr:0,gear:'D',hb:false,th:h}}
 function newRoad(stage,M,code){
  const v=VEH[code],wk=prog().weak||{};
@@ -1266,7 +1285,7 @@ function turnIcon(c,x,y,dir){c.save();c.translate(x,y);c.strokeStyle='#fff';c.fi
  if(dir==='end'){c.arc(0,0,10,0,7);c.stroke();c.beginPath();c.arc(0,0,4,0,7);c.fill()}
  else{const s=dir==='left'?-1:1;c.moveTo(0,16);c.lineTo(0,0);c.quadraticCurveTo(0,-8,s*10,-8);c.stroke();poly(c,[[s*18,-8],[s*9,-15],[s*9,-1]]);c.fill()}
  c.restore()}
-function hud(c,g,w,h){
+function hud(c,g,w,h){if(NOHUD)return;
  const P=g.P;c.textBaseline='alphabetic';
  if(g.amb&&g.amb.ph==='chase'&&Math.hypot(g.amb.x-P.x,g.amb.y-P.y)<80){const on=g.t%.5<.25;c.fillStyle=on?'rgba(255,40,40,.4)':'rgba(40,90,255,.4)';c.fillRect(0,0,12,h);c.fillRect(w-12,0,12,h)}
  c.fillStyle='rgba(6,32,21,.92)';c.fillRect(0,0,w,64);
@@ -1607,14 +1626,15 @@ function say(raw,args,urgent){
  const u=new SpeechSynthesisUtterance(txt);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-ZA';u.rate=1.02;u.volume=1;speechSynthesis.speak(u)}
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(sOn()&&G)AC()},{passive:true}));
-function easyOn(){return !(save&&save.settings&&save.settings.easy===false)}
+function easyOn(){if(MOCK)return false;return !(save&&save.settings&&save.settings.easy===false)}
 function easyFrame(){if(!G||G.paused||G.done)return;const P=G.P;if(!P)return;
  const gb=document.querySelector('#pad [data-k="gear"]');if(gb)gb.classList.toggle('on',P.gear==='R');
+ if(!G.trailT||G.t-G.trailT>.15){G.trailT=G.t;(G.trail=G.trail||[]).push([P.x,P.y]);if(G.trail.length>40)G.trail.shift()}
  if(!easyOn())return;P.hb=false;
  if(Math.abs(P.v)<.2){if(G.stillAt==null)G.stillAt=G.t;if(G.t-G.stillAt>.8)G.lastObs=G.t}else G.stillAt=null;
  if(G.ind){if(Math.abs(P.d)>.15)G.indTurned=true;
   if((G.indTurned&&Math.abs(P.d)<.03&&Math.abs(P.v)>1)||(G.laneArrive!=null&&G.t-G.laneArrive>1.2)){G.ind=0;G.laneArrive=null;G.indTurned=false}}}
-function syncEasyUI(){const e=easyOn();document.body.classList.toggle('easy',e);if($('fullchk'))$('fullchk').checked=!e}
+function syncEasyUI(){const e=easyOn();document.body.classList.toggle('easy',e);if($('fullchk')){$('fullchk').checked=!e;$('fullchk').disabled=!!MOCK}}
 function hbToggle(){if(!G||easyOn())return;G.P.hb=!G.P.hb;SFX.hb()}
 function obsNow(){if(!G)return;G.lastObs=G.t;SFX.obs()}
 function syncSndUI(){const s=sOn(),v=vOn();for(const [id,on] of [['sfxbtn',s],['voxbtn',v]]){const b=$(id);if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}
@@ -1657,7 +1677,7 @@ $('signup').addEventListener('submit',e=>{e.preventDefault();
  save.profile={name,age:+$('page').value,gender:g.value,prov,town,code:veh.value,created:save.profile?.created||Date.now()};
  if(!save.settings.map||changedCode===false&&!save.settings.map)save.settings.map=PROVMAP[prov]||'sandton';
  persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c);try{localStorage.removeItem('k53drive.demo')}catch(e){}});showLevels()});
-function showLevels(){
+function showLevels(){MOCK=null;PTS=null;stopGame();
  const p=prog(),v=VEH[save.profile.code];
  $('lv-title').textContent=`${v.code} driving test`;
  $('lv-sub').textContent=`${v.name}. Pass the yard test first, then the road levels on real streets. Score 90 or more with no immediate-fail errors to unlock the next level.`;
@@ -1672,12 +1692,18 @@ function showLevels(){
   const st=lockMsg?`<div class="st">${lockMsg}</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${best>=90?'ok':'no'}">Best ${best}${best>=90?' · Passed':' · Need 90+'}</div>`;
   const sub=`${mname} · ${L.lot==='mall'?'drive to a real mall':L.lot==='hosp'?'drive to a real hospital':L.mis?'pick-up and drop-off':'taxi-heavy traffic'}`;
   return `<button class="lv" data-id="${L.id}" ${lockMsg?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">R${i+1}</span></div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
- document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
+ const stx=(b)=>b==null?`<div class="st">Not attempted</div>`:`<div class="st ${b>=90?'ok':'no'}">Best ${b}${b>=90?' · Passed':' · Need 90+'}</div>`;
+ $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv pre" id="lv-pre"><div><span class="num">✓</span></div><h3>Pre-trip check</h3><div class="pl">Walk around the vehicle, then do the checks from the driver's seat.</div>${stx(p.best.pre)}</button>`);
+ const mLock=demo?'Create a free account to unlock':p.unlocked<1?'Locked: pass the yard test first':null;
+ $('lvs3').innerHTML=`<button class="lv mock" id="lv-mock" ${mLock&&!demo?'disabled':''}><div><span class="num">K53</span></div><h3>Mock test day</h3><div class="pl">${esc(v.code)} · ${mname} · about ${(STAGES[6].D/1000).toFixed(1)} km</div>${mLock?`<div class="st">${mLock}</div>`:stx(p.best.mock)}</button>`;
+ document.querySelectorAll('.lv[data-id]').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
  if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
+ $('lv-pre').onclick=startPretrip;
+ if(demo){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goSignup}else $('lv-mock').onclick=mockIntro;
  show('s-levels');
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels()}
+let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT()}
 function brief(L){curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(save.settings.map||'sandton'));
  const notes=[];
@@ -1718,9 +1744,9 @@ async function startStage(L){
 function stopGame(){cancelAnimationFrame(raf);G=null;sndStop();try{speechSynthesis.cancel()}catch(_){}}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
-$('home-btn').onclick=()=>{stopGame();save.profile&&(user||demo)?showLevels():show('s-home')};
+$('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||demo)?showLevels():show('s-home')};
 function finish(){
- if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);sndStop();
+ if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);sndStop();if(MOCK){mockPart();return}
  const L=G.stage,p=prog(),score=G.failed?0:Math.round(G.score),pass=!G.failed&&score>=90;if(pass){SFX.pass();say('Passed',[],1)}else if(!G.failed)say('Not yet',[],1);
  for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;
  const prevBest=p.best[L.id]||0;p.best[L.id]=Math.max(prevBest,score);const was=p.unlocked;if(pass&&!L.real)p.unlocked=Math.max(p.unlocked,L.id+1);persist();saveProgressCloud(save.profile.code);cloud(()=>sb.from('attempts').insert({player_id:user.id,licence_code:save.profile.code,level:L.id,map:L.yard?null:(save.settings.map||'sandton'),score,passed:pass,fail_reason:G.failed?G.failed.msg.slice(0,200):null}));
@@ -1730,11 +1756,155 @@ function finish(){
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
   <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
   <div class="acts">${demo&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">Create free account to unlock level ${next.id}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
- const seen=new Set();
- $('res-errs').innerHTML=G.pens.length?G.pens.map(x=>{const tip=!seen.has(x.code)&&TIPS[x.code];seen.add(x.code);return `<div class="err ${x.pts===0?'adv':''}"><b>${esc(x.msg)} · ${x.pts==='Fail'?'immediate fail':x.pts?'−'+x.pts:'advice'}</b>${tip?`<span>${tip}</span>`:''}</div>`}).join(''):'<p>A clean drive. No errors recorded.</p>';
+ $('res-errs').innerHTML=G.pens.length?errHTML(G.pens):'<p>A clean drive. No errors recorded.</p>';
  $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goSignup;
  G=null;show('s-result');
 }
+
+/* ================= pre-trip check + mock test day ================= */
+const PT={
+ around:['Around the vehicle','No children, animals or objects near it.'],
+ under:['Under the vehicle','No oil, water or brake fluid leaks.'],
+ front:['Front lights and number plate','Lights and indicators clean and not cracked. Plate easy to read.'],
+ wind:['Windscreen and wipers','No cracks in your view. Wiper blades not torn.'],
+ disc:['Licence disc','Valid and displayed.'],
+ mirror:['Side mirror','Clean and not cracked.'],
+ tyre:['Tyre and wheel nuts','Tread at least 1 mm, no cuts or bulges, pressure looks right, no wheel nuts missing.'],
+ tyreb:['Tyre and wheel','Tread at least 1 mm, no cuts or bulges, pressure looks right, rim not damaged.'],
+ rear:['Rear lights and number plate','Lights and reflectors clean and not broken. Plate easy to read.'],
+ chain:['Chain','Not too loose or too tight, and oiled.'],
+ load:['Load','Tied down, and not too high, wide or heavy.'],
+ coupling:['Fifth wheel coupling','Locked, with the kingpin fully in.'],
+ lines:['Air and electric lines','Connected, not rubbing or leaking.'],
+ legs:['Trailer landing legs','Fully wound up.']
+};
+const PI={
+ doors:['Check all doors are closed'],
+ seat:['Adjust the seat and head restraint'],
+ mirrors:['Adjust the mirrors',['seat'],'Set the seat first. Moving it later puts the mirrors out.'],
+ belt:['Fasten the seatbelt'],
+ helmet:['Put on and fasten your helmet'],
+ stand:['Put the side stand up'],
+ hb:['Check the handbrake is on'],
+ neutral:['Put the gear lever in neutral'],
+ kill:['Check the kill switch is on run'],
+ start:['Start the engine',['hb','neutral','belt','kill','helmet'],'Do the safety checks first: handbrake on, gear in neutral, seatbelt or helmet on.'],
+ warn:['Check the warning lights and gauges',['start'],'Start the engine first. The lights only tell you something once it runs.'],
+ air:['Check the air pressure builds up',['start'],'Start the engine first. The compressor only fills the tanks while it runs.'],
+ hooter:['Test the hooter'],
+ ind:['Test the indicators'],
+ lights:['Test the lights and brake lights'],
+ wipers:['Test the wipers and washers'],
+ foot:['Press the footbrake: the pedal must feel firm'],
+ brakes:['Check both brakes work'],
+ steer:['Check the steering for too much free play'],
+ rev:['Rev the engine to warm it up',null,'Not part of the check. Revving wastes fuel and can make the vehicle lurch.',1],
+ radio:['Switch on the radio',null,'Not part of the check. It distracts you.',1]
+};
+const PTOUT={
+ car:[['around',24,300],['under',100,180],['front',100,38],['wind',84,100],['disc',120,104],['mirror',50,118],['mirror',150,118],['tyre',62,80],['tyre',138,80],['tyre',62,235],['tyre',138,235],['rear',100,282]],
+ moto:[['around',24,300],['under',100,130],['front',100,26],['mirror',62,92],['mirror',138,92],['tyreb',100,62],['tyreb',100,258],['chain',126,220],['disc',72,170],['rear',100,296]],
+ truck:[['around',24,300],['under',100,130],['front',100,12],['wind',80,34],['disc',122,40],['mirror',36,46],['mirror',164,46],['tyre',58,82],['tyre',142,82],['tyre',58,262],['tyre',142,262],['load',100,190],['rear',100,300]],
+ artic:[['around',24,300],['under',100,180],['front',100,13],['wind',80,32],['disc',122,36],['mirror',36,40],['mirror',164,40],['tyre',58,70],['tyre',142,70],['coupling',100,96],['lines',130,118],['legs',70,140],['load',100,225],['tyre',58,272],['tyre',142,272],['rear',100,306]]
+};
+const PTIN={
+ car:['doors','seat','mirrors','belt','hb','neutral','start','warn','hooter','ind','lights','wipers','foot','steer','rev','radio'],
+ moto:['helmet','stand','mirrors','neutral','kill','start','warn','hooter','ind','lights','brakes','rev'],
+ truck:['doors','seat','mirrors','belt','hb','neutral','start','warn','air','hooter','ind','lights','wipers','foot','steer','rev','radio']
+};
+PTIN.artic=PTIN.truck;
+function ptSVG(type,col){
+ const bg='<rect width="200" height="320" rx="16" fill="#55585c"/>',W=(x,y,h=28)=>`<rect x="${x-5}" y="${y-h/2}" width="10" height="${h}" rx="3" fill="#1c1d1f"/>`,glass='#cfe3f1';
+ let s='';
+ if(type==='moto')s=`${W(100,62,40)}${W(100,258,44)}<ellipse cx="100" cy="165" rx="17" ry="72" fill="${col}"/><rect x="91" y="150" width="18" height="62" rx="8" fill="#26282a"/><path d="M60 100H140" stroke="#2b2d30" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="92" r="6" fill="#9aa1a8"/><circle cx="138" cy="92" r="6" fill="#9aa1a8"/><circle cx="100" cy="40" r="6" fill="#fff6c2"/><rect x="94" y="282" width="12" height="5" fill="#d21f2b"/><path d="M112 192L106 246" stroke="#b9bdc2" stroke-width="3" stroke-dasharray="4 3"/>`;
+ else if(type==='car')s=`${W(62,80)}${W(138,80)}${W(62,235)}${W(138,235)}<rect x="65" y="36" width="70" height="248" rx="24" fill="${col}"/><path d="M72 92Q100 80 128 92L124 122Q100 116 76 122Z" fill="${glass}"/><rect x="76" y="126" width="48" height="104" rx="8" fill="rgba(0,0,0,.18)"/><path d="M76 238Q100 234 124 238L128 258Q100 266 72 258Z" fill="${glass}"/><ellipse cx="57" cy="118" rx="7" ry="4" fill="${col}"/><ellipse cx="143" cy="118" rx="7" ry="4" fill="${col}"/><rect x="72" y="39" width="14" height="6" rx="2" fill="#fff6c2"/><rect x="114" y="39" width="14" height="6" rx="2" fill="#fff6c2"/><rect x="72" y="275" width="14" height="6" rx="2" fill="#d21f2b"/><rect x="114" y="275" width="14" height="6" rx="2" fill="#d21f2b"/>`;
+ else{const art=type==='artic',cy=art?66:82,ty=art?272:262,t0=art?104:88;
+  s=`${W(58,cy)}${W(142,cy)}${W(58,ty)}${W(142,ty)}${art?W(58,ty-32)+W(142,ty-32):''}<rect x="60" y="${art?8:10}" width="80" height="${art?72:70}" rx="10" fill="${col}"/><rect x="66" y="${art?18:22}" width="68" height="18" rx="4" fill="${glass}"/><rect x="30" y="${art?34:40}" width="12" height="14" rx="2" fill="#2b2d30"/><rect x="158" y="${art?34:40}" width="12" height="14" rx="2" fill="#2b2d30"/>${art?'<circle cx="100" cy="96" r="11" fill="#2b2d30"/><path d="M118 84Q132 100 126 118" stroke="#e7b400" stroke-width="3" fill="none"/><path d="M110 84Q138 104 134 118" stroke="#d21f2b" stroke-width="3" fill="none"/>':''}<rect x="56" y="${t0}" width="88" height="${art?206:214}" rx="4" fill="#e9e6df" stroke="#b9b5ab"/>${art?'<rect x="64" y="132" width="12" height="16" fill="#9aa1a8"/><rect x="124" y="132" width="12" height="16" fill="#9aa1a8"/>':''}<rect x="62" y="${art?304:296}" width="16" height="5" fill="#d21f2b"/><rect x="122" y="${art?304:296}" width="16" height="5" fill="#d21f2b"/>`}
+ return `<svg viewBox="0 0 200 320" aria-hidden="true">${bg}${s}</svg>`}
+let PTS=null;
+function startPretrip(){const v=VEH[save.profile.code],inn=PTIN[v.type];
+ PTS={phase:'out',info:'',pens:[],
+  out:PTOUT[v.type].map(([k,x,y])=>({k,x,y,done:false})),
+  inn:inn.slice().sort(()=>R()-.5).map(k=>({k,dep:(PI[k][1]||[]).filter(d=>inn.includes(d)),st:''}))};
+ renderPT();show('s-pre')}
+function ptPen(pts,tpl,lab,det){PTS.pens.push({code:'pre',pts,msg:L_(tpl,L_(lab)),det:det?L_(det):''})}
+function renderPT(focus){const S=PTS,box=$('pt'),v=VEH[save.profile.code],moto=v.type==='moto';
+ const head=`<span class="muted">${MOCK?'Mock test day · Part 1 of 3':'Pre-trip check · '+esc(v.code)}</span><h2>Pre-trip check</h2>`,
+  quit=`<button class="btn alt" id="ptquit">${MOCK?'End test':'Back to levels'}</button>`,
+  info=`<div class="ptinfo" id="ptinfo" aria-live="polite" data-notr>${S.info||''}</div>`;
+ if(S.phase==='out'){
+  box.innerHTML=head+`<div class="ptwrap"><div class="ptd">${ptSVG(v.type,v.color)}${S.out.map((o,i)=>`<button type="button" class="spot ${o.done?'done':''}" data-i="${i}" style="left:${o.x/2}%;top:${o.y/3.2}%" aria-label="${esc(L_(PT[o.k][0]))}" aria-pressed="${o.done}">${o.done?'✓':'?'}</button>`).join('')}</div>
+   <div><h3 style="font-size:22px">Step 1 of 2: outside</h3><p>Tap every place you would check on your walk around the vehicle.</p>${info}<p class="muted" data-notr>${esc(L_('Checked {0}',S.out.filter(o=>o.done).length))}</p><div class="acts"><button class="btn" id="ptnext">Done outside</button>${quit}</div></div></div>`;
+  box.querySelectorAll('.spot').forEach(b=>b.onclick=()=>{const o=S.out[+b.dataset.i],d=PT[o.k];if(!o.done){o.done=true;SFX.tick()}
+   S.info=`<b>${esc(L_(d[0]))}</b><br>${esc(L_(d[1]))}`;renderPT('.spot[data-i="'+b.dataset.i+'"]')});
+  $('ptnext').onclick=()=>{for(const o of S.out)if(!o.done)ptPen(5,'Missed: {0}',PT[o.k][0],PT[o.k][1]);S.phase='in';S.info='';SFX.note();renderPT('#ptinfo')};
+ }else{
+  box.innerHTML=head+`<h3 style="font-size:22px;margin-top:10px">${moto?'Step 2 of 2: on the motorcycle':'Step 2 of 2: in the driver\'s seat'}</h3><p>Do the checks in a safe order. Some must come before others.</p>${info}
+   <div class="opts ptin">${S.inn.map((o,i)=>`<button type="button" data-i="${i}" class="${o.st}" ${o.st?'disabled':''}>${o.st==='right'?'<span aria-hidden="true">✓ </span>':''}<span>${PI[o.k][0]}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="ptnext">Finish the check</button>${quit}</div>`;
+  box.querySelectorAll('.ptin button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=S.inn[i],d=PI[o.k];
+   if(d[3]){o.st='wrong';ptPen(3,'Not needed: {0}',d[0],d[2]);S.info=`<b>${esc(L_('Not needed'))}</b><br>${esc(L_(d[2]))}`;SFX.pen()}
+   else if(o.dep.some(k=>!S.inn.find(q=>q.k===k&&q.st==='right'))){if(!o.oo){o.oo=1;ptPen(3,'Out of order: {0}',d[0],d[2])}S.info=`<b>${esc(L_('Not yet'))}</b><br>${esc(L_(d[2]))}`;SFX.pen()}
+   else{o.st='right';S.info=`<b>✓</b> ${esc(L_(d[0]))}`;SFX.tick()}
+   const nx=S.inn.findIndex((q,j)=>j>=i&&!q.st);renderPT(nx>=0?`.ptin [data-i="${nx}"]`:'#ptnext')});
+  $('ptnext').onclick=()=>{for(const o of S.inn)if(!PI[o.k][3]&&o.st!=='right')ptPen(5,'Missed: {0}',PI[o.k][0]);ptDone()};
+ }
+ $('ptquit').onclick=showLevels;
+ if(focus){const f=box.querySelector(focus);if(f){if(f.id==='ptinfo')f.tabIndex=-1;f.focus()}}
+}
+function ptDone(){const S=PTS,score=Math.max(0,100-S.pens.reduce((a,x)=>a+x.pts,0)),pass=score>=90;PTS=null;
+ if(MOCK){MOCK.parts.push({name:'Pre-trip check',score,pens:S.pens,failed:null});pass?mockBetween():mockEnd();return}
+ const p=prog(),v=VEH[save.profile.code];p.best.pre=Math.max(p.best.pre||0,score);persist();saveProgressCloud(save.profile.code);
+ if(pass){SFX.pass();say('Passed',[],1)}else say('Not yet',[],1);
+ $('res-main').innerHTML=`<span class="muted">Pre-trip check · ${esc(v.code)}</span><div class="score ${pass?'pass':'fail'}">${score}</div><div class="verdict ${pass?'pass':'fail'}">${pass?'Passed':'Not yet'}</div>
+  <p data-notr>${esc(pass?L_('You checked everything in a safe order.'):L_('You need 90 or more. You lost {0} points.',100-score))}</p>
+  <div class="acts"><button class="btn" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
+ $('res-errs').innerHTML=S.pens.length?errHTML(S.pens):'<p>A clean drive. No errors recorded.</p>';
+ $('r-again').onclick=startPretrip;$('r-lv').onclick=showLevels;show('s-result')}
+
+const MOCK_PARTS=['Pre-trip check','Yard test','Road test'];
+function mockIntro(){const v=VEH[save.profile.code],m=MAPS.find(x=>x.id===(save.settings.map||'sandton'));
+ MOCK={parts:[]};curBrief=null;
+ $('brief-main').innerHTML=`<span class="muted">Mock test day · ${esc(v.code)}</span><h2>Mock test day</h2><p class="muted" style="margin:0 0 12px">Like the real test: three parts, one after the other. Fail a part and the test ends there.</p>
+  <h3 style="font-size:20px;margin-top:14px">The three parts</h3><ol><li><b>Pre-trip check</b><br>Walk around the vehicle, then do the checks from the driver's seat.</li><li><b>Yard test</b><br>${YARDSETS[v.key].map(k=>YNAME[k]).join(', ')}</li><li><b>Road test</b><br><span data-notr>${esc(L_('About {0} km through real streets in {1}.',(STAGES[6].D/1000).toFixed(1),m.name))}</span></li></ol>
+  <div class="rule">Full K53 controls are on for the whole test: observe before moving off, use the handbrake when you stop on a hill, and cancel your indicators yourself.</div>
+  <p>To pass, score 90 or more in every part with no immediate-fail errors.</p>
+  <div class="acts"><button class="btn" id="start">Start mock test</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
+ $('assist').checked=!!save.settings.assist;syncCamUI();
+ $('start').onclick=startPretrip;$('back').onclick=showLevels;show('s-brief')}
+function mockPart(){const p=prog(),failed=G.failed?G.failed.msg:null,score=failed?0:Math.round(G.score);
+ for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;persist();saveProgressCloud(save.profile.code);
+ MOCK.parts.push({name:G.mode==='yard'?'Yard test':'Road test',score,pens:G.pens,failed});G=null;
+ if(!failed&&score>=90&&MOCK.parts.length<3)mockBetween();else mockEnd()}
+function mockBetween(){const x=MOCK.parts[MOCK.parts.length-1],n=MOCK.parts.length;SFX.pass();say('Passed',[],1);$('brief-main').innerHTML='';
+ $('res-main').innerHTML=`<span class="muted">Mock test day · ${esc(L_('Part {0} of 3',n))}</span><div class="score pass">${x.score}</div><div class="verdict pass">Passed</div>
+  <p>${n===1?'Next: the yard test.':'Next: the road test. Follow the yellow route and stop at the yellow dot.'}</p>
+  <div class="acts"><button class="btn" id="start">Continue</button><button class="btn alt" id="r-lv">End test</button></div><p class="err-msg" id="berr"></p>`;
+ $('res-errs').innerHTML=x.pens.length?errHTML(x.pens):'<p>A clean drive. No errors recorded.</p>';
+ $('start').onclick=async()=>{const L=n===1?STAGES[0]:{...STAGES[6],name:'Mock test day'};await startStage(L);if(G&&MOCK)$('play-title').textContent=n===1?'Mock test day: yard test':'Mock test day: road test'};
+ $('r-lv').onclick=showLevels;show('s-result');$('start').focus()}
+function mockEnd(){const done=MOCK.parts,p=prog();
+ const pass=done.length===3&&done.every(x=>!x.failed&&x.score>=90),imm=done.some(x=>x.failed),overall=imm?0:Math.min(...done.map(x=>x.score)),last=done[done.length-1];
+ if(pass){SFX.pass();say('Passed',[],1)}else if(!imm)say('Not yet',[],1);
+ p.best.mock=Math.max(p.best.mock||0,overall);persist();saveProgressCloud(save.profile.code);
+ const rows=MOCK_PARTS.map((n,i)=>{const x=done[i];return `<div class="mp ${x?(!x.failed&&x.score>=90?'ok':'no'):'na'}"><span>${n}</span><b>${x?(x.failed?'Fail':x.score):'Not reached'}</b></div>`}).join('');
+ MOCK=null;
+ $('res-main').innerHTML=`<span class="muted">Mock test day</span><div class="score ${pass?'pass':'fail'}">${imm?'Fail':overall}</div>
+  <div class="verdict ${pass?'pass':'fail'}">${pass?'You passed the mock test day':imm?'Immediate fail':'Not yet'}</div><div class="mparts">${rows}</div>
+  <p data-notr>${esc(pass?L_('Well done. Do it again on another map to be sure.'):L_('{0} ended the test.',L_(last.name))+' '+L_('Score 90 or more in every part, with no immediate-fail errors, to pass.'))}</p>
+  <div class="acts"><button class="btn" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
+ $('res-errs').innerHTML=done.some(x=>x.pens.length)?done.filter(x=>x.pens.length).map(x=>`<h4 class="mph">${x.name}</h4>${errHTML(x.pens)}`).join(''):'<p>A clean drive. No errors recorded.</p>';
+ $('r-again').onclick=mockIntro;$('r-lv').onclick=showLevels;show('s-result')}
+function errHTML(pens){const seen=new Set();return pens.map(x=>{const tip=!seen.has(x.code)&&TIPS[x.code];seen.add(x.code);
+ return `<div class="err ${x.pts===0?'adv':''}"><b>${esc(x.msg)} · ${x.pts==='Fail'?'immediate fail':x.pts?'−'+x.pts:'advice'}</b>${tip?`<span>${tip}</span>`:''}${x.det?`<span data-notr>${esc(x.det)}</span>`:''}${x.img?`<details class="where"><summary>See where it happened</summary><img src="${x.img}" alt="${esc(L_('Map of where it happened, with your path in red'))}"></details>`:''}</div>`}).join('')}
+function snap(){if(!G||!G.P||!G.cam)return null;const cam0=G.cam;
+ try{const w=360,h=220,cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),yard=G.mode==='yard';
+  G.cam={...cam0,z:cam0.z*(yard&&!G.Y.follow?Math.min(w/CW,(h-40)/Math.max(120,CH-180)):.75)};NOHUD=true;
+  if(yard)drawYard(c,G,w,h);else drawRoad(c,G,w,h,false);
+  const cy=yard?(G.Y.follow?h*.55:(64+h-108)/2):h*.64,z=G.cam.z,T=G.trail||[];
+  c.save();camT(c,G.cam,w/2,cy);c.strokeStyle='#ff3b30';c.lineCap='round';c.lineWidth=3/z;c.setLineDash([7/z,5/z]);c.beginPath();
+  T.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.lineTo(G.P.x,G.P.y);c.stroke();c.setLineDash([]);
+  c.lineWidth=3.5/z;c.beginPath();c.arc(G.P.x,G.P.y,Math.max(18/z,fullLen(G.v)*.75),0,7);c.stroke();c.restore();
+  return cv.toDataURL('image/jpeg',.72)}catch(e){return null}finally{G.cam=cam0;NOHUD=false}}
 
 /* ================= quiz ================= */
 let Q=null;
