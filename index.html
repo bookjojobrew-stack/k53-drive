@@ -642,7 +642,7 @@ function makeRoute(M,D,avoid){
 }
 function routeOf(M,path){const pts=[],cum=[0];for(const n of path)pts.push(M.N[2*n],M.N[2*n+1]);for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(pts[2*i]-pts[2*i-2],pts[2*i+1]-pts[2*i-1]));return{path,pts,cum,len:cum[cum.length-1]}}
 const MAPCACHE={};
-async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fetch('maps/'+id+'.json?v=2');if(!r.ok)throw new Error('map');const d=await r.json();return MAPCACHE[id]=buildMap(d)}
+async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fetch('maps/'+id+'.json?v=3');if(!r.ok)throw new Error('map');const d=await r.json();return MAPCACHE[id]=buildMap(d)}
 
 /* ================= game state ================= */
 let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
