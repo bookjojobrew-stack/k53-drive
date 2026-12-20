@@ -2,7 +2,7 @@
 
 A practice game for the South African K53 driver's licence test, played on real streets from OpenStreetMap (Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban, Cape Town).
 
-- Free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
+- A no-login demo (yard test and level 1, saved on the device), plus free player accounts and cloud-saved progress (Supabase Auth + Postgres with row-level security).
 - Yard test (alley docking, parallel parking, turn in the road, incline start; motorcycle slalom, U-turn, emergency stop) and six road levels marked by a K53 examiner.
 
 Static site: open `index.html` from any web server. Map data © OpenStreetMap contributors (ODbL).

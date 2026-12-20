@@ -64,6 +64,15 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .tabs{display:flex;gap:6px;background:var(--chip);border-radius:12px;padding:4px;margin:0 0 18px}
 .tabs button{flex:1;border:0;background:transparent;color:inherit;border-radius:9px;min-height:44px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.demo{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.demo p{margin:0 0 12px}
+.demo-vehs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo-vehs button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:10px;min-height:56px;text-align:left;font-weight:600;line-height:1.25}
+.demo-vehs button span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.demo-vehs button:hover{border-color:var(--g2)}
+.banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--y);color:#111;border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.banner p{margin:0;font-weight:600}
+.banner .btn{background:#111;color:#fff;min-height:44px;padding:8px 16px;font-size:16px}
 .ok-msg{color:#178a4c;font-weight:600;margin:0 0 8px}
 .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;padding:8px 0;font-size:14px}
 .loading{display:grid;place-items:center;min-height:300px;color:var(--mute)}
@@ -77,6 +86,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .lv{background:var(--panel);color:var(--ink);border:0;border-radius:14px;padding:16px;text-align:left;display:grid;gap:8px;min-height:170px}
 .lv[disabled]{opacity:.55;cursor:not-allowed}
+.lv[aria-disabled=true]{opacity:.6}
 .lv .num{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:8px;background:var(--g2);color:#fff;font:700 22px/1 "Barlow Condensed";border:2px solid #fff;box-shadow:0 0 0 2px var(--g2)}
 .lv.yard .num{background:#1d1f21;box-shadow:0 0 0 2px #1d1f21}
 .lv h3{font-size:24px}
@@ -156,6 +166,14 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
         <p class="ok-msg" id="aok" role="status"></p>
         <button class="btn" type="submit" id="ago">Create account</button>
         <div><button type="button" class="linkbtn" id="aforgot">Forgot your password?</button></div>
+        <div class="demo">
+          <p><b>Just want to try it?</b> Play the yard test and level 1 without an account. Your demo progress stays on this device and moves into your account if you sign up later.</p>
+          <button type="button" class="btn alt" id="demo-btn">Try the demo</button>
+          <div id="demo-pick" hidden>
+            <p class="lbl" style="margin:14px 0 8px">Which licence are you practising for?</p>
+            <div class="demo-vehs" id="demo-vehs"></div>
+          </div>
+        </div>
       </form>
       <form class="card" id="newpass" novalidate hidden>
         <h2 style="font-size:32px">Choose a new password</h2>
@@ -194,6 +212,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
         <button class="btn alt" id="to-school" style="color:#fff">Road sign quiz</button>
       </div>
     </div>
+    <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
     <div class="lvs" id="lvs"></div>
     <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated.</p>
   </section>
@@ -355,8 +374,8 @@ const QUIZ=[
 let save={profile:null,progress:{},settings:{assist:true,map:null}};
 const SB_URL='https://xszlmycrptbhlvpzcawt.supabase.co',SB_KEY='sb_publishable_d7kzVNZZ89PkLynnT97sqQ_y-omm01p';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-let user=null;
-const cacheKey=()=>'k53drive.v2'+(user?'.'+user.id:'');
+let user=null,demo=false;const DEMO_MAX=1;
+const cacheKey=()=>demo?'k53drive.demo':'k53drive.v2'+(user?'.'+user.id:'');
 function persist(){try{localStorage.setItem(cacheKey(),JSON.stringify(save))}catch(e){}}
 async function cloud(op){if(!sb||!user)return;try{const {error}=await op();if(error)throw error}catch(e){console.warn('Cloud save failed',e);toastPage('Could not save to your account. Check your connection.')}}
 function toastPage(msg){let t=$('ptoast');if(!t){t=document.createElement('div');t.id='ptoast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#8c1b22;color:#fff;padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw';document.body.append(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,5000)}
@@ -1001,7 +1020,7 @@ function loop(now){
 
 /* ================= screens ================= */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0);renderWho()}
-function renderWho(){const w=$('who');if(!save.profile){w.innerHTML=user?'<button class="pill" id="lo">Log out</button>':'';if($('lo'))$('lo').onclick=logout;return}const v=VEH[save.profile.code];
+function renderWho(){const w=$('who');if(demo&&save.profile){w.innerHTML=`<span class="pill">Demo · ${esc(VEH[save.profile.code].code)}</span><button class="pill" id="dchg">Change licence</button><button class="pill" id="dsign" style="background:var(--y);color:#111;border-color:var(--y)">Create account</button>`;$('dchg').onclick=()=>{stopGame();showCard('authform');$('demo-pick').hidden=false;show('s-home')};$('dsign').onclick=goSignup;return}if(!save.profile){w.innerHTML=user?'<button class="pill" id="lo">Log out</button>':'';if($('lo'))$('lo').onclick=logout;return}const v=VEH[save.profile.code];
  w.innerHTML=`<span class="pill">${esc(save.profile.name.split(' ')[0])} · ${esc(v.code)}</span><button class="pill" id="chg">Edit profile</button>`;
  $('chg').onclick=()=>{stopGame();fillHome();showCard('signup');show('s-home')};
  if(user){const b=document.createElement('button');b.className='pill';b.textContent='Log out';b.onclick=logout;w.append(b)}}
@@ -1022,18 +1041,20 @@ $('signup').addEventListener('submit',e=>{e.preventDefault();
  const changedCode=save.profile&&save.profile.code!==veh.value;
  save.profile={name,age:+$('page').value,gender:g.value,prov,town,code:veh.value,created:save.profile?.created||Date.now()};
  if(!save.settings.map||changedCode===false&&!save.settings.map)save.settings.map=PROVMAP[prov]||'sandton';
- persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c)});showLevels()});
+ persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c);try{localStorage.removeItem('k53drive.demo')}catch(e){}});showLevels()});
 function showLevels(){
  const p=prog(),v=VEH[save.profile.code];
  $('lv-title').textContent=`${v.code} driving test`;
  $('lv-sub').textContent=`${v.name}. Pass the yard test first, then the road levels on real streets. Score 90 or more with no immediate-fail errors to unlock the next level.`;
  $('mapsel').innerHTML=MAPS.map(m=>`<option value="${m.id}">${m.name}, ${m.prov}</option>`).join('');$('mapsel').value=save.settings.map||'sandton';
  const mname=MAPS.find(m=>m.id===$('mapsel').value).name;
- $('lvs').innerHTML=STAGES.map(L=>{const locked=L.id>p.unlocked,best=p.best[L.id],passed=L.id<p.unlocked;
-  const st=locked?`<div class="st">Locked: pass ${L.id===1?'the yard test':'level '+(L.id-1)} first</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${passed?'ok':'no'}">Best ${best}${passed?' · Passed':' · Need 90+'}</div>`;
+ $('demo-banner').hidden=!demo;
+ $('lvs').innerHTML=STAGES.map(L=>{const demoLock=demo&&L.id>DEMO_MAX,locked=demoLock||(L.id>p.unlocked&&!(demo&&L.id<=DEMO_MAX)),best=p.best[L.id],passed=L.id<p.unlocked;
+  const st=demoLock?`<div class="st">Create a free account to unlock</div>`:locked?`<div class="st">Locked: pass ${L.id===1?'the yard test':'level '+(L.id-1)} first</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${passed?'ok':'no'}">Best ${best}${passed?' · Passed':' · Need 90+'}</div>`;
   const sub=L.yard?YARDSETS[v.key].map(k=>YNAME[k]).join(', '):`${mname} · about ${(L.D/1000).toFixed(1)} km${L.night?' · night':''}${L.rain?' · rain':''}`;
   return `<button class="lv ${L.yard?'yard':''}" data-id="${L.id}" ${locked?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">${L.yard?'Yard':L.id}</span>${L.yard?'':`<span class="pips" aria-label="Difficulty ${L.id} of 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=L.id?'on':''}"></i>`).join('')}</span>`}</div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>brief(STAGES[b.dataset.id]));
+ if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
  show('s-levels');
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
@@ -1072,7 +1093,7 @@ async function startStage(L){
 function stopGame(){cancelAnimationFrame(raf);G=null}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
-$('home-btn').onclick=()=>{stopGame();save.profile&&user?showLevels():show('s-home')};
+$('home-btn').onclick=()=>{stopGame();save.profile&&(user||demo)?showLevels():show('s-home')};
 function finish(){
  if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);
  const L=G.stage,p=prog(),score=G.failed?0:Math.round(G.score),pass=!G.failed&&score>=90;
@@ -1083,10 +1104,10 @@ function finish(){
   <div class="score ${pass?'pass':'fail'}">${G.failed?'Fail':score}</div>
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
   <p>${pass?(next?(p.unlocked>was?`${next.yard?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
-  <div class="acts">${pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
+  <div class="acts">${demo&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">Create free account to unlock level ${next.id}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
  const seen=new Set();
  $('res-errs').innerHTML=G.pens.length?G.pens.map(x=>{const tip=!seen.has(x.code)&&TIPS[x.code];seen.add(x.code);return `<div class="err ${x.pts===0?'adv':''}"><b>${esc(x.msg)} · ${x.pts==='Fail'?'immediate fail':x.pts?'−'+x.pts:'advice'}</b>${tip?`<span>${tip}</span>`:''}</div>`}).join(''):'<p>A clean drive. No errors recorded.</p>';
- $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);
+ $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goSignup;
  G=null;show('s-result');
 }
 
@@ -1120,12 +1141,21 @@ async function drawHero(){
 /* ================= boot ================= */
 /* ================= accounts ================= */
 let mode='up';
+function demoSave(){try{const d=JSON.parse(localStorage.getItem('k53drive.demo'));if(d&&d.progress)return d}catch(e){}return null}
+function startDemo(code){demo=true;user=null;const d=demoSave();save=d||{profile:null,progress:{},settings:{assist:true,map:'sandton'}};
+ if(save.profile&&save.profile.code!==code)save.settings.map=save.settings.map||'sandton';
+ save.profile={name:'Guest',age:18,gender:'',prov:'',town:'',code};persist();showLevels()}
+function goSignup(){stopGame();if(demo)persist();demo=false;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('up');$('demo-pick').hidden=true;showCard('authform');show('s-home');$('aemail').focus()}
 function showCard(id){for(const c of ['boot-card','authform','newpass','signup'])$(c).hidden=c!==id}
 function setMode(m){mode=m;$('tab-up').setAttribute('aria-selected',m==='up');$('tab-in').setAttribute('aria-selected',m==='in');
  $('auth-h').textContent=m==='up'?'Create your free account':m==='in'?'Welcome back':'Reset your password';
  $('auth-sub').textContent=m==='reset'?'Enter your email and we will send you a link to choose a new password.':m==='in'?'Log in to carry on where you left off.':'Your account saves your progress, so you can carry on from any phone or computer.';
  $('ago').textContent=m==='up'?'Create account':m==='in'?'Log in':'Send reset link';$('apass-f').hidden=m==='reset';
  $('apass').autocomplete=m==='up'?'new-password':'current-password';$('aerr').textContent='';$('aok').textContent=''}
+$('demo-vehs').innerHTML=Object.values(VEH).map(v=>`<button type="button" data-v="${v.key}">${v.code}<span>${v.name}</span></button>`).join('');
+$('demo-btn').onclick=()=>{$('demo-pick').hidden=false;$('demo-vehs').querySelector('button').focus()};
+$('demo-vehs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startDemo(b.dataset.v)});
+$('demo-signup').onclick=goSignup;
 $('tab-up').onclick=()=>setMode('up');$('tab-in').onclick=()=>setMode('in');$('aforgot').onclick=()=>setMode('reset');
 const niceErr=e=>{const m=(e&&e.message)||'';if(/Invalid login/i.test(m))return'That email and password do not match. Check them, or create an account.';if(/not confirmed/i.test(m))return'Please confirm your email first: open the link we sent you.';if(/already registered|already been registered/i.test(m))return'There is already an account with this email. Log in instead.';if(/rate limit|too many/i.test(m))return'Too many attempts. Wait a few minutes and try again.';if(/fetch|network/i.test(m))return'Could not reach the server. Check your internet connection.';return m||'Something went wrong. Please try again.'};
 $('authform').addEventListener('submit',async e=>{e.preventDefault();const email=$('aemail').value.trim(),pw=$('apass').value,btn=$('ago');
@@ -1145,15 +1175,15 @@ $('newpass').addEventListener('submit',async e=>{e.preventDefault();const pw=$('
  const {error}=await sb.auth.updateUser({password:pw});$('npass').value='';if(error){$('nerr').textContent=niceErr(error);return}await afterLogin()});
 async function logout(){stopGame();try{await sb.auth.signOut()}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('in');showCard('authform');show('s-home')}
 let loading=false;
-async function afterLogin(){if(loading)return;loading=true;showCard('boot-card');$('boot-card').textContent='Loading your progress…';
+async function afterLogin(){if(loading)return;loading=true;demo=false;showCard('boot-card');$('boot-card').textContent='Loading your progress…';
  try{await loadCloud()}catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.progress)save=c}catch(_){}toastPage('Could not load your saved progress. Using what is saved on this device.')}
  loading=false;fillHome();
- if(!save.profile){try{const old=JSON.parse(localStorage.getItem('k53drive.v2'));if(old&&old.profile&&!Object.keys(save.progress).length){save.profile=null;save.progress=old.progress||{};save.settings={assist:true,map:null,...(old.settings||{})};fillHomeFrom(old.profile)}}catch(_){}}
+ if(!save.profile){try{const old=JSON.parse(localStorage.getItem('k53drive.v2')),dm=demoSave();if(old&&old.profile&&!Object.keys(save.progress).length){save.profile=null;save.progress=old.progress||{};save.settings={assist:true,map:null,...(old.settings||{})};fillHomeFrom(old.profile)}else if(dm&&dm.profile&&!Object.keys(save.progress).length){save.progress=dm.progress||{};for(const c in save.progress)save.progress[c].unlocked=Math.min(save.progress[c].unlocked,DEMO_MAX+1);save.settings={assist:true,map:null,...(dm.settings||{})};const r=$('veh-'+dm.profile.code);if(r)r.checked=true;$('prof-sub').textContent='Your demo progress will be saved to your new account.'}}catch(_){}}
  if(save.profile)showLevels();else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
 function start(data){
  fillHome();setMode('up');show('s-home');
  const hd=()=>drawHero();if(document.fonts)document.fonts.ready.then(hd);else hd();
- if(!sb){showCard('authform');$('aerr').textContent='Could not load the account service. Check your connection and reload the page.';return}
+ if(!sb){showCard('authform');$('aerr').textContent='Could not load the account service, but you can still try the demo.';return}
  let recovering=/type=recovery/.test(location.hash);
  sb.auth.onAuthStateChange((ev,session)=>{
   if(ev==='PASSWORD_RECOVERY'){recovering=true;user=session.user;showCard('newpass');show('s-home');return}
@@ -1161,6 +1191,7 @@ function start(data){
   if(user&&!recovering&&user.id!==was)setTimeout(afterLogin,0);
   if(!user&&was)logout();
  });
+ if(demoSave())$('demo-btn').textContent='Continue the demo';
  sb.auth.getSession().then(({data})=>{if(!data.session){showCard('authform')}});
 }
 start();
