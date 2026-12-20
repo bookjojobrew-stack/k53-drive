@@ -119,6 +119,8 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .pad button{min-height:50px;border-radius:12px;border:0;background:#123f2b;color:#fff;font-weight:700;font-size:14px;touch-action:none;padding:4px}
 .pad button.on{background:var(--y);color:#111}
 .pad .big{min-height:64px;font-size:16px}
+body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(0,1fr))}body.easy .pad [data-k=obs],body.easy .pad [data-k=hb]{display:none}body.easy .pad [data-k=il]{order:1}body.easy .pad [data-k=gear]{order:2}body.easy .pad [data-k=pause]{order:3;min-height:50px;font-size:14px}body.easy .pad [data-k=ir]{order:4}body.easy .pad [data-k=left]{order:5}body.easy .pad [data-k=right]{order:6}body.easy .pad [data-k=down]{order:7}body.easy .pad [data-k=up]{order:8}
+
 .pad .acc{background:#1f7a4d}.pad .brk{background:#8c1b22}
 @media (pointer:coarse),(max-width:820px){.pad{display:grid}.stage{height:calc(100dvh - 300px);min-height:340px}.side .kb{display:none}}
 @media (max-width:980px){.home,.brief{grid-template-columns:minmax(0,1fr)}.hero{min-height:340px;position:relative;top:0}.play{grid-template-columns:minmax(0,1fr)}}
@@ -236,9 +238,9 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
           <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Brake</span>
           <span><kbd>←</kbd> <kbd>→</kbd></span><span>Steer (lets go back to straight by itself)</span>
           <span><kbd>R</kbd></span><span>Gear: drive or reverse (when stopped)</span>
-          <span><kbd>H</kbd></span><span>Handbrake on or off</span>
+          <span class="fo"><kbd>H</kbd></span><span class="fo">Handbrake on or off</span>
           <span><kbd>Q</kbd> / <kbd>E</kbd></span><span>Indicator left / right (press again to cancel)</span>
-          <span><kbd>O</kbd> <kbd>Space</kbd></span><span>Observe: mirrors, blind spot, right–left–right</span>
+          <span class="fo"><kbd>O</kbd> <kbd>Space</kbd></span><span class="fo">Observe: mirrors, blind spot, right–left–right</span>
           <span><kbd>P</kbd></span><span>Pause</span>
           <span><kbd>C</kbd></span><span>Change camera view</span>
         </div>
@@ -246,6 +248,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
         <label class="chk"><input type="checkbox" id="assist"><span><b>Lane assist.</b> Gently keeps you centred in your lane when you are not steering. The examiner still marks everything else.</span></label>
         <label class="chk"><input type="checkbox" id="sfxchk"><span><b>Sound effects.</b> Engine, indicator and examiner sounds.</span></label>
         <label class="chk"><input type="checkbox" id="voxchk"><span><b>Voice instructions.</b> The examiner reads out directions and mistakes. If your device has no voice for your language, it speaks English.</span></label>
+        <label class="chk"><input type="checkbox" id="fullchk"><span><b>Full K53 controls.</b> Do the observation, handbrake and indicator switch-off yourself, as in the real test. When this is off, they happen automatically.</span></label>
         <div class="rule"><b>K53 routine:</b> observe, signal, then move. Stop dead behind stop lines and look right, left, right before pulling off.</div>
         <p class="muted small">On a phone, use the buttons under the driving view.</p>
       </div>
@@ -259,7 +262,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
         <div class="pad" id="pad">
           <button data-k="il">◀ Signal</button>
           <button data-k="obs">Observe</button>
-          <button data-k="gear">Gear D/R</button>
+          <button data-k="gear">Reverse</button>
           <button data-k="hb">Handbrake</button>
           <button data-k="ir">Signal ▶</button>
           <button data-k="left" class="big">◀ Steer</button>
@@ -276,8 +279,8 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
           <span><kbd>↑</kbd><kbd>↓</kbd></span><span>Gas / brake</span>
           <span><kbd>←</kbd><kbd>→</kbd></span><span>Steer</span>
           <span><kbd>Q</kbd><kbd>E</kbd></span><span>Indicators</span>
-          <span><kbd>O</kbd></span><span>Observe</span>
-          <span><kbd>R</kbd> <kbd>H</kbd></span><span>Gear / handbrake</span>
+          <span class="fo"><kbd>O</kbd></span><span class="fo">Observe</span>
+          <span><kbd>R</kbd></span><span>Drive / reverse</span><span class="fo"><kbd>H</kbd></span><span class="fo">Handbrake</span>
           <span><kbd>P</kbd></span><span>Pause</span>
           <span><kbd>C</kbd></span><span>Change camera view</span>
         </div></div>
@@ -303,7 +306,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=3;
+const LANG_KEY='k53drive.lang',I18N_V=4;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -540,7 +543,7 @@ function phys(P,v,dt,inp,assist,slope,rain){
  const rate=inp.steer?1.9:2.6;
  P.d+=clamp(target-P.d,-rate*dt,rate*dt);
  P.thr+=((inp.up?1:0)-P.thr)*Math.min(1,dt*5);
- const g=slope?-slope*Math.sin(P.h):0;
+ const g=slope?-Math.min(slope,v.acc*.55)*Math.sin(P.h):0;
  if(P.hb){P.v=0}
  else{
   const dirG=P.gear==='R'?-1:1;
@@ -548,8 +551,9 @@ function phys(P,v,dt,inp,assist,slope,rain){
   a-=Math.sign(P.v)*(.2+.0006*P.v*P.v);
   if(inp.down){const b=v.brk*(rain?.75:1);if(va<=b*dt+.05&&Math.abs(g)<b){P.v=0;a=0}else a-=Math.sign(P.v)*b}
   let nv=P.v+a*dt;
-  if(!slope&&P.v!==0&&Math.sign(nv)!==Math.sign(P.v))nv=0;
-  if(!slope&&P.v===0&&((dirG>0&&nv<0)||(dirG<0&&nv>0)))nv=0;
+  const hh=!slope||easyOn();
+  if(hh&&P.v!==0&&Math.sign(nv)!==Math.sign(P.v))nv=0;
+  if(hh&&P.v===0&&((dirG>0&&nv<0)||(dirG<0&&nv>0)))nv=0;
   P.v=clamp(nv,-15/3.6,v.max/3.6);
  }
  const fx=Math.cos(P.h),fy=Math.sin(P.h);
@@ -1295,7 +1299,7 @@ function hud(c,g,w,h){
   ty=78;
  }
  for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.93)':'rgba(15,94,62,.93)';c.font='600 15px Barlow';const tw=Math.min(w-30,c.measureText(t.msg).width+70);rr(c,w/2-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,w/2,ty+21,w-40);c.globalAlpha=1;ty+=38}
- if(g.t<6&&!g.failed&&g.mode==='road'){c.fillStyle='rgba(6,32,21,.85)';rr(c,w/2-170,h-120,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText('Press O to observe, then ↑ to pull off.',w/2,h-95,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,h-73,320)}
+ if(g.t<6&&!g.failed&&g.mode==='road'){c.fillStyle='rgba(6,32,21,.85)';rr(c,w/2-170,h-120,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText(easyOn()?'Press ↑ to pull off.':'Press O to observe, then ↑ to pull off.',w/2,h-95,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,h-73,320)}
  if(g.paused){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Barlow Condensed"';c.fillText('Paused',w/2,h/2,w-24);c.font='500 16px Barlow';c.fillText('Press P or tap Pause to continue',w/2,h/2+30,w-24)}
  if(g.failed){c.fillStyle='rgba(120,10,18,.9)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34,w-40);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26,w-40)}
 }
@@ -1537,8 +1541,8 @@ function draw3D(c,g,w,h,mode){
 }
 
 /* ================= input ================= */
-function indicator(d){if(!G)return;SFX.tick();if(G.ind===d){G.ind=0;G.laneArrive=null}else{G.ind=d;G.indAt=G.t}}
-function gear(){if(!G)return;if(Math.abs(G.P.v)>.4){toast('Stop before changing gear',0);return}G.P.gear=G.P.gear==='D'?'R':'D';SFX.gear()}
+function indicator(d){if(!G)return;SFX.tick();if(easyOn())G.lastObs=G.t;G.indTurned=false;if(G.ind===d){G.ind=0;G.laneArrive=null}else{G.ind=d;G.indAt=G.t}}
+function gear(){if(!G)return;if(Math.abs(G.P.v)>.4){toast('Stop before changing gear',0);return}G.P.gear=G.P.gear==='D'?'R':'D';SFX.gear();if(easyOn())G.lastObs=G.t}
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
  if(e.code==='KeyQ')indicator(-1);else if(e.code==='KeyE')indicator(1);else if(e.code==='KeyO'||e.code==='Space'){obsNow();e.preventDefault()}
@@ -1603,7 +1607,15 @@ function say(raw,args,urgent){
  const u=new SpeechSynthesisUtterance(txt);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-ZA';u.rate=1.02;u.volume=1;speechSynthesis.speak(u)}
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(sOn()&&G)AC()},{passive:true}));
-function hbToggle(){if(!G)return;G.P.hb=!G.P.hb;SFX.hb()}
+function easyOn(){return !(save&&save.settings&&save.settings.easy===false)}
+function easyFrame(){if(!G||G.paused||G.done)return;const P=G.P;if(!P)return;
+ const gb=document.querySelector('#pad [data-k="gear"]');if(gb)gb.classList.toggle('on',P.gear==='R');
+ if(!easyOn())return;P.hb=false;
+ if(Math.abs(P.v)<.2){if(G.stillAt==null)G.stillAt=G.t;if(G.t-G.stillAt>.8)G.lastObs=G.t}else G.stillAt=null;
+ if(G.ind){if(Math.abs(P.d)>.15)G.indTurned=true;
+  if((G.indTurned&&Math.abs(P.d)<.03&&Math.abs(P.v)>1)||(G.laneArrive!=null&&G.t-G.laneArrive>1.2)){G.ind=0;G.laneArrive=null;G.indTurned=false}}}
+function syncEasyUI(){const e=easyOn();document.body.classList.toggle('easy',e);if($('fullchk'))$('fullchk').checked=!e}
+function hbToggle(){if(!G||easyOn())return;G.P.hb=!G.P.hb;SFX.hb()}
 function obsNow(){if(!G)return;G.lastObs=G.t;SFX.obs()}
 function syncSndUI(){const s=sOn(),v=vOn();for(const [id,on] of [['sfxbtn',s],['voxbtn',v]]){const b=$(id);if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}
  if($('sfxchk'))$('sfxchk').checked=s;if($('voxchk'))$('voxchk').checked=v}
@@ -1618,11 +1630,11 @@ function loop(now){
  if(!G.paused&&!G.done){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
  if(!G)return;const c=$('cv').getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
  const cm=camMode();if(cm!=='top')draw3D(c,G,CW,CH,cm);else if(G.mode==='road')drawRoad(c,G,CW,CH);else drawYard(c,G,CW,CH);
- sndFrame();if(!G.done)raf=requestAnimationFrame(loop);
+ easyFrame();sndFrame();if(!G.done)raf=requestAnimationFrame(loop);
 }
 
 /* ================= screens ================= */
-function show(id){syncSndUI();document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0);renderWho()}
+function show(id){syncSndUI();syncEasyUI();document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0);renderWho()}
 function renderWho(){const w=$('who');if(demo&&save.profile){w.innerHTML=`<span class="pill">Demo · ${esc(VEH[save.profile.code].code)}</span><button class="pill" id="dchg">Change licence</button><button class="pill" id="dsign" style="background:var(--y);color:#111;border-color:var(--y)">Create account</button>`;$('dchg').onclick=()=>{stopGame();showCard('authform');$('demo-pick').hidden=false;show('s-home')};$('dsign').onclick=goSignup;return}if(!save.profile){w.innerHTML=user?'<button class="pill" id="lo">Log out</button>':'';if($('lo'))$('lo').onclick=logout;return}const v=VEH[save.profile.code];
  w.innerHTML=`<span class="pill">${esc(save.profile.name.split(' ')[0])} · ${esc(v.code)}</span><button class="pill" id="chg">Edit profile</button>`;
  $('chg').onclick=()=>{stopGame();fillHome();showCard('signup');show('s-home')};
@@ -1692,7 +1704,7 @@ function brief(L){curBrief=L;
 $('camseg').innerHTML=CAMS.map(([id,n])=>`<label><input type="radio" name="cam" value="${id}">${n}</label>`).join('');
 $('camseg').addEventListener('change',e=>{if(e.target.name==='cam')setCam(e.target.value)});
 $('cambtn').addEventListener('click',e=>{e.currentTarget.blur();cycleCam()});
-$('sfxchk').addEventListener('change',e=>setSnd('sfx',e.target.checked));$('voxchk').addEventListener('change',e=>setSnd('voice',e.target.checked));
+$('fullchk').addEventListener('change',e=>{if(!save)return;save.settings=save.settings||{};save.settings.easy=!e.target.checked;persist();saveSettingsCloud();syncEasyUI()});$('sfxchk').addEventListener('change',e=>setSnd('sfx',e.target.checked));$('voxchk').addEventListener('change',e=>setSnd('voice',e.target.checked));
 $('sfxbtn').addEventListener('click',()=>setSnd('sfx',!sOn()));$('voxbtn').addEventListener('click',()=>setSnd('voice',!vOn()));
 $('assist').addEventListener('change',()=>{save.settings.assist=$('assist').checked;persist();saveSettingsCloud()});
 async function startStage(L){
