@@ -114,6 +114,12 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .play{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 .stage{height:calc(100dvh - 140px);min-height:420px;border-radius:14px;overflow:hidden;background:#222;box-shadow:0 10px 30px rgba(0,0,0,.35);touch-action:none;position:relative}
 .stage canvas{width:100%;height:100%;display:block}
+.sq{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,12,8,.55);padding:14px;z-index:3}
+.sq .box{background:#fff;color:#111;border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.sq h3{margin:0 0 4px;font-size:24px}.sq p{margin:0 0 12px}.sq .opts{display:grid;gap:8px}
+.sq .opts button{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #cfd6d1;background:#f6f8f6;font:600 16px Barlow,sans-serif;color:#111;cursor:pointer;min-height:48px}
+.sq .opts button.ok{border-color:#1f9d55;background:#e4f6ea}.sq .opts button.no{border-color:#c8102e;background:#fde8eb}
+.sq .muted{color:#555}.sq .res{display:flex;gap:14px;align-items:center;margin:12px 0}.sq .res svg{width:84px;height:84px;flex:none}.sq .acts{display:flex;justify-content:flex-end}
 .cambtn{position:absolute;right:12px;bottom:26px;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:rgba(6,32,21,.88);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
 .cambtn:focus-visible{outline:3px solid var(--y)}
 .stage.yardm .cambtn{bottom:112px}
@@ -287,6 +293,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
         <label class="chk"><input type="checkbox" id="assist"><span><b>Lane assist.</b> Gently keeps you centred in your lane when you are not steering. The examiner still marks everything else.</span></label>
         <label class="chk"><input type="checkbox" id="sfxchk"><span><b>Sound effects.</b> Engine, indicator and examiner sounds.</span></label>
         <label class="chk"><input type="checkbox" id="voxchk"><span><b>Voice instructions.</b> The examiner reads out directions and mistakes. If your device has no voice for your language, it speaks English.</span></label>
+        <label class="chk"><input type="checkbox" id="sqchk"><span><b>Sign questions.</b> Now and then, just after you pass a road sign, the game pauses and asks what it said. Not used in the mock test.</span></label>
         <label class="chk"><input type="checkbox" id="fullchk"><span><b>Full K53 controls.</b> Do the observation, handbrake and indicator switch-off yourself, as in the real test. When this is off, they happen automatically.</span></label>
         <div class="rule"><b>K53 routine:</b> observe, signal, then move. Stop dead behind stop lines and look right, left, right before pulling off.</div>
         <p class="muted small">On a phone, use the buttons under the driving view.</p>
@@ -297,7 +304,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
   <section id="s-play" class="screen" hidden>
     <div class="play">
       <div>
-        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button></div>
+        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button><div class="sq" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-h"></div></div>
         <div class="pad" id="pad">
           <button data-k="il">◀ Signal</button>
           <button data-k="obs">Observe</button>
@@ -349,7 +356,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=7;
+const LANG_KEY='k53drive.lang',I18N_V=8;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -416,7 +423,7 @@ const STAGES=[
 ];
 const YARDSETS={A:['slalom','uturn','estop','incline'],B:['alley','parallel','turn','incline'],C1:['alley','incline'],EC:['alley','incline']};
 const YNAME={alley:'Alley docking',parallel:'Parallel parking',turn:'Turn in the road',incline:'Incline start',slalom:'Slalom',uturn:'Tight U-turn',estop:'Emergency stop'};
-const TIPS={
+const TIPS={rwspeed:'Yellow signs are temporary and override the normal limit. Slow down before you reach the first cone.',signq:'Read every sign as you pass it. The learner\'s licence test asks about the same signs.',
  stop:'At a STOP sign you must come to a complete standstill behind the line before you pull off.',
  stopobs:'K53 wants visible observation at every intersection: look right, left, then right again before you move off. Press O while stopped.',
  red:'A red robot means stop behind the line and wait. Driving through is an immediate fail.',
@@ -624,9 +631,11 @@ function drawSign(c,k,x,y,s,v){
   c.fillStyle='#111';c.strokeStyle='#111';c.lineWidth=Math.max(1.5,s*.05);c.lineCap='round';const u=s/40,sym=k.slice(2);
   if(sym==='ped'){c.beginPath();c.arc(0,-3*u,2.2*u,0,7);c.fill();c.beginPath();c.moveTo(0,-1*u);c.lineTo(0,5*u);c.moveTo(0,5*u);c.lineTo(-3*u,10*u);c.moveTo(0,5*u);c.lineTo(3*u,10*u);c.moveTo(-3*u,2*u);c.lineTo(3*u,1*u);c.stroke()}
   else if(sym==='cow'){c.fillRect(-6*u,2*u,10*u,5*u);c.fillRect(4*u,0,4*u,4*u);c.fillRect(-6*u,7*u,1.6*u,3*u);c.fillRect(2*u,7*u,1.6*u,3*u)}
- }
+ } else {const im=simg(k,v);if(im)c.drawImage(im,-r*1.3,-r*1.3,s*1.3,s*1.3)}
  c.restore();
 }
+const SIMG=new Map();
+function simg(k,v){const key=k+'|'+v;let im=SIMG.get(key);if(!im){im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sgnSVG([k,v]).replace(' data-notr','').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" '));SIMG.set(key,im)}return im.complete&&im.naturalWidth?im:null}
 function robotHead(c,x,y,ph,sc=1){
  c.save();c.translate(x,y);c.scale(sc,sc);
  c.fillStyle='#55595c';c.fillRect(-1.5,14,3,14);
@@ -729,7 +738,7 @@ function offsetLine(p,off){
 }
 function buildMap(d){
  const N=d.nodes,nn=N.length/2;
- const M={id:d.id,name:d.name,N,roads:[],segs:[],out:[],nb:[],grid:new Map(),segBy:new Map(),J:new Map(),apps:[],zebras:[],sp:[],labels:[],
+ const M={id:d.id,name:d.name,N,roads:[],segs:[],out:[],nb:[],grid:new Map(),segBy:new Map(),J:new Map(),apps:[],zebras:[],sg:[],labels:[],
   poi:(d.poi||[]).map(q=>({k:q[0],n:q[1],x:q[2],y:q[3]})),bld:d.bld.map(b=>({p:b.p,v:b.v||0,bb:bbOf(b.p)})),green:d.green.map(g=>({p:g.p,s:g.s,bb:bbOf(g.p)})),water:d.water.map(p=>({p,bb:bbOf(p)}))};
  for(let i=0;i<nn;i++){M.out.push([]);M.nb.push(new Set())}
  const nodeW=new Float32Array(nn);
@@ -755,7 +764,7 @@ function buildMap(d){
    for(let ix=Math.floor(Math.min(ax,bx)/GC);ix<=Math.floor(Math.max(ax,bx)/GC);ix++)for(let iy=Math.floor(Math.min(ay,by)/GC);iy<=Math.floor(Math.max(ay,by)/GC);iy++){const k2=gkey(ix,iy);let L=M.grid.get(k2);if(!L)M.grid.set(k2,L=[]);L.push(s)}
   }
   if(r.name&&rl>70)M.labels.push(r);
-  if(r.tagged&&rl>40){const sp=(i0,dir)=>{const s=M.segBy.get(nd[i0]+','+nd[i0+dir]);if(!s)return;const fw=s.a===nd[i0],ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,x=N[2*nd[i0]]+ux*Math.min(12,s.len*.5),y=N[2*nd[i0]+1]+uy*Math.min(12,s.len*.5),o=W/2+1.2;M.sp.push({x:x-uy*o,y:y+ux*o,v:r.lim})};sp(0,1);if(!r.o)sp(nd.length-1,-1)}
+  if(rl>(r.tagged?40:80)){const sp=(i0,dir)=>{const s=M.segBy.get(nd[i0]+','+nd[i0+dir]);if(!s)return;const fw=s.a===nd[i0],ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,x=N[2*nd[i0]]+ux*Math.min(12,s.len*.5),y=N[2*nd[i0]+1]+uy*Math.min(12,s.len*.5),o=W/2+1.2;M.sg.push({x:x-uy*o,y:y+ux*o,k:'speed',v:r.lim,h:Math.atan2(uy,ux)})};sp(0,1);if(!r.o)sp(nd.length-1,-1)}
  }
  for(let i=0;i<nn;i++)if(M.nb[i].size>=3)M.J.set(i,{i,x:N[2*i],y:N[2*i+1],r:Math.max(4.5,nodeW[i]/2+1.8),rd:nodeW[i]/2+.4});
  const nearestJ=(c,max)=>{const dist=new Map([[c,0]]),prev=new Map(),q=[c];
@@ -788,11 +797,12 @@ function buildMap(d){
  for(const c of cross){const x=N[2*c],y=N[2*c+1];
   if(M.J.has(c)||sigPts.some(j=>Math.hypot(j.x-x,j.y-y)<28))continue;
   const m=[...M.nb[c]][0];if(m==null)continue;const s=M.segBy.get(c+','+m);if(!s)continue;
-  M.zebras.push({x,y,ux:s.ux,uy:s.uy,W:s.r.W});
+  M.zebras.push({x,y,ux:s.ux,uy:s.uy,W:s.r.W,c});
  }
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<nn;i++){x0=Math.min(x0,N[2*i]);x1=Math.max(x1,N[2*i]);y0=Math.min(y0,N[2*i+1]);y1=Math.max(y1,N[2*i+1])}
  M.bb=[x0,y0,x1,y1];
  M.Jlist=[...M.J.values()];
+ streetSigns(M);
  // minimap
  const ms=.14,mc=document.createElement('canvas');mc.width=Math.ceil((x1-x0)*ms)+4;mc.height=Math.ceil((y1-y0)*ms)+4;
  const g=mc.getContext('2d');g.fillStyle='#e9e4d8';g.fillRect(0,0,mc.width,mc.height);g.setTransform(ms,0,0,-ms,2-x0*ms,2+y1*ms);
@@ -800,6 +810,36 @@ function buildMap(d){
  g.lineCap='round';g.lineJoin='round';for(const r of M.roads){g.strokeStyle=r.major?'#fbf3dc':'#ffffff';g.lineWidth=Math.max(r.W,10);strokeLine(g,r.pts)}
  M.mini={cv:mc,ms,x0,y1};
  return M;
+}
+/* warning and regulatory signs worked out from the real road layout */
+function streetSigns(M){const N=M.N,sg=M.sg;
+ const add=(x,y,ux,uy,W,k,v,side=1)=>{const o=W/2+1.2;sg.push({x:x-uy*o*side,y:y+ux*o*side,k,v,h:Math.atan2(uy,ux)})};
+ // point `dist` metres before node j when arriving from neighbour nb, following the road back through plain bends
+ const back=(j,nb,dist)=>{let a=j,b=nb,left=dist;for(let k=0;k<80;k++){const ax=N[2*a],ay=N[2*a+1],bx=N[2*b],by=N[2*b+1],L=Math.hypot(bx-ax,by-ay),s=M.segBy.get(a+','+b);
+   if(!s||(s.r.o&&s.a!==b))return null;
+   if(L>=left){const t=left/Math.max(L,.01);return{x:ax+(bx-ax)*t,y:ay+(by-ay)*t,ux:(ax-bx)/L,uy:(ay-by)/L,W:s.r.W,r:s.r}}
+   left-=L;if(M.nb[b].size!==2)return null;let n2=null;for(const m of M.nb[b])if(m!==a)n2=m;a=b;b=n2}return null};
+ const dirTo=(a,b)=>Math.atan2(N[2*b+1]-N[2*a+1],N[2*b]-N[2*a]);
+ for(const z of M.zebras)for(const m of M.nb[z.c]){const p=back(z.c,m,38);if(p)add(p.x,p.y,p.ux,p.uy,p.W,'w','ped')}
+ for(const j of M.Jlist){const arms=[...M.nb[j.i]];
+  for(const nb of arms){const far=back(j.i,nb,140);if(!far)continue;let sym=null;const big=!/^(residential|living|service|unclassified)/.test(far.r.h);
+   if(j.cl){if(!j.cl.members.has(nb))sym='robot'}
+   else if(!big);
+   else if(arms.length===3){const hin=dirTo(nb,j.i),rel=arms.filter(m=>m!==nb).map(m=>wrap(dirTo(j.i,m)-hin));if(rel.every(d=>Math.abs(d)>1.15&&Math.abs(d)<2.0)&&rel[0]*rel[1]<0)sym='tee'}
+   else if(arms.length===4&&!j.all&&!(j.app&&Object.keys(j.app).length))sym='cross';
+   if(sym){const p=back(j.i,nb,75);if(p)add(p.x,p.y,p.ux,p.uy,p.W,'w',sym)}}}
+ for(const r of M.roads){const nd=r.nd,n=nd.length;
+  if(r.o&&n>=2){const e=nd[n-1],pv=nd[n-2],J=M.J.get(e),L=Math.hypot(N[2*e]-N[2*pv],N[2*e+1]-N[2*pv+1]);
+   if(J&&L>J.r+4){const ux=(N[2*pv]-N[2*e])/L,uy=(N[2*pv+1]-N[2*e+1])/L,x=N[2*e]+ux*(J.r+1.5),y=N[2*e+1]+uy*(J.r+1.5);add(x,y,ux,uy,r.W,'noentry',0,1);add(x,y,ux,uy,r.W,'noentry',0,-1)}}
+  const base=r.h.replace('_link','');if(r.h.endsWith('_link')||!['trunk','primary','secondary','tertiary'].includes(base)||n<3)continue;
+  const S=[0],H=[];for(let k=1;k<n;k++){const dx=N[2*nd[k]]-N[2*nd[k-1]],dy=N[2*nd[k]+1]-N[2*nd[k-1]+1],L=Math.hypot(dx,dy);S.push(S[k-1]+L);H.push(L<.05&&H.length?H[H.length-1]:Math.atan2(dy,dx))}
+  const at=s=>{for(let k=1;k<n;k++)if(S[k]>=s){const t=(s-S[k-1])/Math.max(.01,S[k]-S[k-1]),a=nd[k-1],b=nd[k];return{x:N[2*a]+(N[2*b]-N[2*a])*t,y:N[2*a+1]+(N[2*b+1]-N[2*a+1])*t,ux:Math.cos(H[k-1]),uy:Math.sin(H[k-1])}}return null};
+  const jIn=(s0,s1)=>{for(let k=0;k<n;k++)if(S[k]>=s0&&S[k]<=s1&&M.J.has(nd[k]))return true;return false};
+  let lastS=-1e9;
+  for(let i=1;i<n-1;i++){if(S[i]-lastS<90)continue;let sum=0;for(let k=1;k<n-1;k++)if(Math.abs(S[k]-S[i])<=30)sum+=wrap(H[k]-H[k-1]);
+   if(Math.abs(sum)<.9||jIn(S[i]-30,S[i]+30))continue;lastS=S[i];const lf=sum>0;
+   if(S[i]-60>=0&&!jIn(S[i]-60,S[i])){const p=at(S[i]-60);add(p.x,p.y,p.ux,p.uy,r.W,'w',lf?'curvel':'curver')}
+   if(!r.o&&S[i]+60<=S[n-1]&&!jIn(S[i],S[i]+60)){const p=at(S[i]+60);add(p.x,p.y,-p.ux,-p.uy,r.W,'w',lf?'curver':'curvel')}}}
 }
 function bbOf(p,pad=0){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);c=Math.max(c,p[i]);b=Math.min(b,p[i+1]);d=Math.max(d,p[i+1])}return[a-pad,b-pad,c+pad,d+pad]}
 function strokeLine(c,p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
@@ -862,10 +902,22 @@ function newRoad(stage,M,code){
  if(v.trailer){P.x+=ux*4;P.y+=uy*4}
  for(const z of M.zebras){z.roll=false;z.ps=null}
  for(const cl of M.clusters){cl.off=R()*29;cl.trapped=false}
- const g={mode:'road',S,M,v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},ai:[],peds:[],route:routeOf(M,rt.path),ri:0,cam:{x:P.x,y:P.y,h,z:8},cd:{},tm:{},toasts:[],spawnT:0,started:false,laneArrive:null,hail:[],trail:[]};
+ const g={mode:'road',S,M,v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},ai:[],peds:[],route:routeOf(M,rt.path),ri:0,cam:{x:P.x,y:P.y,h,z:8},cd:{},tm:{},toasts:[],spawnT:0,started:false,laneArrive:null,hail:[],trail:[],sq:[],sPass:new Set()};
+ if(!stage.lot)g.rw=makeRW(M,g.route);
  if(plan){g.mis=plan.mis||null;g.dest=plan.dest||null}else if(stage.lot){const e=rt.path[rt.path.length-1];g.dest={name:stage.lot==='mall'?'the shopping centre':'the hospital',kind:stage.lot,x:M.N[2*e],y:M.N[2*e+1]}}
  return g;
 }
+/* temporary roadworks somewhere on this run's route: yellow signs, cones and a 40 km/h limit */
+function makeRW(M,rt){if(R()>.7)return null;const p=rt.path,cum=rt.cum,pts=rt.pts;
+ const at=d=>{for(let i=1;i<p.length;i++)if(cum[i]>=d){const L=cum[i]-cum[i-1]||1,t=(d-cum[i-1])/L,ux=(pts[2*i]-pts[2*i-2])/L,uy=(pts[2*i+1]-pts[2*i-1])/L,s=M.segBy.get(p[i-1]+','+p[i]);return{x:pts[2*i-2]+ux*L*t,y:pts[2*i-1]+uy*L*t,ux,uy,W:s?s.r.W:7,lim:s?s.r.lim:60,h:s?s.r.h:''}}return null};
+ for(let k=0;k<25;k++){const D=200+R()*380;if(D+130>rt.len)continue;let ok=true;for(let i=0;i<p.length;i++)if(cum[i]>D-100&&cum[i]<D+75&&M.J.has(p[i])){ok=false;break}if(!ok)continue;
+  const a=at(D);if(!a||/^motorway/.test(a.h))continue;
+  const sg=[],cones=[],zone=[],put=(d,kk,v)=>{const q=at(d);if(q){const o=q.W/2+1.2;sg.push({x:q.x-q.uy*o,y:q.y+q.ux*o,k:kk,v,h:Math.atan2(q.uy,q.ux),rw:1})}};
+  put(D-95,'tw','works');put(D-55,'tspeed',40);put(D+65,'speed',a.lim);
+  for(let d=D-15;d<=D+45;d+=5){const q=at(d);if(q){const o=q.W/2-.4;cones.push({x:q.x-q.uy*o,y:q.y+q.ux*o})}}
+  for(let d=D-55;d<=D+65;d+=5){const q=at(d);if(q)zone.push(q)}
+  return{sg,cones,zone}}
+ return null}
 function spawnAI(){
  const M=G.M,pc=ctr(G.P,G.v),S=G.S;
  for(let k=0;k<25;k++){
@@ -980,8 +1032,14 @@ function roadUpdate(dt){
   if(Math.abs(dl)>.7&&P.v>0){const need=dl>0?-1:1;if(G.turn.ind!==need)pen('turnsig',5,`Did not indicate before turning ${dl>0?'left':'right'}`);else{if(G.turn.late)pen('turnsig',2,'Indicated too late before turning');G.laneArrive=G.t}}
   G.turn=null}}
  // speed
- const posted=loc?loc.s.r.lim:60,lim=Math.min(posted,v.cap||999);G.lim=posted;
- if(va*3.6>lim+3){G.tm.sp=(G.tm.sp||0)+dt;if(G.tm.sp>1.5&&cool('speed',8))pen(v.cap&&posted>v.cap?'truckcap':'speed',4,v.cap&&posted>v.cap?'Over 80 km/h in a heavy goods vehicle':`Exceeded the ${lim} km/h speed limit`)}else G.tm.sp=0;
+ const inRW=!!(G.rw&&G.rw.zone.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<q.W/2+2&&q.ux*fx+q.uy*fy>.5));
+ const posted=inRW?40:loc?loc.s.r.lim:60,lim=Math.min(posted,v.cap||999);G.lim=posted;
+ if(va*3.6>lim+3){G.tm.sp=(G.tm.sp||0)+dt;if(G.tm.sp>1.5&&cool('speed',8))pen(inRW?'rwspeed':v.cap&&posted>v.cap?'truckcap':'speed',4,inRW?'Exceeded the 40 km/h limit at the roadworks':v.cap&&posted>v.cap?'Over 80 km/h in a heavy goods vehicle':`Exceeded the ${lim} km/h speed limit`)}else G.tm.sp=0;
+ // signs just passed: sometimes ask what the sign said
+ if(sqOn()&&!G.failed){let got=null;const chk=sn=>{if(G.sPass.has(sn))return;const rx=sn.x-c.x,ry=sn.y-c.y;if(rx*rx+ry*ry>900)return;const al=rx*fx+ry*fy,lt=Math.abs(-rx*fy+ry*fx);if(al<-2&&lt<14&&Math.cos(sn.h-P.h)>.7){G.sPass.add(sn);got=sn}};
+  for(const sn of M.sg)chk(sn);if(G.rw)for(const sn of G.rw.sg)chk(sn);
+  if(got&&!G.qPend&&G.t>12&&G.t-(G.qLast??-99)>35&&R()<.6)G.qPend={sn:got,t:G.t+1.5};
+  if(G.qPend&&G.t>=G.qPend.t&&!G.nearJ){const sn=G.qPend.sn;G.qPend=null;G.qLast=G.t;askSign(sn);return}}
  // following distance
  let gap=1e9;for(const a of G.ai){const rx=a.x-f.x,ry=a.y-f.y,al=rx*fx+ry*fy;if(al>0&&al<70&&Math.abs(-rx*fy+ry*fx)<1.5)gap=Math.min(gap,al-a.l/2)}
  const req=v.follow*(S.rain?1.5:1);
@@ -1379,7 +1437,9 @@ function drawRoad(c,g,w,h,hudOn=true){
  }
  for(const a of apps){const q=S(a.sx,a.sy);if(q[0]<-20||q[0]>w+20||q[1]<-20||q[1]>h+20)continue;
   if(a.type==='s')robotHead(c,q[0],q[1],phase(a.j.cl,a.ang,g.t),.75);else drawSign(c,a.type==='t'?'stop':'yield',q[0],q[1],24,a.j.all==='t'?1:0)}
- for(const sp of M.sp){if(Math.abs(sp.x-X)>vr||Math.abs(sp.y-Yc)>vr)continue;const q=S(sp.x,sp.y);drawSign(c,'speed',q[0],q[1],22,sp.v)}
+ if(g.rw){c.fillStyle='#ff6a00';for(const q of g.rw.cones){const p=S(q.x,q.y);c.beginPath();c.arc(p[0],p[1],Math.max(2,.35*cam.z),0,7);c.fill()}}
+ const sgTop=sn=>{if(Math.abs(sn.x-X)>vr||Math.abs(sn.y-Yc)>vr||(g.P&&Math.cos(sn.h-g.P.h)<0))return;const q=S(sn.x,sn.y);drawSign(c,sn.k,q[0],q[1],22,sn.v)};
+ for(const sn of M.sg)sgTop(sn);if(g.rw)for(const sn of g.rw.sg)sgTop(sn);
  for(const z of M.zebras){if(Math.abs(z.x-X)>vr*.6||Math.abs(z.y-Yc)>vr*.6)continue}
  if(g.S.rain){c.strokeStyle='rgba(200,215,235,.35)';c.lineWidth=1;const t=g.t*900;for(let i=0;i<90;i++){const x=(hash(i,1)*w+t*.15)%w,y=(hash(i,2)*h+t)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+14);c.stroke()}c.fillStyle='rgba(60,80,110,.12)';c.fillRect(0,0,w,h)}
  c.fillStyle='rgba(255,255,255,.75)';c.fillRect(w-196,h-18,196,18);c.fillStyle='#333';c.font='500 11px Barlow,sans-serif';c.textAlign='right';c.fillText('Map data © OpenStreetMap contributors',w-6,h-8);
@@ -1603,7 +1663,9 @@ function render3(c,g,e,o){
   for(const a of g.M.apps){const d=dE(a.sx,a.sy);if(d>sr||!inF(a.sx,a.sy,1))continue;const facing=Math.cos(a.ang-e.h)>.3;
    if(a.type==='s')add(d,()=>{const t=pole3(c,e,a.sx,a.sy,2.55,.12,shade('#55595c',1));if(t)glow.push(['robot',a.sx,a.sy,phase(a.j.cl,a.ang,g.t),facing])});
    else add(d,()=>sign3(c,e,a.sx,a.sy,a.type==='t'?'stop':'yield',a.j.all==='t'?1:0,facing))}
-  for(const s of g.M.sp){const d=dE(s.x,s.y);if(d>sr||!inF(s.x,s.y,1))continue;add(d,()=>sign3(c,e,s.x,s.y,'speed',s.v,true))}
+  const sg3=s=>{const d=dE(s.x,s.y);if(d>sr||!inF(s.x,s.y,1))return;add(d,()=>sign3(c,e,s.x,s.y,s.k,s.v,Math.cos(s.h-e.h)>.3))};
+  for(const s of g.M.sg)sg3(s);
+  if(g.rw){for(const s of g.rw.sg)sg3(s);for(const q of g.rw.cones){const d=dE(q.x,q.y);if(d<sr&&inF(q.x,q.y,1))add(d,()=>cone3(c,e,q.x,q.y))}}
  } else {const Y=g.Y;
   if(Y.walls)for(const l of Y.walls){const mx=(l[0]+l[2])/2,my=(l[1]+l[3])/2,len=Math.hypot(l[2]-l[0],l[3]-l[1]),hh=Math.atan2(l[3]-l[1],l[2]-l[0]);add(distSeg([e.x,e.y],[l[0],l[1]],[l[2],l[3]]),()=>box3(c,e,mx,my,hh,-len/2,len/2,.15,0,.9,'#b9b4aa'))}
   if(Y.cars)for(const q of Y.cars){const d=dE(q.x,q.y);if(d<o.range&&inF(q.x,q.y,3))add(d-q.l/2,()=>veh3(c,e,q.x,q.y,q.h,-q.l/2,q.l/2,q.w,q.type,q.col,{t:0},glow))}
@@ -1696,7 +1758,7 @@ function draw3D(c,g,w,h,mode){
 function indicator(d){if(!G)return;SFX.tick();if(easyOn())G.lastObs=G.t;G.indTurned=false;if(G.ind===d){G.ind=0;G.laneArrive=null}else{G.ind=d;G.indAt=G.t}}
 function gear(){if(!G)return;if(Math.abs(G.P.v)>.4){toast('Stop before changing gear',0);return}G.P.gear=G.P.gear==='D'?'R':'D';SFX.gear();if(easyOn())G.lastObs=G.t}
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
+addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;if(G.qz){sqKey(e);return}const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
  if(e.code==='KeyQ')indicator(-1);else if(e.code==='KeyE')indicator(1);else if(e.code==='KeyO'||e.code==='Space'){obsNow();e.preventDefault()}
  else if(e.code==='KeyR')gear();else if(e.code==='KeyC')cycleCam();else if(e.code==='KeyH')hbToggle();else if(e.code==='KeyP'||e.code==='Escape')G.paused=!G.paused});
 addEventListener('keyup',e=>{if(!G)return;const k=KM[e.code];if(k)G.keys[k]=false});
@@ -1729,7 +1791,7 @@ const SFX={
  stop(){tone(1050,.09,'square',.08);tone(1050,.09,'square',.08,.13)}
 };
 function sndFrame(){
- const live=!!(G&&!G.paused&&!G.done&&!$('s-play').hidden&&sOn());
+ const live=!!(G&&!G.paused&&!G.qz&&!G.done&&!$('s-play').hidden&&sOn());
  if(live&&!SND.ac)AC();const a=SND.ac;if(!a)return;const t=a.currentTime;
  if(!SND.eng&&live){const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o2.type='sawtooth';lp.type='lowpass';lp.frequency.value=380;g.gain.value=0;
   o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(SND.master);o.start();o2.start();SND.eng={o,o2,lp,g}}
@@ -1778,9 +1840,33 @@ function setSnd(kind,on){if(!save)return;save.settings=save.settings||{};save.se
 /* ================= loop ================= */
 function sizeCanvas(){const cv=$('cv'),r=cv.getBoundingClientRect();CW=Math.max(300,r.width);CH=Math.max(300,r.height);DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
 addEventListener('resize',()=>{if(G&&!$('s-play').hidden)sizeCanvas()});
+/* ---- "What did that sign say?" ---- */
+function sqOn(){return !MOCK&&!(save&&save.settings&&save.settings.signq===false)}
+const SQW={ped:'Pedestrian crossing ahead',kids:'Children may cross ahead',robot:'Robot ahead',tee:'T-junction ahead: the road ends and you must turn',cross:'Crossroads ahead',curvel:'Sharp curve to the left ahead',curver:'Sharp curve to the right ahead',works:'Road works ahead',rail:'Railway crossing ahead',hump:'Speed hump ahead'};
+function sqOpts(sn){const k=sn.k,v=sn.v,SP='Speed limit: {0} km/h',TS='Temporary speed limit: {0} km/h';
+ if(k==='speed'){const o=shuffle([40,60,80,100,120].filter(x=>x!==v)).slice(0,2);return[[SP,v],[SP,o[0]],[SP,o[1]]]}
+ if(k==='tspeed')return[[TS,v],[TS,v===60?80:60],[SP,v===40?80:40]];
+ if(k==='noentry')return[['No entry'],...shuffle([['No U-turn'],['One-way road'],['No overtaking'],['No parking']]).slice(0,2)];
+ const right=SQW[v];if(!right)return null;const others=Object.keys(SQW).filter(x=>x!==v);
+ const twin={curvel:'curver',curver:'curvel',ped:'kids',kids:'ped',tee:'cross',cross:'tee'}[v];
+ const pickd=shuffle(others.filter(x=>x!==twin)).slice(0,twin?1:2);if(twin)pickd.push(twin);
+ return[[right],...pickd.map(x=>[SQW[x]])]}
+function askSign(sn){const o=sqOpts(sn);if(!o)return;const opts=shuffle(o.map((a,i)=>({a,ok:i===0})));G.qz={sn,opts,ans:null};
+ G.keys={};const el=$('sq');el.hidden=false;
+ el.innerHTML=`<div class="box"><h3 id="sq-h">${esc(L_('What did that sign say?'))}</h3><p class="muted small">${esc(L_('You just drove past it. The game is paused.'))}</p><div class="opts" data-notr>${opts.map((x,i)=>`<button type="button" data-i="${i}">${i+1}. ${esc(L_(...x.a))}</button>`).join('')}</div><div class="res" hidden></div><div class="acts" hidden><button type="button" class="btn" id="sq-go">${esc(L_('Carry on driving'))}</button></div></div>`;
+ el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>sqPick(+b.dataset.i));
+ say('What did that sign say?');setTimeout(()=>{const b=el.querySelector('.opts button');if(b)b.focus()},30)}
+function sqPick(i){const q=G&&G.qz;if(!q||q.ans!=null)return;q.ans=i;const ok=q.opts[i].ok,right=q.opts.find(x=>x.ok),el=$('sq'),sn=q.sn;
+ el.querySelectorAll('.opts button').forEach((b,k)=>{b.disabled=true;if(q.opts[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+ const r=el.querySelector('.res');r.hidden=false;r.innerHTML=sgnSVG([sn.k,sn.v])+`<div><b>${esc(L_(ok?'Correct.':'Not quite.'))}</b><br>${esc(L_('The sign said: {0}',L_(...right.a)))}</div>`;
+ el.querySelector('.acts').hidden=false;$('sq-go').onclick=sqClose;$('sq-go').focus();
+ G.sq.push(ok);ok?SFX.note():SFX.pen();say(ok?'Correct.':'Not quite.');
+ if(!ok){G.pens.push({code:'signq',pts:0,msg:L_('Sign check missed: {0}',L_(...right.a)),img:null});renderSheet()}}
+function sqClose(){if(!G||!G.qz)return;G.qz=null;$('sq').hidden=true;$('sq').innerHTML='';last=performance.now()}
+function sqKey(e){const q=G.qz;if(!q)return;e.preventDefault();if(q.ans==null){const n=+e.key;if(n>=1&&n<=q.opts.length)sqPick(n-1)}else if(e.code==='Enter'||e.code==='Space'||e.code==='Escape')sqClose()}
 function loop(now){
  if(!G)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
- if(!G.paused&&!G.done){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
+ if(!G.paused&&!G.done&&!G.qz){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
  if(!G)return;const c=$('cv').getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
  const cm=camMode();if(cm!=='top')draw3D(c,G,CW,CH,cm);else if(G.mode==='road')drawRoad(c,G,CW,CH);else drawYard(c,G,CW,CH);
  easyFrame();sndFrame();if(!G.done)raf=requestAnimationFrame(loop);
@@ -1857,7 +1943,7 @@ function brief(L){curBrief=L;
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
  $('brief-main').innerHTML=body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
- $('assist').checked=!!save.settings.assist;syncCamUI();
+ $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;syncCamUI();
  $('start').onclick=()=>startStage(L);$('back').onclick=showLevels;
  show('s-brief');
 }
@@ -1867,6 +1953,7 @@ $('cambtn').addEventListener('click',e=>{e.currentTarget.blur();cycleCam()});
 $('fullchk').addEventListener('change',e=>{if(!save)return;save.settings=save.settings||{};save.settings.easy=!e.target.checked;persist();saveSettingsCloud();syncEasyUI()});$('sfxchk').addEventListener('change',e=>setSnd('sfx',e.target.checked));$('voxchk').addEventListener('change',e=>setSnd('voice',e.target.checked));
 $('sfxbtn').addEventListener('click',()=>setSnd('sfx',!sOn()));$('voxbtn').addEventListener('click',()=>setSnd('voice',!vOn()));
 $('assist').addEventListener('change',()=>{save.settings.assist=$('assist').checked;persist();saveSettingsCloud()});
+$('sqchk').addEventListener('change',()=>{save.settings.signq=$('sqchk').checked;persist();saveSettingsCloud()});
 async function startStage(L){
  stopGame();const v=save.profile.code;
  if(L.yard){G=newYard(v);G.stage=L;$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
@@ -1875,7 +1962,7 @@ async function startStage(L){
   $('play-title').textContent=L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`;$('play-place').textContent=G.mis?`${G.M.name} · pick up ${G.mis.who} outside ${G.mis.list[0].name}`:G.dest?`${G.M.name} · to ${G.dest.name}`:`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
  renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
 }
-function stopGame(){cancelAnimationFrame(raf);G=null;sndStop();try{speechSynthesis.cancel()}catch(_){}}
+function stopGame(){cancelAnimationFrame(raf);G=null;if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();try{speechSynthesis.cancel()}catch(_){}}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
 $('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||demo)?showLevels():show('s-home')};
@@ -1890,7 +1977,7 @@ function finish(){
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
   <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
   <div class="acts">${demo&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">Create free account to unlock level ${next.id}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
- $('res-errs').innerHTML=G.pens.length?errHTML(G.pens):'<p>A clean drive. No errors recorded.</p>';
+ $('res-errs').innerHTML=(G.sq&&G.sq.length?`<p><b>${esc(L_('Sign questions: {0} of {1} right',G.sq.filter(x=>x).length,G.sq.length))}</b></p>`:'')+(G.pens.length?errHTML(G.pens):'<p>A clean drive. No errors recorded.</p>');
  $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goSignup;
  G=null;show('s-result');
 }
@@ -2003,7 +2090,7 @@ function mockIntro(){const v=VEH[save.profile.code],m=MAPS.find(x=>x.id===(save.
   <div class="rule">Full K53 controls are on for the whole test: observe before moving off, use the handbrake when you stop on a hill, and cancel your indicators yourself.</div>
   <p>To pass, score 90 or more in every part with no immediate-fail errors.</p>
   <div class="acts"><button class="btn" id="start">Start mock test</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
- $('assist').checked=!!save.settings.assist;syncCamUI();
+ $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;syncCamUI();
  $('start').onclick=startPretrip;$('back').onclick=showLevels;show('s-brief')}
 function mockPart(){const p=prog(),failed=G.failed?G.failed.msg:null,score=failed?0:Math.round(G.score);
  for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;persist();saveProgressCloud(save.profile.code);
@@ -2053,6 +2140,8 @@ function sgnSVG(s){const [k,v]=s,R='#c8102e',K='#111',ring='<circle cx="50" cy="
   b=`<polygon points="${o}" fill="${R}" stroke="#fff" stroke-width="4"/><text x="50" y="57" font-size="26" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="#fff" text-anchor="middle">STOP</text>`;
   if(k==='stop4')b=`<g transform="translate(10 0) scale(.8)">${b}</g><rect x="18" y="78" width="64" height="20" fill="#fff" stroke="${R}" stroke-width="2"/><text x="50" y="94" font-size="16" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${R}" text-anchor="middle">4-WAY</text>`}
  else if(k==='yield')b=`<polygon points="6,12 94,12 50,92" fill="${R}" stroke-linejoin="round"/><polygon points="22,22 78,22 50,72" fill="#fff"/>`;
+ else if(k==='noentry')b=`<circle cx="50" cy="50" r="46" fill="${R}"/><rect x="18" y="41" width="64" height="18" fill="#fff"/>`;
+ else if(k==='tspeed')b=`<circle cx="50" cy="50" r="44" fill="#ffc72c" stroke="${R}" stroke-width="9"/><text x="50" y="66" font-size="42" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${K}" text-anchor="middle">${v}</text>`;
  else if(k==='speed')b=ring+`<text x="50" y="${v>99?63:66}" font-size="${v>99?34:42}" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${K}" text-anchor="middle">${v}</text>`;
  else if(k==='noover')b=ring+`<rect x="28" y="30" width="18" height="40" rx="5" fill="${R}"/><rect x="54" y="30" width="18" height="40" rx="5" fill="${K}"/>`;
  else if(k==='nou')b=ring+arrow('M40 72 V44 a12 12 0 0 1 24 0 V62')+`<polygon points="54,58 74,58 64,72" fill="${K}"/>`+bar;
@@ -2071,6 +2160,7 @@ function sgnSVG(s){const [k,v]=s,R='#c8102e',K='#111',ring='<circle cx="50" cy="
    twoway:arrow('M40 78 V40 M60 32 V70')+`<polygon points="32,44 40,30 48,44" fill="${K}"/><polygon points="52,66 60,80 68,66" fill="${K}"/>`,
    hump:`<path d="M22 74 Q50 40 78 74 Z" fill="${K}"/>`,
    merge:arrow('M56 78 V32 M38 74 Q40 58 54 52'),
+   works:fig(42)+`<path d="M50 54 L66 76" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M58 82 Q70 68 82 82 Z" fill="${K}"/>`,
    rail:`<g stroke="${K}" stroke-width="5"><path d="M38 78 L46 32 M62 78 L54 32"/><path d="M36 68 H64 M38 56 H62 M40 44 H60" stroke-width="4"/></g>`}[v]||'';
   b=`<polygon points="50,8 94,86 6,86" fill="${k==='tw'?'#ffc72c':'#fff'}" stroke="${R}" stroke-width="8" stroke-linejoin="round"/>`+sym}
  else if(k==='robot'){const on=c=>v==='RA'?c==='R':v.startsWith('f')?v==='f'+c:v===c,col={R:'#e3262e',A:'#ffb000',G:'#21c25e'};
