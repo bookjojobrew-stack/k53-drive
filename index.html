@@ -47,6 +47,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:22px;background:linear-gradient(transparent,rgba(5,25,16,.94) 35%)}
 .hero h1{font-size:clamp(34px,5vw,50px)}
 .hero p{margin:8px 0 0;max-width:46ch;color:#e2efe8}
+.hero .hero-demo{margin-top:14px;font-size:17px}
 .hero .tag{position:absolute;left:14px;top:14px;background:rgba(6,32,21,.85);border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 28px)}
 .field{display:grid;gap:6px;margin:0 0 16px}
 .field>span,.lbl{font-weight:600}
@@ -211,6 +212,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
         <div class="cap">
           <h1>Pass your K53 the first time</h1>
           <p>Real South African streets from OpenStreetMap. Do the yard test, then follow the examiner's route through robots, stop streets, taxis and pedestrians. Score 90 or more with no immediate-fail errors to unlock the next level.</p>
+          <button type="button" class="btn hero-demo" id="hero-demo" hidden>Try the demo: no account needed</button>
         </div>
       </div>
       <div class="card loading" id="boot-card">Connecting…</div>
@@ -366,7 +368,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=9;
+const LANG_KEY='k53drive.lang',I18N_V=10;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -2525,7 +2527,7 @@ function startDemo(code){demo=true;user=null;const d=demoSave();save=d||{profile
  if(save.profile&&save.profile.code!==code)save.settings.map=save.settings.map||'sandton';
  save.profile={name:'Guest',age:18,gender:'',prov:'',town:'',code};persist();showLevels()}
 function goSignup(){stopGame();if(demo)persist();demo=false;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('up');$('demo-pick').hidden=true;showCard('authform');show('s-home');$('aemail').focus()}
-function showCard(id){for(const c of ['boot-card','authform','newpass','signup'])$(c).hidden=c!==id}
+function showCard(id){for(const c of ['boot-card','authform','newpass','signup'])$(c).hidden=c!==id;$('hero-demo').hidden=id!=='authform'}
 function setMode(m){mode=m;$('tab-up').setAttribute('aria-selected',m==='up');$('tab-in').setAttribute('aria-selected',m==='in');
  $('auth-h').textContent=m==='up'?'Create your free account':m==='in'?'Welcome back':'Reset your password';
  $('auth-sub').textContent=m==='reset'?'Enter your email and we will send you a link to choose a new password.':m==='in'?'Log in to carry on where you left off.':'Your account saves your progress, so you can carry on from any phone or computer.';
@@ -2533,6 +2535,7 @@ function setMode(m){mode=m;$('tab-up').setAttribute('aria-selected',m==='up');$(
  $('apass').autocomplete=m==='up'?'new-password':'current-password';$('aerr').textContent='';$('aok').textContent=''}
 $('demo-vehs').innerHTML=Object.values(VEH).map(v=>`<button type="button" data-v="${v.key}">${v.code}<span>${v.name}</span></button>`).join('');
 $('demo-btn').onclick=()=>{$('demo-pick').hidden=false;$('demo-vehs').querySelector('button').focus()};
+$('hero-demo').onclick=()=>{$('demo-btn').click();$('demo-pick').scrollIntoView({behavior:'smooth',block:'center'})};
 $('demo-vehs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startDemo(b.dataset.v)});
 $('demo-signup').onclick=goSignup;
 $('tab-up').onclick=()=>setMode('up');$('tab-in').onclick=()=>setMode('in');$('aforgot').onclick=()=>setMode('reset');
@@ -2572,7 +2575,7 @@ function start(data){
   if(user&&!recovering&&user.id!==was)setTimeout(afterLogin,0);
   if(!user&&was)logout();
  });
- if(demoSave())$('demo-btn').textContent='Continue the demo';
+ if(demoSave()){$('demo-btn').textContent='Continue the demo';$('hero-demo').textContent='Continue the demo'}
  sb.auth.getSession().then(({data})=>{if(!data.session){showCard('authform')}});
 }
 
