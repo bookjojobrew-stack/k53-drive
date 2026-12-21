@@ -119,7 +119,16 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .sq h3{margin:0 0 4px;font-size:24px}.sq p{margin:0 0 12px}.sq .opts{display:grid;gap:8px}
 .sq .opts button{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #cfd6d1;background:#f6f8f6;font:600 16px Barlow,sans-serif;color:#111;cursor:pointer;min-height:48px}
 .sq .opts button.ok{border-color:#1f9d55;background:#e4f6ea}.sq .opts button.no{border-color:#c8102e;background:#fde8eb}
-.sq .muted{color:#555}.sq .res{display:flex;gap:14px;align-items:center;margin:12px 0}.sq .res svg{width:84px;height:84px;flex:none}.sq .acts{display:flex;justify-content:flex-end}
+.sq .muted{color:#555}
+.coach{position:absolute;left:12px;top:150px;max-width:270px;background:rgba(6,32,21,.9);color:#fff;border-radius:12px;padding:10px 12px;font:500 13px/1.35 Barlow,sans-serif;z-index:2;pointer-events:none}
+.coach b{font-size:15px}.coach b.good{color:#3ee06e}.coach b.bad{color:#ffc72c}.coach ol{margin:6px 0 0;padding-left:20px}.coach li{margin:2px 0;color:#cfe3d8}.coach li.cur{color:#ffc72c;font-weight:700}.coach li.ok{color:#3ee06e;text-decoration:line-through}.coach p{margin:6px 0 0;color:#9fbcae;font-size:12px}
+.cbanner{position:absolute;left:50%;transform:translateX(-50%);top:74px;max-width:min(560px,80%);background:#ffc72c;color:#111;border-radius:999px;padding:8px 16px;font:700 15px Barlow,sans-serif;text-align:center;z-index:2;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cdemo{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;justify-content:center}.cdemo .box{background:rgba(255,255,255,.97);color:#111;border-radius:14px;padding:12px 16px;max-width:620px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cdemo .tag{display:inline-block;background:#1d4fa3;color:#fff;border-radius:999px;padding:2px 10px;font:700 12px Barlow,sans-serif}.cdemo .now{font:700 22px "Barlow Condensed",sans-serif;margin:6px 0}
+.cdemo .stp{margin-left:8px;color:#555;font:600 13px Barlow,sans-serif}.cdemo .box{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:10px 14px}.cdemo .tag,.cdemo .stp{grid-column:1;justify-self:start}.cdemo .now{grid-column:1;margin:2px 0;font-size:20px}.cdemo .acts{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:6px}
+@media (max-width:820px){.coach{top:auto;bottom:8px;max-width:58%;font-size:12px}.cbanner{top:68px;font-size:13px}.cdemo .now{font-size:17px}}
+.lv.les .num{background:#7b3fa0;box-shadow:0 0 0 2px #7b3fa0}
+.lsecs>.lv.les{background:var(--chip);min-height:0;border-left:4px solid #7b3fa0;cursor:pointer;padding:12px 14px}.lsecs>.lv.les:hover{outline:2px solid #ffc72c}.lsecs>.lv.les h3{font-size:20px}.sq .res{display:flex;gap:14px;align-items:center;margin:12px 0}.sq .res svg{width:84px;height:84px;flex:none}.sq .acts{display:flex;justify-content:flex-end}
 .cambtn{position:absolute;right:12px;bottom:26px;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:rgba(6,32,21,.88);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
 .cambtn:focus-visible{outline:3px solid var(--y)}
 .stage.yardm .cambtn{bottom:112px}
@@ -293,6 +302,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
         <label class="chk"><input type="checkbox" id="assist"><span><b>Lane assist.</b> Gently keeps you centred in your lane when you are not steering. The examiner still marks everything else.</span></label>
         <label class="chk"><input type="checkbox" id="sfxchk"><span><b>Sound effects.</b> Engine, indicator and examiner sounds.</span></label>
         <label class="chk"><input type="checkbox" id="voxchk"><span><b>Voice instructions.</b> The examiner reads out directions and mistakes. If your device has no voice for your language, it speaks English.</span></label>
+        <label class="chk" id="coachrow"><input type="checkbox" id="coachchk"><span><b>Coach mode.</b> Step-by-step help and "show me how" demos at stop streets, robots, turns, zebra crossings and parallel parking. Mistakes rewind instead of failing, so coached drives do not count towards unlocking levels.</span></label>
         <label class="chk"><input type="checkbox" id="sqchk"><span><b>Sign questions.</b> Now and then, just after you pass a road sign, the game pauses and asks what it said. Not used in the mock test.</span></label>
         <label class="chk"><input type="checkbox" id="fullchk"><span><b>Full K53 controls.</b> Do the observation, handbrake and indicator switch-off yourself, as in the real test. When this is off, they happen automatically.</span></label>
         <div class="rule"><b>K53 routine:</b> observe, signal, then move. Stop dead behind stop lines and look right, left, right before pulling off.</div>
@@ -304,7 +314,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
   <section id="s-play" class="screen" hidden>
     <div class="play">
       <div>
-        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button><div class="sq" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-h"></div></div>
+        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button><div class="sq" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-h"></div><div class="coach" id="coach" hidden aria-live="polite"></div><div class="cbanner" id="cbanner" hidden aria-live="polite"></div><div id="cmsg" hidden role="dialog" aria-modal="true"></div></div>
         <div class="pad" id="pad">
           <button data-k="il">◀ Signal</button>
           <button data-k="obs">Observe</button>
@@ -356,7 +366,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=8;
+const LANG_KEY='k53drive.lang',I18N_V=9;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -855,7 +865,7 @@ function locate(M,x,y,fx,fy){
  return{s,t:best.t,dist:best.d,fw,latT:fw?lat:-lat};
 }
 function laneOff(r,k){return r.W/2-(r.edge?.3:0)-r.lw/2-k*r.lw}
-function phase(cl,ang,t){let d=Math.abs(wrap(ang-cl.ref));d=Math.min(d,Math.PI-d);const g=d<Math.PI/4?0:14.5;const l=((t+cl.off-g)%29+29)%29;return l<10?'G':l<13?'A':'R'}
+function phase(cl,ang,t){if(DEMOPH&&DEMOPH.cl===cl){let e=Math.abs(wrap(ang-DEMOPH.ang));e=Math.min(e,Math.PI-e);return e<Math.PI/4?DEMOPH.ph:DEMOPH.ph==='R'?'G':'R'}let d=Math.abs(wrap(ang-cl.ref));d=Math.min(d,Math.PI-d);const g=d<Math.PI/4?0:14.5;const l=((t+cl.off-g)%29+29)%29;return l<10?'G':l<13?'A':'R'}
 function setAmber(cl,ang,t){let d=Math.abs(wrap(ang-cl.ref));d=Math.min(d,Math.PI-d);const g=d<Math.PI/4?0:14.5;cl.off=((10+g-t)%29+29)%29}
 function dij(M,src,avoid){
  const n=M.N.length/2,dist=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1),h=[];dist[src]=0;
@@ -888,22 +898,22 @@ async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fet
 /* ================= game state ================= */
 let MOCK=null,NOHUD=false;let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
 function toast(msg,pts,quiet){if(!quiet){pts>0?SFX.pen():SFX.note();say(msg)}G.toasts.push({msg:L_(msg),pts,t:G.t})}
-function pen(code,pts,msg){if(G.failed||G.done)return;G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
+function pen(code,pts,msg){if(G.failed||G.done)return;if(G.coach){if(!cool('cp'+code,4))return;G.pens.push({code,pts:0,msg:L_(msg),img:null});toast(msg,0);renderSheet();return}G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
 function cool(k,s){if((G.cd[k]||-99)>G.t)return false;G.cd[k]=G.t+s;return true}
-function fail(code,msg){if(G.failed||G.done)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg,img:snap()});G.endT=2.2;renderSheet()}
+function fail(code,msg){if(G.failed||G.done)return;if(G.coach&&!G.cmsg){coachRewind(code,msg);return}if(G.coach)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg,img:snap()});G.endT=2.2;renderSheet()}
 function newPlayer(x,y,h){return{x,y,h,v:0,d:0,thr:0,gear:'D',hb:false,th:h}}
 function newRoad(stage,M,code){
  const v=VEH[code],wk=prog().weak||{};
  const S={...stage,ped:Math.min(.9,stage.ped+.15*Math.min(2,wk.ped||0)),trap:Math.min(.9,stage.trap+.15*Math.min(2,(wk.red||0)+(wk.amber||0))),taxi:Math.min(.8,stage.taxi+.1*Math.min(2,wk.follow||0))};
  const plan=stage.real&&(stage.mis||stage.lot)?planReal(M,stage):null;
- const rt=plan?{s:plan.st.s,fw:plan.st.fw,path:plan.path}:makeRoute(M,stage.D||900,stage.real?true:stage.id<6);
+ const rt=stage.lplan?stage.lplan:plan?{s:plan.st.s,fw:plan.st.fw,path:plan.path}:makeRoute(M,stage.D||900,stage.real?true:stage.id<6);
  const s=rt.s,fw=rt.fw,ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,sx=fw?s.ax:s.bx,sy=fw?s.ay:s.by,t=Math.min(6,s.len*.3),off=laneOff(s.r,0);
  const h=Math.atan2(uy,ux),P=newPlayer(sx+ux*t-uy*off,sy+uy*t+ux*off,h);P.x-=Math.cos(h)*(v.len/2-v.ro);P.y-=Math.sin(h)*(v.len/2-v.ro);P.th=h;
  if(v.trailer){P.x+=ux*4;P.y+=uy*4}
  for(const z of M.zebras){z.roll=false;z.ps=null}
  for(const cl of M.clusters){cl.off=R()*29;cl.trapped=false}
  const g={mode:'road',S,M,v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},ai:[],peds:[],route:routeOf(M,rt.path),ri:0,cam:{x:P.x,y:P.y,h,z:8},cd:{},tm:{},toasts:[],spawnT:0,started:false,laneArrive:null,hail:[],trail:[],sq:[],sPass:new Set()};
- if(!stage.lot)g.rw=makeRW(M,g.route);
+ if(!stage.lot&&!stage.lesson)g.rw=makeRW(M,g.route);
  if(plan){g.mis=plan.mis||null;g.dest=plan.dest||null}else if(stage.lot){const e=rt.path[rt.path.length-1];g.dest={name:stage.lot==='mall'?'the shopping centre':'the hospital',kind:stage.lot,x:M.N[2*e],y:M.N[2*e+1]}}
  return g;
 }
@@ -1053,7 +1063,7 @@ function roadUpdate(dt){
  // pedestrians
  for(const z of M.zebras){const rx=z.x-f.x,ry=z.y-f.y,dd=Math.hypot(rx,ry);if(dd>150){z.roll=false;z.ps=null;continue}
   const al=rx*fx+ry*fy,lt=Math.abs(-rx*fy+ry*fx);
-  if(!z.roll&&al>16&&al<60&&lt<z.W/2+3){z.roll=true;if(R()<S.ped){const side=R()<.5?1:-1;G.peds.push({z,q:side*(z.W/2+2.2),dq:-side*(1.15+R()*.45),x:0,y:0,t:R()*9})}}
+  if(!z.roll&&al>16&&al<60&&lt<z.W/2+3){z.roll=true;if(z.force||R()<S.ped){const side=R()<.5?1:-1;G.peds.push({z,q:side*(z.W/2+2.2),dq:-side*(1.15+R()*.45),x:0,y:0,t:R()*9})}}
   const sAl=-al;if(z.ps!=null&&z.ps<0&&sAl>=0&&lt<z.W/2+1.5&&G.peds.some(p=>p.z===z&&Math.abs(p.q)<z.W/2+.3))fail('ped','Did not yield to a pedestrian on the zebra crossing');z.ps=sAl}
  for(const p of G.peds){p.q+=p.dq*dt;p.t+=dt;p.x=p.z.x-p.z.uy*p.q;p.y=p.z.y+p.z.ux*p.q}
  G.peds=G.peds.filter(p=>!(Math.abs(p.q)>p.z.W/2+2.6&&Math.sign(p.q)===Math.sign(p.dq)));
@@ -1074,6 +1084,7 @@ function roadUpdate(dt){
  if(G.mis){misUpdate(dt,c,va,loc);if(G.mis.endT!=null){G.mis.endT-=dt;if(G.mis.endT<=0){finish();return}}}
  else if(S.lot){if(G.remain<24){enterLot();return}}
  else if(G.remain<16&&va<.4)finish();
+ if(G.coach){coachRoad(dt,c,va);if(!G||G.done||G.cmsg||G.demo)return}
  // camera
  const z=(v.key==='C1'||v.key==='EC'?.8:1)*(9-4.4*clamp(va/28,0,1));
  G.cam.z+=(z-G.cam.z)*Math.min(1,dt*1.5);G.cam.x=c.x;G.cam.y=c.y;G.cam.h+=wrap(P.h-G.cam.h)*Math.min(1,dt*4);
@@ -1340,7 +1351,7 @@ function loadMan(){
  if(kind==='estop'){Y.lines=[[-3,-2,-3,170],[3,-2,3,170]];Y.follow=true;st=[-1.2,1,Math.PI/2];Y.text='Ride straight and reach at least 30 km/h. When STOP appears, stop as quickly as you safely can.';Y.goal=()=>Y.phase===3}
  if(kind==='mall'||kind==='hosp')st=lot(Y,v,kind);
  G.P=newPlayer(st[0],st[1],st[2]);G.P.th=st[2];if(G.v.trailer){G.P.x+=Math.cos(st[2])*(G.v.trailer.len-5);}
- G.Y=Y;G.ind=0;G.keys={};say(YNAME[kind]);say(Y.text);
+ G.Y=Y;G.ind=0;G.keys={};say(YNAME[kind]);say(Y.text);if(G.coach)coachYardInit();
 }
 function segX(a,b,c,d){const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
 function inPoly(p,P){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins}
@@ -1376,6 +1387,7 @@ function yardUpdate(dt){
   if(Y.phase===2&&P.v<=0.01){const d=P.y-Y.y0,req=Y.v0*Y.v0/12+Y.v0*1.0;if(d>req)fail('estop',`Took ${d.toFixed(1)} m to stop (allowed ${req.toFixed(1)} m)`);else{Y.phase=3;Y.dist=d}}
  }
  if(!G.failed&&Y.goal()&&Math.abs(P.v)<.05){Y.hold=(Y.hold||0)+dt;if(Y.hold>.8||Y.kind==='slalom'||Y.kind==='uturn'||Y.kind==='incline'){toast(`${YNAME[Y.kind]} complete`,0);Y.ok=1.6}}else if(!G.failed&&Y.goal()&&(Y.kind==='slalom'||Y.kind==='uturn'||Y.kind==='incline')){toast(`${YNAME[Y.kind]} complete`,0);Y.ok=1.6}else Y.hold=0;
+ if(G.coach)coachYard();
  if(Y.follow){G.cam.x=P.x;G.cam.y=P.y+8;G.cam.z=9}
  else{const b=Y.bounds;G.cam.x=(b[0]+b[2])/2;G.cam.y=(b[1]+b[3])/2;G.cam.z=Math.min(CW/(b[2]-b[0]),(CH-180)/(b[3]-b[1]))}
  G.cam.h=Math.PI/2;
@@ -1416,6 +1428,7 @@ function drawRoad(c,g,w,h,hudOn=true){
  if(g.mis){const mp=g.mis.ph==='go'&&mst&&mst.type==='pick'?{x:mst.kx,y:mst.ky}:g.mis.ph!=='go'?g.mis.ped:null;if(mp)pedTop(c,mp.x,mp.y,'#7b3fa0',g.mis.ph==='go')}
  if(g.amb){const a=g.amb;c.save();c.translate(a.x,a.y);c.rotate(a.h);c.translate(-a.l/2,0);drawBody(c,'amb',a.l,a.w,a.col,{t:g.t});c.restore()}
  for(const p of g.peds){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(p.x+.15,p.y-.15,.45,.3,0,0,7);c.fill();c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.z.ux*Math.sign(p.dq),-p.z.uy*Math.sign(p.dq)));c.fillStyle='#c0392b';c.beginPath();c.ellipse(0,0,.28,.42,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(0,0,.2,0,7);c.fill();c.restore()}
+ if(g.coach&&g.coach.arrows&&!g.demo)drawLaneArrows(c,g);
  if(g.P)drawPlayer(c,g.P,g.v,{brake:g.keys.down,ind:g.ind,t:g.t,rev:g.P.gear==='R'});
  c.restore();
  // screen-space
@@ -1465,6 +1478,7 @@ function drawYard(c,g,w,h){
  c.strokeStyle='#f4f4f0';c.lineWidth=.15;for(const l of Y.lines){c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke()}
  for(const p of Y.poles){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(p[0]+.12,p[1]-.12,.25,0,7);c.fill();c.fillStyle='#ff6a00';c.beginPath();c.arc(p[0],p[1],.25,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(p[0],p[1],.11,0,7);c.fill()}
  for(const p of Y.cones){c.fillStyle='#ff6a00';c.beginPath();c.arc(p[0],p[1],.3,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(p[0],p[1],.13,0,7);c.fill()}
+ if(g.coach)drawParkGuide(c,g);
  drawPlayer(c,g.P,g.v,{brake:g.keys.down,ind:g.ind,t:g.t,rev:g.P.gear==='R'});
  c.restore();
  if(Y.kind==='estop'&&Y.phase===2){c.fillStyle='rgba(200,16,46,.9)';rr(c,w/2-110,h*.3,220,70,12);c.fill();c.fillStyle='#fff';c.font='700 48px "Barlow Condensed"';c.textAlign='center';c.textBaseline='middle';c.fillText('STOP!',w/2,h*.3+36)}
@@ -1758,7 +1772,7 @@ function draw3D(c,g,w,h,mode){
 function indicator(d){if(!G)return;SFX.tick();if(easyOn())G.lastObs=G.t;G.indTurned=false;if(G.ind===d){G.ind=0;G.laneArrive=null}else{G.ind=d;G.indAt=G.t}}
 function gear(){if(!G)return;if(Math.abs(G.P.v)>.4){toast('Stop before changing gear',0);return}G.P.gear=G.P.gear==='D'?'R':'D';SFX.gear();if(easyOn())G.lastObs=G.t}
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;if(G.qz){sqKey(e);return}const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
+addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;if(G.qz){sqKey(e);return}if(G.cmsg||G.demo){coachKey(e);return}const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
  if(e.code==='KeyQ')indicator(-1);else if(e.code==='KeyE')indicator(1);else if(e.code==='KeyO'||e.code==='Space'){obsNow();e.preventDefault()}
  else if(e.code==='KeyR')gear();else if(e.code==='KeyC')cycleCam();else if(e.code==='KeyH')hbToggle();else if(e.code==='KeyP'||e.code==='Escape')G.paused=!G.paused});
 addEventListener('keyup',e=>{if(!G)return;const k=KM[e.code];if(k)G.keys[k]=false});
@@ -1791,7 +1805,7 @@ const SFX={
  stop(){tone(1050,.09,'square',.08);tone(1050,.09,'square',.08,.13)}
 };
 function sndFrame(){
- const live=!!(G&&!G.paused&&!G.qz&&!G.done&&!$('s-play').hidden&&sOn());
+ const live=!!(G&&!G.paused&&!G.qz&&!G.cmsg&&!G.demo&&!G.done&&!$('s-play').hidden&&sOn());
  if(live&&!SND.ac)AC();const a=SND.ac;if(!a)return;const t=a.currentTime;
  if(!SND.eng&&live){const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o2.type='sawtooth';lp.type='lowpass';lp.frequency.value=380;g.gain.value=0;
   o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(SND.master);o.start();o2.start();SND.eng={o,o2,lp,g}}
@@ -1822,7 +1836,7 @@ function say(raw,args,urgent){
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(sOn()&&G)AC()},{passive:true}));
 function easyOn(){if(MOCK)return false;return !(save&&save.settings&&save.settings.easy===false)}
-function easyFrame(){if(!G||G.paused||G.done)return;const P=G.P;if(!P)return;
+function easyFrame(){if(!G||G.paused||G.done||G.demo||G.cmsg)return;const P=G.P;if(!P)return;
  const gb=document.querySelector('#pad [data-k="gear"]');if(gb)gb.classList.toggle('on',P.gear==='R');
  if(!G.trailT||G.t-G.trailT>.15){G.trailT=G.t;(G.trail=G.trail||[]).push([P.x,P.y]);if(G.trail.length>40)G.trail.shift()}
  if(!easyOn())return;P.hb=false;
@@ -1840,8 +1854,227 @@ function setSnd(kind,on){if(!save)return;save.settings=save.settings||{};save.se
 /* ================= loop ================= */
 function sizeCanvas(){const cv=$('cv'),r=cv.getBoundingClientRect();CW=Math.max(300,r.width);CH=Math.max(300,r.height);DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
 addEventListener('resize',()=>{if(G&&!$('s-play').hidden)sizeCanvas()});
+/* ================= coach mode and driving lessons ================= */
+let DEMOPH=null;const PARKPLAN={};
+const LESSONS=[
+ {id:'stop',kind:'stop',name:'Stop street',desc:'Stop completely behind the line, look right, left and right again, then pull off safely.'},
+ {id:'robot',kind:'robot',name:'Robots',desc:'What to do on green, amber and red, and where to stop.'},
+ {id:'turn',kind:'turn',name:'Turning right',desc:'Get into the right lane early, signal, slow down and turn into the correct lane.'},
+ {id:'zebra',kind:'zebra',name:'Zebra crossing',desc:'Slow down near a zebra crossing and give way to people crossing.'},
+ {id:'park',kind:'park',name:'Parallel parking',desc:'Reverse into a gap between two poles, step by step, with reference points.',codes:['B']}
+];
+const coTitle=s=>s.kind==='stop'?'Stop street ahead':s.kind==='robot'?'Robot ahead':s.kind==='zebra'?'Zebra crossing ahead':s.kind==='park'?'Parallel parking':s.turn==='left'?'Left turn ahead':'Right turn ahead';
+function newCoach(lesson){return{lesson:lesson||null,sit:null,demoed:new Set(),handled:new Set(),tries:0,log:[],snaps:[],snapT:-9,sig:'',ban:'',flash:null,arrows:null}}
+function coCum(){return G.route.cum[G.ri]+(G.rt||0)}
+function coNextJ(){const rt=G.route,p=rt.path,M=G.M,N=M.N,cur=coCum();
+ for(let k=G.ri+1;k<p.length-1;k++){const d=rt.cum[k]-cur;if(d>130)break;const J=M.J.get(p[k]);if(!J)continue;
+  const from=p[k-1],to=p[k+1];let type=null;if(J.cl){if(!J.cl.members.has(from))type='s'}else type=(J.app&&J.app[from])||J.all||null;
+  const a=Math.atan2(N[2*p[k]+1]-N[2*from+1],N[2*p[k]]-N[2*from]),b=Math.atan2(N[2*to+1]-N[2*p[k]+1],N[2*to]-N[2*p[k]]),dd=wrap(b-a);
+  return{J,k,from,d,type,turn:Math.abs(dd)>.6?(dd>0?'left':'right'):null}}
+ return null}
+function coZebra(f,fx,fy){let best=null;for(const z of G.M.zebras){const rx=z.x-f.x,ry=z.y-f.y;if(rx*rx+ry*ry>8100)continue;const al=rx*fx+ry*fy,lt=Math.abs(-rx*fy+ry*fx);if(al>2&&al<75&&lt<z.W/2+3&&(!best||al<best.d))best={z,d:al}}return best}
+function coSnap(){const P=G.P;return{x:P.x,y:P.y,h:P.h,th:P.th,v:P.v,gear:P.gear,ri:G.ri,rt:G.rt,route:G.route,cam:{...G.cam}}}
+function coRestore(sn){const P=G.P;Object.assign(P,{x:sn.x,y:sn.y,h:sn.h,th:sn.th,v:Math.sign(sn.v)*Math.min(Math.abs(sn.v),20/3.6),d:0,gear:sn.gear,hb:false,thr:0});
+ G.ri=sn.ri;G.rt=sn.rt;G.route=sn.route;G.cam={...sn.cam};G.ind=0;G.appr=null;G.turn=null;G.tm={};G.laneArrive=null;G.laneRoad=null;G.wsIn=false;G.qPend=null;G.c3=null;G.keys={};
+ G.ai=G.ai.filter(a=>Math.hypot(a.x-sn.x,a.y-sn.y)>70);G.peds=[];for(const z of G.M.zebras){z.roll=false;z.ps=null}G.trail=[]}
+function coSteps(s){const T=[],easy=easyOn(),st=(text,test)=>T.push({text,test,ok:0,miss:0}),sig=s.turn==='left'?-1:s.turn==='right'?1:0;
+ const mir=()=>{if(!easy)st('Check your mirrors',q=>G.lastObs>=s.t0)},sg=()=>{if(sig)st(sig<0?'Signal left':'Signal right',q=>G.ind===sig)};
+ const after=()=>{if(s.turn)st(s.turn==='left'?'Turn into the left lane of the new road':'Turn right, then keep left in the new road',q=>q.passed)};
+ if(s.kind==='stop'){mir();sg();st('Slow down early and smoothly',q=>q.dl<30&&q.kmh<=25);st('Stop completely behind the line',q=>q.stopped);
+  if(!easy)st('Handbrake on while you wait',q=>q.stopped&&G.P.hb);
+  st('Look right, left, then right again',q=>q.stopped&&(easy?G.t-q.stoppedAt>1:G.lastObs>=q.stoppedAt));st('Pull off when the road is clear',q=>q.passed);after()}
+ else if(s.kind==='robot'){mir();sg();st('Cover the brake and watch the robot',q=>q.dl<40&&q.kmh<=q.lim+1);st('Green: go if the junction is clear. Amber or red: stop behind the line',q=>q.passed);after()}
+ else if(s.kind==='turn'){if(s.lanes>1)st(s.turn==='right'?'Move into the right-hand lane':'Move into the left-hand lane',q=>G.laneK===s.tk);mir();sg();
+  st('Slow down to about 20 km/h',q=>q.dl<15&&q.kmh<=22);st('Look into the new road before you turn',q=>q.dl<6);after()}
+ else if(s.kind==='zebra'){st('Look for people at or near the crossing',q=>q.d<45);st('Slow down and be ready to stop',q=>q.d<25&&q.kmh<=30);st('Give way to anyone on the crossing',q=>q.passed)}
+ return T}
+function coState(s,f,fx,fy,va){const q={kmh:va*3.6,lim:G.lim||60};
+ if(s.kind==='zebra'){const rx=s.z.x-f.x,ry=s.z.y-f.y;q.d=rx*fx+ry*fy;q.passed=q.d<-2.5;q.dl=q.d;return q}
+ q.d=G.route===s.route?G.route.cum[s.k]-coCum():-99;q.dl=q.d-s.J.r-fullLen(G.v)/2;q.passed=q.d<-(s.J.r+2);
+ const A=G.appr&&G.appr.J===s.J?G.appr:null;q.stopped=!!(A&&A.stopped);q.stoppedAt=A?A.stoppedAt:0;return q}
+function coachRoad(dt,c,va){const co=G.coach,P=G.P,fx=Math.cos(P.h),fy=Math.sin(P.h),f=frontPt(P,G.v);
+ if(G.t-co.snapT>1){co.snapT=G.t;co.snaps.push(coSnap());if(co.snaps.length>12)co.snaps.shift()}
+ // lane guidance before turns
+ const g=gps();let ban='';co.arrows=null;
+ if(g&&g.dir!=='end'&&g.dist<160&&G.loc&&!G.nearJ){const r=G.loc.s.r,lanes=r.o?r.lanes:r.dirL;
+  if(lanes>1){co.arrows={k:g.dir==='right'?lanes-1:0};ban=g.dir==='right'?'Right turn ahead: move into the right-hand lane now':'Left turn ahead: move into the left-hand lane now'}
+  else ban=g.dir==='right'?'Right turn ahead: move towards the centre line, signal right and slow down':'Left turn ahead: keep well to the left, signal left and slow down'}
+ if(ban!==co.ban){co.ban=ban;const b=$('cbanner');b.hidden=!ban;b.textContent=ban?L_(ban):''}
+ // situation ahead
+ if(!co.sit){let sit=null;const nx=coNextJ();
+  if(nx&&nx.d<95){const kind=nx.type==='t'?'stop':nx.type==='s'?'robot':nx.turn&&nx.type!=='g'?'turn':null,key='j'+nx.J.i+'|'+nx.from;
+   if(kind&&!co.handled.has(key)){const r=G.loc?G.loc.s.r:null,lanes=r?(r.o?r.lanes:r.dirL):1;sit={kind,key,J:nx.J,k:nx.k,route:G.route,turn:nx.turn,lanes,tk:nx.turn==='right'?lanes-1:0,d:nx.d}}}
+  const z=coZebra(f,fx,fy);if(z&&(!sit||z.d<sit.d)&&!co.handled.has(z.z)){sit={kind:'zebra',key:z.z,z:z.z,d:z.d}}
+  if(sit){sit.t0=G.t;sit.snap=coSnap();sit.steps=coSteps(sit);co.sit=sit;
+   if(!co.demoed.has(sit.kind)){co.demoed.add(sit.kind);if(co.lesson&&co.lesson.kind===sit.kind){coDemo();return}coOffer();return}}}
+ const s=co.sit;
+ if(s){const q=coState(s,f,fx,fy,va);for(const x of s.steps)if(!x.ok&&x.test(q))x.ok=G.t;
+  if(q.passed||(s.route&&G.route!==s.route)){const miss=s.steps.filter(x=>!x.ok);co.log.push({kind:s.kind,turn:s.turn,miss:miss.map(x=>x.text)});
+   co.flash={t:G.t+3,ok:!miss.length,n:miss.length};co.handled.add(s.key);co.sit=null;if(co.lesson&&co.lesson.kind===s.kind)co.endAt=G.t+4;if(!miss.length){SFX.note();say('Well done')}}}
+ renderCoach();
+ if(co.lesson&&co.lesson.kind!=='park'&&!co.sit&&((co.endAt&&G.t>co.endAt)||G.remain<14))finish();
+}
+function renderCoach(){const co=G.coach,s=co.sit,el=$('coach');let html='';
+ if(s)html=`<b>${esc(L_(coTitle(s)))}</b><ol>${s.steps.map((x,i)=>{const cur=!x.ok&&s.steps.slice(0,i).every(y=>y.ok);return`<li class="${x.ok?'ok':cur?'cur':''}">${esc(L_(x.text))}</li>`}).join('')}</ol>${easyOn()&&s.kind!=='park'?`<p>${esc(L_('Simple controls do your mirror checks. Tick Full K53 controls to practise them.'))}</p>`:''}`;
+ else if(co.flash&&G.t<co.flash.t)html=`<b class="${co.flash.ok?'good':'bad'}">${esc(co.flash.ok?L_('Well done: every step right'):L_('Missed {0} step(s). You will see it again.',co.flash.n))}</b>`;
+ if(html!==co.sig){co.sig=html;el.innerHTML=html;el.hidden=!html}}
+/* ---- pop-up cards ---- */
+function coCard(html,a,b,fa,fb){const el=$('cmsg');$('cbanner').hidden=true;G.coach.ban='';el.className='sq';el.hidden=false;el.innerHTML=`<div class="box" data-notr>${html}<div class="acts" style="gap:8px">${b?`<button type="button" class="btn alt" id="cm-b">${esc(L_(b))}</button>`:''}<button type="button" class="btn" id="cm-a">${esc(L_(a))}</button></div></div>`;
+ G.cmsg=true;G.keys={};$('cm-a').onclick=fa;if(b)$('cm-b').onclick=fb;setTimeout(()=>$('cm-a')&&$('cm-a').focus(),30)}
+function coClose(){if(!G)return;if(G.coach&&G.coach.pend){coRestore(G.coach.pend);G.coach.pend=null}G.cmsg=false;const el=$('cmsg');el.hidden=true;el.innerHTML='';last=performance.now()}
+function coOffer(){const s=G.coach.sit;say(coTitle(s));coCard(`<h3>${esc(L_(coTitle(s)))}</h3><p>${esc(L_('Want to see how it is done first? A practice car will show you, step by step.'))}</p>`,'Show me how',"I'll try it myself",()=>{coClose();coDemo()},coClose)}
+function coachRewind(code,msg){const co=G.coach;co.tries++;co.log.push({kind:co.sit?co.sit.kind:'other',fail:msg,miss:[]});SFX.fail();say(msg,[],1);
+ const tip=TIPS[code]||'';
+ if(G.mode==='yard'){loadMan();coCard(`<h3>${esc(L_("Let's try that again"))}</h3><p><b>${esc(L_(msg))}</b></p>${tip?`<p>${esc(L_(tip))}</p>`:''}`,'Try again',G.Y.cplan?'Show me how':null,coClose,()=>{coClose();coDemo()});return}
+ const s=co.sit,sn=s?s.snap:co.snaps[Math.max(0,co.snaps.length-8)];if(sn){coRestore(sn);co.pend=sn}
+ if(s){s.t0=G.t;s.steps=coSteps(s)}co.snaps=[];co.snapT=G.t;
+ coCard(`<h3>${esc(L_("Let's try that again"))}</h3><p><b>${esc(L_(msg))}</b></p>${tip?`<p>${esc(L_(tip))}</p>`:''}`,'Try again',s?'Show me how':null,coClose,()=>{coClose();coDemo()})}
+function coachKey(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=$('cm-a');if(b)b.click()}else if(e.code==='Escape'){e.preventDefault();const b=$('cm-b')||$('cm-a');if(b)b.click()}}
+/* ---- ghost-car demos ---- */
+function demoPath(s){const rt=G.route,p=rt.path,M=G.M,N=M.N,cur=coCum(),end=s.d+48,raw=[];
+ for(let k=G.ri;k<p.length-1;k++){const sg=M.segBy.get(p[k]+','+p[k+1]);if(!sg)break;const r=sg.r,lanes=r.o?r.lanes:r.dirL,before=s.k==null||k<s.k,off=laneOff(r,before&&s.turn==='right'?lanes-1:0)*(before&&s.turn==='right'&&lanes===1&&!r.o&&rt.cum[k+1]-cur>s.d-45?.45:1);
+  const ax=N[2*p[k]],ay=N[2*p[k]+1],bx=N[2*p[k+1]],by=N[2*p[k+1]+1],L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L,uy=(by-ay)/L,t0=k===G.ri?Math.min(G.rt||0,L):0;
+  raw.push([ax+ux*t0-uy*off,ay+uy*t0+ux*off],[bx-uy*off,by+ux*off]);if(rt.cum[k+1]-cur>end)break}
+ let pts=[raw[0]];for(let i=1;i<raw.length-1;i+=2)pts.push([(raw[i][0]+raw[i+1][0])/2,(raw[i][1]+raw[i+1][1])/2]);pts.push(raw[raw.length-1]);
+ const dense=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/4));for(let j=1;j<=n;j++)dense.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}
+ pts=dense;for(let it=0;it<3;it++){const o=[pts[0]];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(pts[pts.length-1]);pts=o}
+ const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum}}
+function pathAt(pa,s){const c=pa.cum,n=c.length;s=clamp(s,0,c[n-1]);let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m}
+ const a=pa.pts[lo],b=pa.pts[hi],t=(s-c[lo])/Math.max(1e-6,c[hi]-c[lo]);return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+function nearS(pa,x,y){let bs=0,bd=1e9;pa.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;bs=pa.cum[i]}});return bs}
+function coDemo(){const co=G.coach;if(G.mode==='yard'){startParkDemo();return}const s=co.sit;if(!s)return;
+ const pa=demoPath(s),v=G.v,len=fullLen(v),easy=easyOn(),sig=s.turn==='left'?-1:s.turn==='right'?1:0;
+ const sJ=s.kind==='zebra'?nearS(pa,s.z.x,s.z.y):G.route.cum[s.k]-coCum(),line=s.kind==='zebra'?sJ-2.2-len/2:sJ-s.J.r-len/2-.4;
+ const D={kind:s.kind,s,pa,pos:0,v:Math.max(Math.abs(G.P.v),3),vc:Math.min(G.lim||60,40)/3.6,t:0,hold:null,holds:[],slow:[],caps:[],ci:-1,ind:0,look:0,end:pa.cum[pa.cum.length-1]-3,sJ,line,fin:false};
+ const at=x=>d=>d.pos>=x,inH=x=>d=>!!(d.hold&&d.hold.t>=x),aft=()=>d=>d.holds.length&&d.holds[0].done,cap=(text,when,o={})=>D.caps.push({text,when,...o});
+ const turnCap=()=>{if(s.turn)cap(s.turn==='left'?'Turn into the left lane of the new road':'Turn right, then keep left in the new road',at(sJ-2),{ind:sig})};
+ const sigAt=Math.max(.5,line-55);
+ if(s.kind==='stop'){D.holds.push({s:line,dur:easy?4.2:5});
+  cap('Check your mirrors',at(0));if(sig)cap(sig<0?'Signal left in good time':'Signal right in good time',at(sigAt),{ind:sig});cap('Brake smoothly and early',at(line-30));
+  cap('Stop completely behind the line',inH(0));let t=.9;if(!easy){cap('Handbrake on while you wait',inH(t));t+=.8}
+  cap('Look right',inH(t),{look:1});cap('Look left',inH(t+.9),{look:-1});cap('Look right again',inH(t+1.8),{look:1});cap('All clear: pull off',aft(),{look:0});turnCap()}
+ else if(s.kind==='robot'){D.holds.push({s:line,dur:4});D.rob={ang:Math.atan2(s.J.y-G.P.y,s.J.x-G.P.x)};
+  cap('Check your mirrors',at(0));if(sig)cap(sig<0?'Signal left in good time':'Signal right in good time',at(sigAt),{ind:sig});cap('Robot ahead: cover the brake',at(line-50));
+  cap('Amber: stop if you can do it safely',at(line-42));cap('Red: stop behind the line',at(line-24));cap('Wait for green',inH(.3));cap('Green: check the junction is clear, then go',inH(2.6));turnCap()}
+ else if(s.kind==='turn'){D.slow.push([sJ-14,sJ+10,5.5]);
+  if(s.lanes>1)cap(s.turn==='right'?'Move into the right-hand lane early':'Move into the left-hand lane early',at(0));cap('Check your mirrors',at(Math.min(8,sJ*.2)));
+  cap(sig<0?'Signal left in good time':'Signal right in good time',at(Math.max(10,sJ-55)),{ind:sig});cap('Slow down to about 20 km/h',at(sJ-32));cap('Look into the new road before you turn',at(sJ-10));turnCap()}
+ else if(s.kind==='zebra'){D.holds.push({s:line,dur:4.4});D.ped={z:s.z};
+  cap('Zebra crossing ahead: look for people',at(0));cap('Slow down and be ready to stop',at(line-30));cap('Someone is crossing: stop and wait',inH(0));cap('The crossing is clear: pull off',aft())}
+ G.demo=D;G.keys={};renderDemo()}
+function demoStep(dt){const D=G.demo;if(!D||D.fin)return;if(D.yard){parkDemoStep(dt);return}D.t+=dt;
+ if(D.hold){D.hold.t+=dt;D.v=0;if(D.hold.t>=D.hold.dur){D.hold.done=true;D.hold=null}}
+ else{let vt=D.vc;const h=D.holds.find(x=>!x.done);if(h)vt=Math.min(vt,Math.sqrt(2*2.2*Math.max(0,h.s-D.pos)));
+  for(const z of D.slow)if(D.pos<z[1])vt=Math.min(vt,Math.sqrt(z[2]*z[2]+2*2.2*Math.max(0,z[0]-D.pos)));
+  D.v+=clamp(vt-D.v,-4*dt,2.2*dt);D.v=Math.max(D.v,h&&h.s-D.pos<.3?0:.4);D.pos+=D.v*dt;if(h&&D.pos>=h.s-.3){D.hold=h;h.t=0;D.v=0;D.pos=Math.max(D.pos,h.s-.3)}}
+ if(D.rob){const h=D.holds[0],L=D.line,ph=h.done?'G':D.hold?(D.hold.t<2.6?'R':'G'):D.pos<L-42?'G':D.pos<L-24?'A':'R';DEMOPH={cl:D.s.J.cl,ang:D.rob.ang,ph}}
+ let ch=false;while(D.ci+1<D.caps.length&&D.caps[D.ci+1].when(D)){D.ci++;const cp=D.caps[D.ci];if(cp.ind!=null)D.ind=cp.ind;if(cp.look!=null)D.look=cp.look;say(cp.text);ch=true}
+ if(D.pos>=D.end){D.fin=true;ch=true}if(ch)renderDemo()}
+function renderDemo(){const D=G.demo,el=$('cmsg');$('cbanner').hidden=true;G.coach.ban='';el.className='cdemo';el.hidden=false;const cur=D.caps[D.ci];
+ el.innerHTML=`<div class="box" data-notr><span class="tag">${esc(L_('Watch how it is done'))}</span><span class="stp">${esc(L_('Step {0} of {1}',Math.max(1,D.ci+1),D.caps.length))}</span><div class="now">${esc(cur?L_(cur.text):L_(coTitle(D.yard?{kind:'park'}:D.s)))}</div>
+ <div class="acts" style="gap:8px">${D.fin?`<button type="button" class="btn alt" id="cm-b">${esc(L_('Watch again'))}</button><button type="button" class="btn" id="cm-a">${esc(L_('Now you drive it'))}</button>`:`<button type="button" class="btn alt" id="cm-a">${esc(L_('Skip'))}</button>`}</div></div>`;
+ $('cm-a').onclick=endDemo;if($('cm-b'))$('cm-b').onclick=()=>{endDemo();coDemo()}}
+function endDemo(){DEMOPH=null;if(!G)return;G.demo=null;const el=$('cmsg');el.hidden=true;el.innerHTML='';G.keys={};last=performance.now();if(G.mode==='road'&&G.coach.sit){G.coach.sit.t0=G.t;G.coach.sit.steps=coSteps(G.coach.sit)}}
+function drawDemo(c){const D=G.demo,v=G.v,o={P:G.P,cam:G.cam,ind:G.ind,keys:G.keys,t:G.t};
+ if(D.yard){const f=D.frames[Math.min(D.i,D.frames.length-1)];G.P={...G.P,x:f.x,y:f.y,h:f.h,th:f.h,gear:f.g,d:f.d,v:f.v};G.keys={down:f.b};G.t=o.t+D.t;drawYard(c,G,CW,CH);Object.assign(G,o);return}
+ const p=pathAt(D.pa,D.pos),off=v.len/2-v.ro,gp={...G.P,x:p.x-Math.cos(p.h)*off,y:p.y-Math.sin(p.h)*off,h:p.h,th:p.h,v:D.v,gear:'D',hb:false};
+ D.ch=D.ch==null?p.h:D.ch+wrap(p.h-D.ch)*.08;
+ G.P=gp;G.cam={x:p.x,y:p.y,h:D.ch,z:Math.min(9,CH/80)};G.ind=D.ind;G.keys={down:!!D.hold||D.v<D.vc-.5};G.t=o.t+D.t;
+ drawRoad(c,G,CW,CH,false);
+ const cx=CW/2,cy=CH*.64;
+ if(D.ped&&D.hold){const z=D.ped.z,q=-(z.W/2+2)+(z.W+4)*clamp(D.hold.t/(D.hold.dur-.6),0,1),S=(x,y)=>scr(G.cam,cx,cy,x,y),pp=S(z.x-z.uy*q,z.y+z.ux*q);const pr=Math.max(7,.6*G.cam.z);c.strokeStyle='#ffc72c';c.lineWidth=3;c.beginPath();c.arc(pp[0],pp[1],pr*2.2,0,7);c.stroke();c.fillStyle='#c0392b';c.beginPath();c.ellipse(pp[0],pp[1],pr,pr*.7,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(pp[0],pp[1],pr*.55,0,7);c.fill()}
+ if(D.look){const a=wrap(p.h-D.ch),sx=cx,sy=cy,dx=Math.cos(-Math.PI/2+a+(D.look>0?Math.PI/2:-Math.PI/2)),dy=Math.sin(-Math.PI/2+a+(D.look>0?Math.PI/2:-Math.PI/2));
+  c.strokeStyle='#ffc72c';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(sx+dx*18,sy+dy*18);c.lineTo(sx+dx*70,sy+dy*70);c.stroke();c.fillStyle='#ffc72c';c.beginPath();c.arc(sx+dx*78,sy+dy*78,7,0,7);c.fill()}
+ c.fillStyle='rgba(6,32,21,.85)';rr(c,12,12,150,30,15);c.fill();c.fillStyle='#ffc72c';c.font='700 15px Barlow,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(L_('Demo'),28,28);
+ Object.assign(G,o)}
+/* ---- lane arrows on the road ---- */
+function drawLaneArrows(c,g){const A=g.coach.arrows,rt=g.route,p=rt.path,M=g.M,N=M.N;let acc=0;c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=.18;c.lineJoin='round';
+ for(let k=g.ri;k<p.length-1&&acc<55;k++){if(k>g.ri&&M.J.has(p[k]))break;const s=M.segBy.get(p[k]+','+p[k+1]);if(!s)break;const r=s.r,lanes=r.o?r.lanes:r.dirL,off=laneOff(r,Math.min(A.k,lanes-1));
+  const ax=N[2*p[k]],ay=N[2*p[k]+1],bx=N[2*p[k+1]],by=N[2*p[k+1]+1],L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L,uy=(by-ay)/L;
+  for(let t=(k===g.ri?(g.rt||0)+6:3);t<L-2&&acc<55;t+=8,acc+=8){const x=ax+ux*t-uy*off,y=ay+uy*t+ux*off;c.save();c.translate(x,y);c.rotate(Math.atan2(uy,ux));c.beginPath();c.moveTo(1.8,0);c.lineTo(.2,.9);c.lineTo(.2,.3);c.lineTo(-1.6,.3);c.lineTo(-1.6,-.3);c.lineTo(.2,-.3);c.lineTo(.2,-.9);c.closePath();c.stroke();c.fill();c.restore()}}}
+/* ---- parallel parking ---- */
+function parkPlan(v,Y){if(PARKPLAN[v.key])return PARKPLAN[v.key];const Ls=Y.box[2]-Y.box[0],ww=-Y.box[1],st=[-14,-(ww+1.3+v.wid/2),0];
+ const inBox=b=>b.every(p=>p[0]>-Ls/2&&p[0]<Ls/2&&p[1]>-ww&&p[1]<0)&&Math.max(...b.map(p=>p[1]))>-.55;
+ const hit=P=>{const pl=bodies(P,v);return Y.lines.some(l=>touches(pl,l))||Y.kerbs.some(l=>touches(pl,l))||Y.poles.some(q=>circHit(pl,q,.2))};
+ const sim=(xs,a1,yt,rec)=>{const P=newPlayer(st[0],st[1],st[2]);P.th=st[2];const fr=[],ends=[];let ph=0,t=0,stopT=0;const dt=.02;
+  while(t<60){t+=dt;let steer=0,up=false,down=false;const rear=P.x-v.ro*Math.cos(P.h);
+   if(ph===0){P.gear='D';if(rear<Ls/2+xs-2.5)up=P.v<2.2;else if(rear<Ls/2+xs)up=P.v<.9;else{down=true;if(Math.abs(P.v)<.01){ends.push({x:P.x,y:P.y,h:P.h});ph=1;stopT=t}}}
+   else if(ph===1){P.gear='R';if(t-stopT>.8){ph=2}}
+   else{const sp=Math.abs(P.v);up=sp<.75;down=sp>1.1;
+    if(ph===2){steer=1;if(P.h<=a1){ends.push({x:P.x,y:P.y,h:P.h});ph=3}}
+    else if(ph===3){steer=0;if(P.y>=yt){ends.push({x:P.x,y:P.y,h:P.h});ph=4}}
+    else if(ph===4){steer=-1;if(P.h>=-.015){ph=5;ends.push({x:P.x,y:P.y,h:P.h})}}
+    else{steer=0;up=false;down=true;if(Math.abs(P.v)<.01){if(!inBox(bodies(P,v)[0])||Math.abs(P.h)>.14)return null;ends.push({x:P.x,y:P.y,h:P.h});if(rec)fr.push({x:P.x,y:P.y,h:P.h,g:P.gear,d:P.d,v:0,b:true,ph:6});return{fr,ends,xs,a1,yt}}}}
+   phys(P,v,dt,{steer,up,down},null,0,0);if(Math.abs(P.v)>.02&&hit(P))return null;
+   if(P.y<st[1]-2||P.x<-25)return null;
+   if(rec&&Math.round(t/dt)%2===0)fr.push({x:P.x,y:P.y,h:P.h,g:P.gear,d:P.d,v:P.v,b:down,ph})}
+  return null};
+ let best=null;
+ srch:for(const xs of [.4,.8,1.2,0])for(const a1 of [-.55,-.6,-.5,-.65,-.7,-.45,-.75])for(let yt=-ww-.6;yt<-.3;yt+=.12){const r=sim(xs,a1,yt,false);if(r){best=r;break srch}}
+ if(best)best=sim(best.xs,best.a1,best.yt,true);return PARKPLAN[v.key]=best}
+function coachYardInit(){const Y=G.Y;Y.allowed=0;if(Y.kind!=='parallel'){G.coach.sit=null;return}
+ const pl=parkPlan(G.v,Y);Y.cplan=pl;if(!pl){G.coach.sit=null;return}const Ls=Y.box[2]-Y.box[0],v=G.v,easy=easyOn(),T=[];let t1=0;
+ const st=(text,test,tg)=>T.push({text,test,ok:0,tg});
+ st('Drive forward slowly. Stop when your back bumper is level with the front pole',()=>Math.abs(G.P.v)<.05&&Math.abs(G.P.x-v.ro*Math.cos(G.P.h)-(Ls/2+pl.xs))<.9&&Math.abs(G.P.h)<.12&&(t1=G.t),pl.ends[0]);
+ st(easy?'Select reverse (R)':'Select reverse (R) and look all around',()=>G.P.gear==='R'&&(easy||G.lastObs>=t1),pl.ends[0]);
+ st('Reverse slowly with full left lock until the car is at about 45 degrees',()=>G.P.h<=pl.a1+.12,pl.ends[1]);
+ st('Straighten the wheels and keep reversing until your back wheel is near the kerb',()=>G.P.y>=pl.yt-.35,pl.ends[2]);
+ st('Full right lock to swing the front in, until the car is straight',()=>Math.abs(G.P.h)<.1&&G.P.y>-(-Y.box[1]),pl.ends[3]);
+ st('Stop in the middle of the gap, within 50 cm of the kerb',()=>Y.goal(),pl.ends[4]);
+ G.coach.sit={kind:'park',steps:T,seq:true};
+ if(!G.coach.demoed.has('park')){G.coach.demoed.add('park');if(G.coach.lesson)setTimeout(()=>G&&G.coach&&!G.demo&&coDemo(),400);else setTimeout(()=>G&&G.coach&&!G.demo&&coCard(`<h3>${esc(L_('Parallel parking'))}</h3><p>${esc(L_('Want to see how it is done first? A practice car will show you, step by step.'))}</p>`,'Show me how',"I'll try it myself",()=>{coClose();coDemo()},coClose),400)}}
+function coachYard(){const s=G.coach.sit;if(!s)return;for(const x of s.steps){if(x.ok)continue;if(x.test())x.ok=G.t;break}renderCoach()}
+function drawParkGuide(c,g){const s=g.coach.sit;if(!s||s.kind!=='park'||g.demo)return;const x=s.steps.find(y=>!y.ok);if(!x||!x.tg)return;
+ const b=bodies({x:x.tg.x,y:x.tg.y,h:x.tg.h,th:x.tg.h},g.v)[0];c.save();c.strokeStyle='#ffc72c';c.lineWidth=.12;c.setLineDash([.4,.3]);c.beginPath();b.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();c.fillStyle='rgba(255,199,44,.15)';c.fill();c.restore()}
+function startParkDemo(){const pl=G.Y.cplan;if(!pl)return;const caps=[],cap=(text,ph)=>caps.push({text,when:d=>d.frames[Math.min(d.i,d.frames.length-1)].ph>=ph});
+ cap('Drive forward slowly past the gap',0);cap('Stop when your back bumper is level with the front pole',1);cap('Select reverse and look all around',1);cap('Full left lock: reverse slowly until the car is at about 45 degrees',2);
+ cap('Straighten the wheels and keep reversing towards the kerb',3);cap('Full right lock: swing the front in',4);cap('Straighten up and stop in the middle of the gap',5);
+ G.demo={yard:true,frames:pl.fr,i:0,t:0,caps,ci:-1,fin:false};G.keys={};renderDemo()}
+function parkDemoStep(dt){const D=G.demo;D.t+=dt;D.i=Math.floor(D.t/.04);let ch=false;while(D.ci+1<D.caps.length&&D.caps[D.ci+1].when(D)){D.ci++;say(D.caps[D.ci].text);ch=true}if(D.i>=D.frames.length+20){D.fin=true;ch=true}if(ch)renderDemo()}
+/* ---- lessons ---- */
+function lessonPlan(M,kind){const N=M.N,dist=(a,b)=>Math.hypot(N[2*a]-N[2*b],N[2*a+1]-N[2*b+1]),ok=(a,b)=>{const s=M.segBy.get(a+','+b);return!!s&&!(s.r.o&&s.a!==a)};
+ const other=(b,a)=>{for(const m of M.nb[b])if(m!==a)return m;return null};
+ const back=(j,nb,want)=>{if(!ok(nb,j))return null;const out=[nb];let a=j,b=nb,len=dist(j,nb);
+  while(len<want&&M.nb[b].size===2){const n2=other(b,a);if(n2==null||!ok(n2,b))break;if(M.nb[n2].size!==2&&len+dist(b,n2)>=55){break}len+=dist(b,n2);out.push(n2);a=b;b=n2;if(M.nb[n2].size!==2){out.pop();len-=dist(a,b);break}}
+  return len>=55?out.reverse():null};
+ const fwd=(j,m,want)=>{if(!ok(j,m))return null;const out=[m];let a=j,b=m,len=dist(j,m);while(len<want&&M.nb[b].size===2){const n2=other(b,a);if(n2==null||!ok(b,n2))break;len+=dist(b,n2);out.push(n2);a=b;b=n2}return len>=28?out:null};
+ const ang=(a,b)=>Math.atan2(N[2*b+1]-N[2*a+1],N[2*b]-N[2*a]),cands=[];
+ const tryJ=(j,nb,wantTurn)=>{const bk=back(j,nb,100);if(!bk)return;const hin=ang(nb,j);let best=null;
+  for(const m of M.nb[j]){if(m===nb)continue;const rel=wrap(ang(j,m)-hin);if(wantTurn==='right'&&!(rel<-.8&&rel>-2.4))continue;if(!wantTurn&&Math.abs(rel)>.5&&best)continue;const f=fwd(j,m,50);if(!f)continue;const sc=wantTurn?0:Math.abs(rel);if(!best||sc<best.sc)best={f,sc}}
+  if(!best)return;const path=[...bk,j,...best.f],s=M.segBy.get(path[0]+','+path[1]),r=M.segBy.get(nb+','+j).r;
+  cands.push({path,s,fw:s.a===path[0],score:(Math.hypot(N[2*j],N[2*j+1])<700?2:0)+((r.o?r.lanes:r.dirL)>1&&wantTurn?3:0)+R()})};
+ if(kind==='stop'||kind==='robot')for(const a of M.apps){if(a.type===(kind==='stop'?'t':'s'))tryJ(a.j.i,a.nb,null)}
+ if(kind==='turn')for(const j of M.Jlist){if(j.cl||j.all)continue;for(const nb of M.nb[j.i]){if(j.app&&j.app[nb])continue;tryJ(j.i,nb,'right')}}
+ if(kind==='zebra')for(const z of M.zebras){const ns=[...M.nb[z.c]];if(ns.length!==2)continue;for(const [m1,m2] of [[ns[0],ns[1]],[ns[1],ns[0]]]){const bk=back(z.c,m1,90),f=fwd(z.c,m2,45);if(!bk||!f)continue;const path=[...bk,z.c,...f],s=M.segBy.get(path[0]+','+path[1]);cands.push({path,s,fw:s.a===path[0],z,score:(Math.hypot(z.x,z.y)<700?2:0)+R()})}}
+ cands.sort((a,b)=>b.score-a.score);return cands[0]||null}
+function lessonsHub(){stopGame();const p=prog(),code=save.profile.code,n=LESSONS.filter(l=>!l.codes||l.codes.includes(code));
+ $('brief-main').innerHTML=`<span class="muted">${esc(VEH[code].code)}</span><h2>Driving lessons</h2><p class="muted" style="margin:0 0 12px">Each lesson takes you to one real situation. A practice car shows you how to do it, then you try it with a step-by-step checklist. Mistakes rewind instead of failing.</p>
+ <div class="lsecs">${n.map(l=>`<button type="button" class="lv les" data-les="${l.id}"><h3>${l.name}</h3><div class="pl">${l.desc}</div>${p.best['les_'+l.id]?'<div class="st ok">Done</div>':'<div class="st">Not done yet</div>'}</button>`).join('')}</div>
+ ${code!=='B'?'<p class="muted small">Parallel parking is part of the Code B yard test, so it only shows for Code B.</p>':''}
+ <div class="rule">Tick Coach mode on any level's briefing screen to get the same help on the normal levels.</div>
+ <div class="acts"><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
+ document.querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>startLesson(LESSONS.find(l=>l.id===b.dataset.les)));$('back').onclick=showLevels;curBrief=null;$('assist').checked=!!save.settings.assist;if($('coachrow'))$('coachrow').hidden=true;syncCamUI();show('s-brief')}
+async function startLesson(L){stopGame();MOCK=null;const code=save.profile.code,stg={id:'les-'+L.id,name:L.name,lesson:L,D:0,ai:3,ped:0,trap:0,taxi:0,hail:0};
+ if(L.kind==='park'){G=newYard(code);G.list=['parallel'];G.yi=0;G.stage=stg;G.coach=newCoach(L);G.lesson=L;loadMan();$('play-title').textContent=L_('Lesson: {0}',L_(L.name));$('play-place').textContent=VEH[code].code}
+ else{const be=$('berr');if(be)be.textContent=L_('Finding a good spot on the map…');let M=null,pl=null;const ids=[save.settings.map||'sandton',...MAPS.map(m=>m.id).filter(x=>x!==(save.settings.map||'sandton'))];
+  for(const id of ids){try{M=await loadMap(id)}catch(e){continue}pl=lessonPlan(M,L.kind);if(pl)break}
+  if(!pl){if(be)be.textContent=L_('The map could not load. Check your connection and try again.');else toast('The map could not load. Check your connection and try again.',0);return}
+  if(pl.z)pl.z.force=true;stg.lplan=pl;G=newRoad(stg,M,code);G.stage=stg;G.coach=newCoach(L);G.lesson=L;
+  $('play-title').textContent=L_('Lesson: {0}',L_(L.name));$('play-place').textContent=M.name}
+ renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop)}
+function coachFinish(){const co=G.coach,les=co.lesson,p=prog();
+ if(les){p.best['les_'+les.id]=1;persist();saveProgressCloud(save.profile.code)}
+ const miss=co.log.filter(x=>x.miss&&x.miss.length),fails=co.log.filter(x=>x.fail),ok=co.log.filter(x=>!x.fail&&!(x.miss&&x.miss.length)).length;
+ const nx=les?LESSONS.filter(l=>!l.codes||l.codes.includes(save.profile.code))[LESSONS.filter(l=>!l.codes||l.codes.includes(save.profile.code)).indexOf(les)+1]:null,L=G.stage;
+ $('res-main').innerHTML=`<span class="muted">${esc(L_(les?'Driving lesson':'Coached drive'))}${G.M?' · '+esc(G.M.name):''}</span><div class="verdict pass">${esc(les?L_('Lesson complete: {0}',L_(les.name)):L_('Coached drive complete'))}</div>
+  <p>${co.tries?esc(L_('You needed {0} extra tries. Practise it again until it feels easy.',co.tries)):esc(L_('You did it without a rewind.'))}</p>${les?'':'<p class="muted">Coached drives do not count towards unlocking levels.</p>'}
+  <div class="acts">${nx?'<button class="btn" id="r-next">Next lesson</button>':''}<button class="btn ${nx?'alt':''}" id="r-again">Do it again</button><button class="btn alt" id="r-lv">${les?'All lessons':'All levels'}</button></div>`;
+ $('res-errs').innerHTML=(ok?`<p><b>${esc(L_('Situations done right: {0}',ok))}</b></p>`:'')+fails.map(x=>`<div class="err"><b>${esc(L_(x.fail))} · ${esc(L_('rewound'))}</b></div>`).join('')+miss.map(x=>`<div class="err adv"><b>${esc(L_(coTitle(x)))}</b><span>${esc(L_('Missed:'))} ${x.miss.map(m=>esc(L_(m))).join('; ')}</span></div>`).join('')+(G.pens.length?errHTML(G.pens):'');
+ $('r-again').onclick=()=>les?startLesson(les):brief(L);$('r-lv').onclick=les?lessonsHub:showLevels;if($('r-next'))$('r-next').onclick=()=>startLesson(nx);
+ G=null;show('s-result')}
+
 /* ---- "What did that sign say?" ---- */
-function sqOn(){return !MOCK&&!(save&&save.settings&&save.settings.signq===false)}
+function sqOn(){return !MOCK&&!(G&&G.coach)&&!(save&&save.settings&&save.settings.signq===false)}
 const SQW={ped:'Pedestrian crossing ahead',kids:'Children may cross ahead',robot:'Robot ahead',tee:'T-junction ahead: the road ends and you must turn',cross:'Crossroads ahead',curvel:'Sharp curve to the left ahead',curver:'Sharp curve to the right ahead',works:'Road works ahead',rail:'Railway crossing ahead',hump:'Speed hump ahead'};
 function sqOpts(sn){const k=sn.k,v=sn.v,SP='Speed limit: {0} km/h',TS='Temporary speed limit: {0} km/h';
  if(k==='speed'){const o=shuffle([40,60,80,100,120].filter(x=>x!==v)).slice(0,2);return[[SP,v],[SP,o[0]],[SP,o[1]]]}
@@ -1866,9 +2099,10 @@ function sqClose(){if(!G||!G.qz)return;G.qz=null;$('sq').hidden=true;$('sq').inn
 function sqKey(e){const q=G.qz;if(!q)return;e.preventDefault();if(q.ans==null){const n=+e.key;if(n>=1&&n<=q.opts.length)sqPick(n-1)}else if(e.code==='Enter'||e.code==='Space'||e.code==='Escape')sqClose()}
 function loop(now){
  if(!G)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
- if(!G.paused&&!G.done&&!G.qz){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
+ if(G.demo&&!G.paused)demoStep(dt);
+ if(!G.paused&&!G.done&&!G.qz&&!G.cmsg&&!G.demo){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done&&!G.cmsg&&!G.demo;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
  if(!G)return;const c=$('cv').getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
- const cm=camMode();if(cm!=='top')draw3D(c,G,CW,CH,cm);else if(G.mode==='road')drawRoad(c,G,CW,CH);else drawYard(c,G,CW,CH);
+ const cm=camMode();if(G.demo)drawDemo(c);else if(cm!=='top')draw3D(c,G,CW,CH,cm);else if(G.mode==='road')drawRoad(c,G,CW,CH);else drawYard(c,G,CW,CH);
  easyFrame();sndFrame();if(!G.done)raf=requestAnimationFrame(loop);
 }
 
@@ -1918,6 +2152,8 @@ function showLevels(){MOCK=null;PTS=null;stopGame();clearInterval(lTick);LT=null
  document.querySelectorAll('.lv[data-id]').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
  if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
  $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv lrn" id="lv-lrn"><div><span class="num">L</span></div><h3>Learner's licence</h3><div class="pl">Practise the three-section learner's test: rules, signs and controls.</div>${p.best.lrn?`<div class="st ${p.best.lrn[2]?'ok':'no'}">${p.best.lrn[2]?L_('Best: {0} out of {1} · Passed',p.best.lrn[0],p.best.lrn[1]):L_('Best: {0} out of {1} · Not passed yet',p.best.lrn[0],p.best.lrn[1])}</div>`:'<div class="st">Not attempted</div>'}</button>`);$('lv-lrn').onclick=learnHub;
+ {const ls=LESSONS.filter(l=>!l.codes||l.codes.includes(save.profile.code)),dn=ls.filter(l=>p.best['les_'+l.id]).length;
+  $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv les" id="lv-les"><div><span class="num">▶</span></div><h3>Driving lessons</h3><div class="pl">${ls.length>4?'Watch how it is done, then try it: stop streets, robots, turning, zebra crossings and parallel parking.':'Watch how it is done, then try it: stop streets, robots, turning and zebra crossings.'}</div><div class="st ${dn===ls.length?'ok':''}">${esc(L_('{0} of {1} done',dn,ls.length))}</div></button>`);$('lv-les').onclick=lessonsHub}
  $('lv-pre').onclick=startPretrip;
  if(demo){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goSignup}else $('lv-mock').onclick=mockIntro;
  show('s-levels');syncInstall();
@@ -1943,7 +2179,7 @@ function brief(L){curBrief=L;
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
  $('brief-main').innerHTML=body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
- $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;syncCamUI();
+ $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;if($('coachchk')){$('coachchk').checked=!!save.settings.coach;$('coachrow').hidden=false}syncCamUI();
  $('start').onclick=()=>startStage(L);$('back').onclick=showLevels;
  show('s-brief');
 }
@@ -1953,6 +2189,7 @@ $('cambtn').addEventListener('click',e=>{e.currentTarget.blur();cycleCam()});
 $('fullchk').addEventListener('change',e=>{if(!save)return;save.settings=save.settings||{};save.settings.easy=!e.target.checked;persist();saveSettingsCloud();syncEasyUI()});$('sfxchk').addEventListener('change',e=>setSnd('sfx',e.target.checked));$('voxchk').addEventListener('change',e=>setSnd('voice',e.target.checked));
 $('sfxbtn').addEventListener('click',()=>setSnd('sfx',!sOn()));$('voxbtn').addEventListener('click',()=>setSnd('voice',!vOn()));
 $('assist').addEventListener('change',()=>{save.settings.assist=$('assist').checked;persist();saveSettingsCloud()});
+$('coachchk').addEventListener('change',()=>{save.settings.coach=$('coachchk').checked;persist();saveSettingsCloud()});
 $('sqchk').addEventListener('change',()=>{save.settings.signq=$('sqchk').checked;persist();saveSettingsCloud()});
 async function startStage(L){
  stopGame();const v=save.profile.code;
@@ -1960,14 +2197,15 @@ async function startStage(L){
  else{const b=$('start');b.disabled=true;b.textContent='Loading map…';
   try{const M=await loadMap(save.settings.map||'sandton');G=newRoad(L,M,v);G.stage=L;say('Follow the yellow route. Keep left.');}catch(e){b.disabled=false;b.textContent='Start road test';$('berr').textContent='The map could not load. Check your connection and try again.';return}
   $('play-title').textContent=L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`;$('play-place').textContent=G.mis?`${G.M.name} · pick up ${G.mis.who} outside ${G.mis.list[0].name}`:G.dest?`${G.M.name} · to ${G.dest.name}`:`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
+ if(save.settings.coach&&!MOCK){G.coach=newCoach(null);if(G.mode==='yard')coachYardInit()}
  renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
 }
-function stopGame(){cancelAnimationFrame(raf);G=null;if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();try{speechSynthesis.cancel()}catch(_){}}
+function stopGame(){cancelAnimationFrame(raf);G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();try{speechSynthesis.cancel()}catch(_){}}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
 $('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||demo)?showLevels():show('s-home')};
 function finish(){
- if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);sndStop();if(MOCK){mockPart();return}
+ if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);sndStop();if(MOCK){mockPart();return}if(G.coach){DEMOPH=null;coachFinish();return}
  const L=G.stage,p=prog(),score=G.failed?0:Math.round(G.score),pass=!G.failed&&score>=90;if(pass){SFX.pass();say('Passed',[],1)}else if(!G.failed)say('Not yet',[],1);
  for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;
  const prevBest=p.best[L.id]||0;p.best[L.id]=Math.max(prevBest,score);const was=p.unlocked;if(pass&&!L.real)p.unlocked=Math.max(p.unlocked,L.id+1);persist();saveProgressCloud(save.profile.code);cloud(()=>sb.from('attempts').insert({player_id:user.id,licence_code:save.profile.code,level:L.id,map:L.yard?null:(save.settings.map||'sandton'),score,passed:pass,fail_reason:G.failed?G.failed.msg.slice(0,200):null}));
@@ -2090,7 +2328,7 @@ function mockIntro(){const v=VEH[save.profile.code],m=MAPS.find(x=>x.id===(save.
   <div class="rule">Full K53 controls are on for the whole test: observe before moving off, use the handbrake when you stop on a hill, and cancel your indicators yourself.</div>
   <p>To pass, score 90 or more in every part with no immediate-fail errors.</p>
   <div class="acts"><button class="btn" id="start">Start mock test</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
- $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;syncCamUI();
+ $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;if($('coachchk')){$('coachchk').checked=!!save.settings.coach;$('coachrow').hidden=true}syncCamUI();
  $('start').onclick=startPretrip;$('back').onclick=showLevels;show('s-brief')}
 function mockPart(){const p=prog(),failed=G.failed?G.failed.msg:null,score=failed?0:Math.round(G.score);
  for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;persist();saveProgressCloud(save.profile.code);
