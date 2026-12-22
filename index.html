@@ -72,6 +72,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,28px) max(16px,3vw)}
 .tabs{display:flex;gap:6px;background:var(--chip);border-radius:12px;padding:4px;margin:0 0 18px}
 .tabs button{flex:1;border:0;background:transparent;color:inherit;border-radius:9px;min-height:44px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.subcard{max-width:620px;margin:0 auto}.subcard h2{font-size:34px}.subcard h3{font-size:26px;margin-top:14px}.subcard ul{padding-left:20px;margin:12px 0 18px}.subcard li{margin:6px 0}.subprice{font:700 46px/1 "Barlow Condensed",sans-serif;margin:12px 0 0}.submsg{border-left:4px solid var(--y);background:var(--chip);border-radius:8px;padding:12px 14px;margin:14px 0;font-weight:600}.subtest{background:#ffc72c;color:#111;border-radius:8px;padding:8px 12px;margin:12px 0 0}
 .demo{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
 .demo p{margin:0 0 12px}
 .demo-vehs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -288,6 +289,10 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
     <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated. <span data-notr>Afrikaans and Setswana narration made with the <a href="https://github.com/MycroftAI/mimic3-voices">Mimic 3 voices</a>, built on <a href="https://openslr.org/32">recordings by Google and North-West University</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</span></p>
   </section>
 
+  <section id="s-sub" class="screen" hidden>
+    <div class="card subcard"><h2>Subscription</h2><p class="subtest" id="sub-test" data-notr hidden>Test mode: no real money is taken.</p><p class="submsg" id="sub-msg" role="status" hidden></p><div id="sub-body"></div></div>
+  </section>
+
   <section id="s-brief" class="screen" hidden>
     <div class="brief">
       <div class="card" id="brief-main"></div>
@@ -373,7 +378,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=12;
+const LANG_KEY='k53drive.lang',I18N_V=13;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -601,6 +606,51 @@ const SB_URL='https://xszlmycrptbhlvpzcawt.supabase.co',SB_KEY='sb_publishable_d
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 let user=null,demo=false;const DEMO_MAX=1;
 const cacheKey=()=>demo?'k53drive.demo':'k53drive.v2'+(user?'.'+user.id:'');
+/* ---- subscription: the server decides who has paid, this only shows it ---- */
+const PAY_URL=SB_URL+'/functions/v1/k53-pay';
+let PAYMODE='off',SUB=null,payReady=Promise.resolve(),payRef=null,payMsg='',payBusy=false;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const payTest=()=>{try{return sessionStorage.getItem('k53drive.paytest')==='1'}catch(e){return false}};
+const payOn=()=>PAYMODE==='live'||PAYMODE==='test'&&payTest();
+const subKey=()=>'k53drive.sub.'+(user&&user.id);
+const hasSub=()=>!!(SUB&&SUB.mode===PAYMODE&&SUB.access_until&&Date.parse(SUB.access_until)+(navigator.onLine?0:3*864e5)>Date.now());
+const freeOnly=()=>payOn()&&!!user&&!hasSub(),gated=()=>demo||freeOnly();
+const goUnlock=()=>demo?goSignup():showSub();
+async function payFetch(body,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+ try{const o={signal:c.signal,headers:{apikey:SB_KEY}};
+  if(body){const {data}=await sb.auth.getSession();if(!data.session)throw new Error('login');o.method='POST';o.headers.Authorization='Bearer '+data.session.access_token;o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  const q=await fetch(PAY_URL,o),j=await q.json();if(!q.ok)throw new Error(j.error||'server');return j}finally{clearTimeout(t)}}
+function payInit(){const u=new URL(location.href),p=u.searchParams;let ch=false;
+ try{if(p.has('paytest')){sessionStorage.setItem('k53drive.paytest',p.get('paytest')==='0'?'0':'1');ch=true}}catch(e){}
+ const ref=p.get('reference')||p.get('trxref');if(ref&&/^k53-[\w-]{10,60}$/.test(ref)){payRef=ref;ch=true}else if(p.get('pay')==='cancelled'){payRef='cancelled';ch=true}
+ if(ch){for(const k of ['paytest','reference','trxref','pay'])p.delete(k);history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ PAYMODE=lsGet('k53drive.paymode')||'off';
+ payReady=payFetch(null,4000).then(j=>{if(['off','test','live'].includes(j.mode)){PAYMODE=j.mode;lsSet('k53drive.paymode',PAYMODE)}}).catch(()=>{}).then(()=>{if(demo&&payOn()&&!$('s-levels').hidden)showLevels()})}
+function setSub(v){SUB=v;lsSet(subKey(),v)}
+async function loadSub(){SUB=lsGet(subKey());await payReady;if(!payOn())return;try{setSub(await payFetch({action:'status'},6000))}catch(e){console.warn('Subscription check failed',e.message)}}
+const payDate=s=>new Date(s).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});
+const payErr=e=>!navigator.onLine?'You need internet to manage your subscription.':e.message==='settling'?'Your new subscription is still being set up. Try again in 10 minutes.':'Something went wrong. Please try again.';
+function showSub(msg){stopGame();payMsg=typeof msg==='string'?msg:'';renderSub();show('s-sub')}
+function renderSub(ask){const b=$('sub-body'),s=SUB,on=hasSub(),P=(t,...a)=>`<p data-notr>${esc(L_(t,...a))}</p>`;
+ $('sub-test').hidden=PAYMODE!=='test';$('sub-msg').hidden=!payMsg;$('sub-msg').textContent=payMsg;
+ const back='<button type="button" class="btn alt" id="sub-back">Back to levels</button>';
+ if(ask)b.innerHTML=`<h3>Cancel your subscription?</h3>${P('You can play everything until {0}.',payDate(s.paid_until))}<div class="acts"><button type="button" class="btn alt" id="sub-cancel2">Cancel subscription</button><button type="button" class="btn" id="sub-keep">Keep subscription</button></div>`;
+ else if(s&&s.renews&&s.paid_until&&(s.problem||!on))b.innerHTML=`${on?P('Your last payment did not go through. Update your card by {0} to keep playing.',payDate(s.access_until)):'<p>Your last payment did not go through. Update your card to play again.</p>'}<div class="acts"><button type="button" class="btn" id="sub-card">Update card</button><button type="button" class="btn alt" id="sub-cancel">Cancel subscription</button>${back}</div>`;
+ else if(on)b.innerHTML=`<h3>${s.renews?'Your subscription is active':'Your subscription is cancelled'}</h3>${s.renews?P('Your next payment of R99 is on {0}.',payDate(s.paid_until)):P('You can play everything until {0}.',payDate(s.paid_until))}<div class="acts">${s.renews?'<button type="button" class="btn alt" id="sub-card">Update card</button><button type="button" class="btn alt" id="sub-cancel">Cancel subscription</button>':''}${back}</div>`;
+ else b.innerHTML=`<p class="subprice">R99 a month</p><ul><li>Every road level, real-life driving and the mock test day.</li><li>It renews every month until you cancel.</li><li>Cancel here at any time. You keep access until the end of the month you paid for.</li><li>If you are under 18, ask a parent or guardian to agree first.</li></ul><div class="acts"><button type="button" class="btn" id="sub-go">Subscribe for R99 a month</button>${payRef&&payRef!=='cancelled'?'<button type="button" class="btn alt" id="sub-check">Check again</button>':''}${back}</div><p class="muted small">Card payments are handled by Paystack. K53 Drive never sees your card number.</p>`;
+ const on2=(id,f)=>{const x=$(id);if(x)x.onclick=f};
+ on2('sub-back',showLevels);on2('sub-keep',()=>renderSub());on2('sub-cancel',()=>{payMsg='';renderSub(true);$('sub-keep').focus()});
+ on2('sub-go',()=>payDo(async()=>{const j=await payFetch({action:'start',back:location.origin+location.pathname});if(j.url){location.href=j.url;return true}setSub(j)}));
+ on2('sub-card',()=>payDo(async()=>{location.href=(await payFetch({action:'card'})).url;return true}));
+ on2('sub-cancel2',()=>payDo(async()=>{setSub(await payFetch({action:'cancel'}))}));
+ on2('sub-check',checkPay)}
+async function payDo(f){if(payBusy)return;payBusy=true;payMsg='';$('sub-msg').hidden=true;document.querySelectorAll('#sub-body button').forEach(x=>x.disabled=true);let away=false;
+ try{away=await f()}catch(e){payMsg=payErr(e)}payBusy=false;if(!away)renderSub()}
+addEventListener('pageshow',e=>{if(e.persisted&&!$('s-sub').hidden){payBusy=false;renderSub()}});
+async function checkPay(){const uid=user&&user.id;showSub('Checking your payment…');$('sub-body').innerHTML='';let st='pending';
+ for(let i=0;i<4&&st==='pending';i++){if(i)await new Promise(r=>setTimeout(r,2500));if(!user||user.id!==uid)return;try{const j=await payFetch({action:'confirm',reference:payRef});st=j.payment;setSub(j)}catch(e){if(e.message==='notfound'){st='notfound';break}}}
+ if(st==='success')payRef=null;if($('s-sub').hidden)return;
+ payMsg=st==='success'?'Payment received. Everything is unlocked.':st==='failed'?'Your payment did not go through. You can try again.':'We have not received your payment yet. If you paid, check again in a few minutes.';if(st!=='pending')payRef=null;renderSub()}
 function persist(){try{localStorage.setItem(cacheKey(),JSON.stringify(save))}catch(e){}}
 const PEND=()=>'k53drive.pending.'+(user&&user.id);
 function markPend(){try{localStorage.setItem(PEND(),'1')}catch(e){}}
@@ -2335,6 +2385,7 @@ function show(id){syncSndUI();syncEasyUI();document.querySelectorAll('.screen').
 function renderWho(){const w=$('who');if(demo&&save.profile){w.innerHTML=`<span class="pill">Demo · ${esc(VEH[save.profile.code].code)}</span><button class="pill" id="dchg">Change licence</button><button class="pill" id="dsign" style="background:var(--y);color:#111;border-color:var(--y)">Create account</button>`;$('dchg').onclick=()=>{stopGame();showCard('authform');$('demo-pick').hidden=false;show('s-home')};$('dsign').onclick=goSignup;return}if(!save.profile){w.innerHTML=user?'<button class="pill" id="lo">Log out</button>':'';if($('lo'))$('lo').onclick=logout;return}const v=VEH[save.profile.code];
  w.innerHTML=`<span class="pill">${esc(save.profile.name.split(' ')[0])} · ${esc(v.code)}</span><button class="pill" id="chg">Edit profile</button>`;
  $('chg').onclick=()=>{stopGame();fillHome();showCard('signup');show('s-home')};
+ if(user&&payOn()){const b=document.createElement('button');b.className='pill';b.id='subpill';b.textContent='Subscription';b.onclick=()=>showSub();w.append(b)}
  if(user){const b=document.createElement('button');b.className='pill';b.textContent='Log out';b.onclick=logout;w.append(b)}}
 function vehThumb(cv,v){const c=cv.getContext('2d'),d=devicePixelRatio||1;cv.width=56*d;cv.height=56*d;c.scale(d,d);const L=fullLen(v),s=Math.min(16,48/L);c.translate(28,52);c.scale(s,-s);drawPlayer(c,{x:0,y:(v.trailer?v.trailer.len-v.trailer.front-.4:v.ro),h:Math.PI/2,th:Math.PI/2},v,{})}
 function fillHomeFrom(p){$('pname').value=p.name||'';$('page').value=p.age||18;$('ageout').value=p.age||18;const g=[...document.getElementsByName('gender')].find(r=>r.value===p.gender);if(g)g.checked=true;$('pprov').value=p.prov||'';$('ptown').value=p.town||'';const r=$('veh-'+p.code);if(r)r.checked=true}
@@ -2355,36 +2406,36 @@ $('signup').addEventListener('submit',e=>{e.preventDefault();
  if(!save.settings.map||changedCode===false&&!save.settings.map)save.settings.map=PROVMAP[prov]||'sandton';
  persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c);try{localStorage.removeItem('k53drive.demo')}catch(e){}});showLevels()});
 function showLevels(){MOCK=null;PTS=null;stopGame();clearInterval(lTick);LT=null;
- const p=prog(),v=VEH[save.profile.code];
+ const p=prog(),v=VEH[save.profile.code],gate=gated(),lockTxt=payOn()?'Subscribe to unlock':'Create a free account to unlock';
  $('lv-title').textContent=`${v.code} driving test`;
  $('lv-sub').textContent=`${v.name}. Pass the yard test first, then the road levels on real streets. Score 90 or more with no immediate-fail errors to unlock the next level.`;
  $('mapsel').innerHTML=MAPS.map(m=>`<option value="${m.id}">${m.name}, ${m.prov}</option>`).join('');$('mapsel').value=save.settings.map||'sandton';
  const mname=MAPS.find(m=>m.id===$('mapsel').value).name;
- $('demo-banner').hidden=!demo;
- $('lvs').innerHTML=STAGES.map(L=>{const demoLock=demo&&L.id>DEMO_MAX,locked=demoLock||(L.id>p.unlocked&&!(demo&&L.id<=DEMO_MAX)),best=p.best[L.id],passed=L.id<p.unlocked;
-  const st=demoLock?`<div class="st">Create a free account to unlock</div>`:locked?`<div class="st">Locked: pass ${L.id===1?'the yard test':'level '+(L.id-1)} first</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${passed?'ok':'no'}">Best ${best}${passed?' · Passed':' · Need 90+'}</div>`;
+ $('demo-banner').hidden=!gate;$('demo-banner').firstElementChild.textContent=freeOnly()?'You are playing the free version. Subscribe for R99 a month to unlock every level.':payOn()?'You are playing the demo. Create an account and subscribe for R99 a month to unlock every level.':'You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.';$('demo-signup').textContent=demo?'Create free account':'Subscribe';
+ $('lvs').innerHTML=STAGES.map(L=>{const demoLock=gate&&L.id>DEMO_MAX,locked=demoLock||(L.id>p.unlocked&&!(demo&&L.id<=DEMO_MAX)),best=p.best[L.id],passed=L.id<p.unlocked;
+  const st=demoLock?`<div class="st">${lockTxt}</div>`:locked?`<div class="st">Locked: pass ${L.id===1?'the yard test':'level '+(L.id-1)} first</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${passed?'ok':'no'}">Best ${best}${passed?' · Passed':' · Need 90+'}</div>`;
   const sub=L.yard?YARDSETS[v.key].map(k=>YNAME[k]).join(', '):`${mname} · about ${(L.D/1000).toFixed(1)} km${L.night?' · night':''}${L.rain?' · rain':''}`;
   return `<button class="lv ${L.yard?'yard':''}" data-id="${L.id}" ${locked?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">${L.yard?'Yard':L.id}</span>${L.yard?'':`<span class="pips" aria-label="Difficulty ${L.id} of 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=L.id?'on':''}"></i>`).join('')}</span>`}</div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
- $('lvs2').innerHTML=REAL.map((L,i)=>{const best=p.best[L.id],lockMsg=demo?'Create a free account to unlock':p.unlocked<2?'Locked: pass level 1 first':i>0&&!((p.best[REAL[i-1].id]||0)>=90)?`Locked: pass ${REAL[i-1].name} first`:null;
+ $('lvs2').innerHTML=REAL.map((L,i)=>{const best=p.best[L.id],lockMsg=gate?lockTxt:p.unlocked<2?'Locked: pass level 1 first':i>0&&!((p.best[REAL[i-1].id]||0)>=90)?`Locked: pass ${REAL[i-1].name} first`:null;
   const st=lockMsg?`<div class="st">${lockMsg}</div>`:best==null?`<div class="st">Not attempted</div>`:`<div class="st ${best>=90?'ok':'no'}">Best ${best}${best>=90?' · Passed':' · Need 90+'}</div>`;
   const sub=`${L.toll?'Midrand':mname} · ${L.lot==='mall'?'drive to a real mall':L.lot==='hosp'?'drive to a real hospital':L.mis?'pick-up and drop-off':L.toll?'freeway driving':'taxi-heavy traffic'}`;
   return `<button class="lv" data-id="${L.id}" ${lockMsg?'disabled':''}><div style="display:flex;justify-content:space-between;align-items:center"><span class="num">R${i+1}</span></div><h3>${L.name}</h3><div class="pl">${sub}</div>${st}</button>`}).join('');
  const stx=(b)=>b==null?`<div class="st">Not attempted</div>`:`<div class="st ${b>=90?'ok':'no'}">Best ${b}${b>=90?' · Passed':' · Need 90+'}</div>`;
  $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv pre" id="lv-pre"><div><span class="num">✓</span></div><h3>Pre-trip check</h3><div class="pl">Walk around the vehicle, then do the checks from the driver's seat.</div>${stx(p.best.pre)}</button>`);
- const mLock=demo?'Create a free account to unlock':p.unlocked<1?'Locked: pass the yard test first':null;
- $('lvs3').innerHTML=`<button class="lv mock" id="lv-mock" ${mLock&&!demo?'disabled':''}><div><span class="num">K53</span></div><h3>Mock test day</h3><div class="pl">${esc(v.code)} · ${mname} · about ${(STAGES[6].D/1000).toFixed(1)} km</div>${mLock?`<div class="st">${mLock}</div>`:stx(p.best.mock)}</button>`;
+ const mLock=gate?lockTxt:p.unlocked<1?'Locked: pass the yard test first':null;
+ $('lvs3').innerHTML=`<button class="lv mock" id="lv-mock" ${mLock&&!gate?'disabled':''}><div><span class="num">K53</span></div><h3>Mock test day</h3><div class="pl">${esc(v.code)} · ${mname} · about ${(STAGES[6].D/1000).toFixed(1)} km</div>${mLock?`<div class="st">${mLock}</div>`:stx(p.best.mock)}</button>`;
  document.querySelectorAll('.lv[data-id]').forEach(b=>b.onclick=()=>brief(stageById(b.dataset.id)));
- if(demo)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goSignup}});
+ if(gate)document.querySelectorAll('.lv[disabled]').forEach(b=>{if(+b.dataset.id>DEMO_MAX){b.disabled=false;b.setAttribute('aria-disabled','true');b.onclick=goUnlock}});
  $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv lrn" id="lv-lrn"><div><span class="num">L</span></div><h3>Learner's licence</h3><div class="pl">Practise the three-section learner's test: rules, signs and controls.</div>${p.best.lrn?`<div class="st ${p.best.lrn[2]?'ok':'no'}">${p.best.lrn[2]?L_('Best: {0} out of {1} · Passed',p.best.lrn[0],p.best.lrn[1]):L_('Best: {0} out of {1} · Not passed yet',p.best.lrn[0],p.best.lrn[1])}</div>`:'<div class="st">Not attempted</div>'}</button>`);$('lv-lrn').onclick=learnHub;
  {const ls=LESSONS.filter(l=>!l.codes||l.codes.includes(save.profile.code)),dn=ls.filter(l=>p.best['les_'+l.id]).length;
   $('lvs').insertAdjacentHTML('afterbegin',`<button class="lv les" id="lv-les"><div><span class="num">▶</span></div><h3>Driving lessons</h3><div class="pl">${ls.length>5?'Watch how it is done, then try it: stop streets, robots, turning, zebra crossings, toll plazas and parallel parking.':'Watch how it is done, then try it: stop streets, robots, turning, zebra crossings and toll plazas.'}</div><div class="st ${dn===ls.length?'ok':''}">${esc(L_('{0} of {1} done',dn,ls.length))}</div></button>`);$('lv-les').onclick=lessonsHub}
  $('lv-pre').onclick=startPretrip;
- if(demo){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goSignup}else $('lv-mock').onclick=mockIntro;
+ if(gate){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goUnlock}else $('lv-mock').onclick=mockIntro;
  show('s-levels');syncInstall();
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-let curBrief=null;function onLangChange(){if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
-function brief(L){curBrief=L;
+let curBrief=null;function onLangChange(){if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
+function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(L.toll?'midrand':save.settings.map||'sandton'));
  const notes=[];
  if(v.cap)notes.push('Heavy goods vehicle: never above 80 km/h.');
@@ -2439,9 +2490,9 @@ function finish(){
   <div class="score ${pass?'pass':'fail'}">${G.failed?'Fail':score}</div>
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
   <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
-  <div class="acts">${demo&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">Create free account to unlock level ${next.id}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
+  <div class="acts">${gated()&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">${payOn()?'Subscribe to unlock':`Create free account to unlock level ${next.id}`}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
  $('res-errs').innerHTML=(G.sq&&G.sq.length?`<p><b>${esc(L_('Sign questions: {0} of {1} right',G.sq.filter(x=>x).length,G.sq.length))}</b></p>`:'')+(G.pens.length?errHTML(G.pens):'<p>A clean drive. No errors recorded.</p>');
- $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goSignup;
+ $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goUnlock;
  G=null;show('s-result');
 }
 
@@ -2763,7 +2814,7 @@ $('demo-vehs').innerHTML=Object.values(VEH).map(v=>`<button type="button" data-v
 $('demo-btn').onclick=()=>{$('demo-pick').hidden=false;$('demo-vehs').querySelector('button').focus()};
 $('hero-demo').onclick=()=>{$('demo-btn').click();$('demo-pick').scrollIntoView({behavior:'smooth',block:'center'})};
 $('demo-vehs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startDemo(b.dataset.v)});
-$('demo-signup').onclick=goSignup;
+$('demo-signup').onclick=goUnlock;
 $('tab-up').onclick=()=>setMode('up');$('tab-in').onclick=()=>setMode('in');$('aforgot').onclick=()=>setMode('reset');
 const niceErr=e=>{const m=(e&&e.message)||'';if(/Invalid login/i.test(m))return'That email and password do not match. Check them, or create an account.';if(/not confirmed/i.test(m))return'Please confirm your email first: open the link we sent you.';if(/already registered|already been registered/i.test(m))return'There is already an account with this email. Log in instead.';if(/rate limit|too many/i.test(m))return'Too many attempts. Wait a few minutes and try again.';if(/fetch|network/i.test(m))return'Could not reach the server. Check your internet connection.';return m||'Something went wrong. Please try again.'};
 $('authform').addEventListener('submit',async e=>{e.preventDefault();const email=$('aemail').value.trim(),pw=$('apass').value,btn=$('ago');
@@ -2781,15 +2832,15 @@ $('authform').addEventListener('submit',async e=>{e.preventDefault();const email
  }catch(err){$('aerr').textContent=niceErr(err)}finally{btn.disabled=false;$('apass').value=''}});
 $('newpass').addEventListener('submit',async e=>{e.preventDefault();const pw=$('npass').value;if(pw.length<6){$('nerr').textContent='At least 6 characters, please.';return}
  const {error}=await sb.auth.updateUser({password:pw});$('npass').value='';if(error){$('nerr').textContent=niceErr(error);return}await afterLogin()});
-async function logout(){stopGame();try{await sb.auth.signOut()}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('in');showCard('authform');show('s-home')}
+async function logout(){stopGame();SUB=null;payMsg='';try{await sb.auth.signOut()}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('in');showCard('authform');show('s-home')}
 let loading=false;
-async function afterLogin(){if(loading)return;loading=true;demo=false;showCard('boot-card');$('boot-card').textContent='Loading your progress…';
+async function afterLogin(){if(loading)return;loading=true;demo=false;showCard('boot-card');$('boot-card').textContent='Loading your progress…';const subP=loadSub();
  try{let local=null;try{if(localStorage.getItem(PEND()))local=JSON.parse(localStorage.getItem(cacheKey()))}catch(_){}
   if(local&&local.profile){save=local;setTimeout(flushSync,0)}else await loadCloud()}
  catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.progress)save=c}catch(_){}toastPage(navigator.onLine?'Could not load your saved progress. Using what is saved on this device.':'You are offline. Using the progress saved on this device. It will sync when you are back online.')}
- loading=false;fillHome();
+ await subP;loading=false;if(!user)return;fillHome();
  if(!save.profile){try{const old=JSON.parse(localStorage.getItem('k53drive.v2')),dm=demoSave();if(old&&old.profile&&!Object.keys(save.progress).length){save.profile=null;save.progress=old.progress||{};save.settings={assist:true,map:null,...(old.settings||{})};fillHomeFrom(old.profile)}else if(dm&&dm.profile&&!Object.keys(save.progress).length){save.progress=dm.progress||{};for(const c in save.progress)save.progress[c].unlocked=Math.min(save.progress[c].unlocked,DEMO_MAX+1);save.settings={assist:true,map:null,...(dm.settings||{})};const r=$('veh-'+dm.profile.code);if(r)r.checked=true;$('prof-sub').textContent='Your demo progress will be saved to your new account.'}}catch(_){}}
- if(save.profile)showLevels();else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
+ if(save.profile){showLevels();if(payRef&&payOn()){if(payRef==='cancelled'){payRef=null;showSub('Payment cancelled. You have not been charged.')}else checkPay()}}else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
 function start(data){
  fillHome();setMode('up');show('s-home');
  const hd=()=>drawHero();if(document.fonts)document.fonts.ready.then(hd);else hd();
@@ -2816,7 +2867,7 @@ addEventListener('appinstalled',()=>{instEvt=null;syncInstall()});
 $('inst-go').onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;syncInstall()};
 $('inst-no').onclick=()=>{try{localStorage.setItem('k53drive.instno',Date.now())}catch(e){}syncInstall()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline mode unavailable',e)));
-initLang();start();
+initLang();payInit();start();
 }
 </script>
 </body>
