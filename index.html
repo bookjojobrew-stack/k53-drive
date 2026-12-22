@@ -123,6 +123,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .sq .opts button.ok{border-color:#1f9d55;background:#e4f6ea}.sq .opts button.no{border-color:#c8102e;background:#fde8eb}
 .sq .muted{color:#555}
 .px{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font:700 24px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}.px::before{content:"";position:absolute;inset:8px;border-radius:50%;background:currentColor;opacity:.13}.px:focus-visible{outline:3px solid #1d4fa3;outline-offset:-4px;border-radius:50%}.coach .px:focus-visible{outline-color:#ffc72c}
+.cuebtn{position:absolute;z-index:2;border:0;color:#fff;cursor:pointer;touch-action:manipulation;width:44px;height:44px;background:none;font:700 20px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0}.cuebtn[hidden]{display:none}.cuebtn::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff;opacity:.18}.cuebtn.off{width:auto;padding:0 14px;border-radius:999px;background:rgba(6,32,21,.93);font-size:14px;font-weight:600}.cuebtn.off::before{display:none}.cuebtn:focus-visible{outline:3px solid var(--y)}
 .sq .box{position:relative}.sq .box:has(.px) h3{padding-right:36px}.stage .coach.can{padding-right:44px;min-height:44px}.stage .scard{padding-right:46px;min-height:44px}.stage .cbanner{padding-right:46px;min-height:44px;display:flex;align-items:center}.stage .cbanner[hidden]{display:none}
 .coach{position:absolute;left:12px;top:150px;max-width:270px;background:rgba(6,32,21,.9);color:#fff;border-radius:12px;padding:10px 12px;font:500 13px/1.35 Barlow,sans-serif;z-index:2;pointer-events:none}
 .coach b{font-size:15px}.coach b.good{color:#3ee06e}.coach b.bad{color:#ffc72c}.coach ol{margin:6px 0 0;padding-left:20px}.coach li{margin:2px 0;color:#cfe3d8}.coach li.cur{color:#ffc72c;font-weight:700}.coach li.ok{color:#3ee06e;text-decoration:line-through}.coach p{margin:6px 0 0;color:#9fbcae;font-size:12px}
@@ -328,7 +329,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
   <section id="s-play" class="screen" hidden>
     <div class="play">
       <div>
-        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button><div class="sq" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-h"></div><div class="coach" id="coach" hidden aria-live="polite"></div><div class="cbanner" id="cbanner" hidden aria-live="polite"></div><div class="scard" id="scard" hidden></div><div id="cmsg" hidden role="dialog" aria-modal="true"></div></div>
+        <div class="stage" id="stage"><canvas id="cv" aria-label="Driving view"></canvas><button type="button" class="cambtn" id="cambtn">View: Top-down map</button><div class="sq" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-h"></div><div class="coach" id="coach" hidden aria-live="polite"></div><div class="cbanner" id="cbanner" hidden aria-live="polite"></div><div class="scard" id="scard" hidden></div><button type="button" class="cuebtn" id="cuebtn" data-notr hidden></button><div id="cmsg" hidden role="dialog" aria-modal="true"></div></div>
         <div class="pad" id="pad">
           <button data-k="il">◀ Signal</button>
           <button data-k="obs">Observe</button>
@@ -380,7 +381,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=14;
+const LANG_KEY='k53drive.lang',I18N_V=15;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -2012,6 +2013,9 @@ function hideTip(id){if(!G)return false;const el=$(id);if(el.hidden)return false
  if(id==='scard'){if(!G.sgn)return false;(G.sgnX||(G.sgnX=new Set())).add(G.sgn.key)}else if(id==='coach'){const s=G.coach&&G.coach.sit;if(!s)return false;s.shut=true}else if(G.coach)G.coach.banX=G.coach.ban;
  el.hidden=true;return true}
 for(const id of ['scard','coach','cbanner'])for(const ev of ['pointerdown','click'])$(id).addEventListener(ev,e=>{if(e.target.closest('.px')){e.preventDefault();e.stopPropagation();hideTip(id)}});
+function cueBtn(on,y0){const b=$('cuebtn'),k=on?LANG+(G.cueShut?'s':'x')+y0:'';if(k===b._k)return;b._k=k;b.hidden=!on;if(!on)return;const s=!!G.cueShut;
+ b.classList.toggle('off',s);b.textContent=s?L_('Show guide'):'×';if(s)b.removeAttribute('aria-label');else b.setAttribute('aria-label',L_('Close'));b.style.right=s?'12px':'6px';b.style.top=(s?y0:y0-6)+'px'}
+$('cuebtn').onclick=e=>{if(!G)return;G.cueShut=!G.cueShut;if(e.detail)e.currentTarget.blur()};
 function renderCoach(){const co=G.coach,s=co.sit,el=$('coach');let html='';
  if(s&&s.shut)html='';else if(s)html=`${PX()}<b>${esc(L_(coTitle(s)))}</b><ol>${s.steps.map((x,i)=>{const cur=!x.ok&&s.steps.slice(0,i).every(y=>y.ok);return`<li class="${x.ok?'ok':cur?'cur':''}">${esc(L_(x.text))}</li>`}).join('')}</ol>${easyOn()&&s.kind!=='park'?`<p>${esc(L_('Simple controls do your mirror checks. Tick Full K53 controls to practise them.'))}</p>`:''}`;
  else if(co.flash&&G.t<co.flash.t)html=`<b class="${co.flash.ok?'good':'bad'}">${esc(co.flash.ok?L_('Well done: every step right'):L_('Missed {0} step(s). You will see it again.',co.flash.n))}</b>`;
@@ -2384,7 +2388,7 @@ function loop(now){
  if(!G.paused&&!G.done&&!G.qz&&!G.cmsg&&!G.demo){const n=Math.ceil(dt/.017);for(let i=0;i<n&&G&&!G.done&&!G.cmsg&&!G.demo;i++)(G.mode==='road'?roadUpdate:yardUpdate)(dt/n)}
  if(!G)return;if(G.coach)cueFrame();signFrame();const c=$('cv').getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
  const cm=camMode();if(G.demo)drawDemo(c);else if(cm!=='top')draw3D(c,G,CW,CH,cm);else if(G.mode==='road')drawRoad(c,G,CW,CH);else drawYard(c,G,CW,CH);
- if(G.coach&&G.cue&&!NOHUD)drawCue(c,CW,CH,G.demo?12:192);
+ {const y0=G.demo?12:192,on=!!(G.coach&&G.cue);if(on&&!G.cueShut)drawCue(c,CW,CH,y0);cueBtn(on&&!G.cmsg&&!G.paused,y0)}
  easyFrame();sndFrame();if(!G.done)raf=requestAnimationFrame(loop);
 }
 
@@ -2484,7 +2488,7 @@ async function startStage(L){
  if(save.settings.coach&&!MOCK){G.coach=newCoach(null);if(G.mode==='yard')coachYardInit()}
  renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
 }
-function stopGame(){cancelAnimationFrame(raf);G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg','scard'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();voxStop()}
+function stopGame(){cancelAnimationFrame(raf);$('cuebtn').hidden=true;$('cuebtn')._k='';G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg','scard'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();voxStop()}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
 $('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||demo)?showLevels():show('s-home')};
