@@ -285,7 +285,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
     <h2 style="margin:30px 0 4px">Real-life driving</h2>
     <p class="muted" style="margin:0 0 14px">Everyday situations beyond the test: minibus taxis, picking people up and dropping them off, mall car parks and a hospital run. Opens once you pass level 1.</p>
     <div class="lvs" id="lvs2"></div>
-    <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated.</p>
+    <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated. <span data-notr>Afrikaans and Setswana narration made with the <a href="https://github.com/MycroftAI/mimic3-voices">Mimic 3 voices</a>, built on <a href="https://openslr.org/32">recordings by Google and North-West University</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</span></p>
   </section>
 
   <section id="s-brief" class="screen" hidden>
@@ -373,7 +373,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=11;
+const LANG_KEY='k53drive.lang',I18N_V=12;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -399,7 +399,7 @@ const trMO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterDa
 {const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return ft.call(this,DICT&&typeof t==='string'?L_(t):t,...r)}}
 async function setLang(code,keep){if(!LANGS.some(l=>l[0]===code))code='en';
  let d=null;if(code!=='en'){d=DICTS[code];if(!d){try{d=await fetch(`i18n/${code}.json?v=${I18N_V}`).then(r=>{if(!r.ok)throw 0;return r.json()});DICTS[code]=d}catch(e){toastPage('That language needs internet the first time you choose it. Try again when you are online.');const l0=document.getElementById('langsel');if(l0)l0.value=LANG;return}}}
- LANG=code;setDict(d);document.documentElement.lang=code==='en'?'en-ZA':code+'-ZA';
+ LANG=code;setDict(d);try{voxStop();if(VPACKS[code]&&vOn())vpLoad(code)}catch(e){}document.documentElement.lang=code==='en'?'en-ZA':code+'-ZA';
  try{localStorage.setItem(LANG_KEY,code)}catch(e){}
  const ls=document.getElementById('langsel');if(ls)ls.value=code;
  trTree(document.body);try{onLangChange()}catch(e){}
@@ -1806,7 +1806,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.done
 const SND={ac:null,master:null,eng:null,sir:null,lastTick:-1};
 function sOn(){return !(save&&save.settings&&save.settings.sfx===false)}
 function vOn(){return !(save&&save.settings&&save.settings.voice===false)}
-function AC(){if(!sOn())return null;if(!SND.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ac=new C();SND.master=SND.ac.createGain();SND.master.gain.value=.55;SND.master.connect(SND.ac.destination)}
+function AC(force){if(!sOn()&&!force)return null;if(!SND.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ac=new C();SND.master=SND.ac.createGain();SND.master.gain.value=.55;SND.master.connect(SND.ac.destination)}
  if(SND.ac.state==='suspended')SND.ac.resume().catch(()=>{});return SND.ac}
 function tone(f,d,type,vol,when,f2){const a=AC();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+d+.03)}
@@ -1845,8 +1845,23 @@ function pickVoice(code){if(!window.speechSynthesis)return null;const vs=speechS
  const pre={en:['en-za','en-gb','en-au','en'],nr:['nr','zu'],ss:['ss','zu'],nso:['nso','st']}[code]||[code];
  for(const p of pre){const v=vs.find(v=>norm(v.lang)===p||norm(v.lang).startsWith(p+'-'));if(v)return v}return null}
 function fillEn(s,a){return a&&a.length?s.replace(/\{(\d+)\}/g,(_,i)=>a[i]??''):s}
+/* recorded narration: one pack per language = 4-byte header length, JSON index, then mp3 clips */
+const VPACKS={af:1,tn:1},VPACK_V=1,VP={},VQ={cur:null,next:null};
+function vpLoad(code){let p=VP[code];if(p&&p.st!=='fail')return p;if(p&&performance.now()-p.at<20000)return p;
+ p=VP[code]={st:'load',at:performance.now()};
+ p.ready=fetch(`voice/${code}.pack?v=${VPACK_V}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);p.k=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))).k;p.buf=b;p.o=4+n;
+  p.pat=Object.keys(p.k).filter(k=>/\{\d\}/.test(k)).sort((a,b)=>b.length-a.length).map(k=>[new RegExp('^'+k.split(/\{\d\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('.+?')+'$'),k]);p.st='ok'}).catch(()=>{p.st='fail';p.at=performance.now()});return p}
+function vpFind(p,s){s=s.trim();const k=p.k[s]||p.k[s.replace(/\.$/,'')];if(k)return k;const t=/^Turn (left|right) onto /.exec(s);if(t)return p.k['Turn '+t[1]];const m=p.pat.find(x=>x[0].test(s));return m?p.k[m[1]]:null}
+function vpDone(j){if(VQ.cur!==j)return;clearTimeout(j.to);VQ.cur=null;const n=VQ.next;VQ.next=null;if(n)vpPlay(n)}
+function vpPlay(j){VQ.cur=j;const t0=performance.now();j.p.ready.then(()=>{if(VQ.cur!==j)return;const a=AC(1),h=j.p.st==='ok'&&performance.now()-t0<3000&&vpFind(j.p,j.s);if(!a||!h)return vpDone(j);
+  const o=j.p.o+h[0];a.decodeAudioData(j.p.buf.slice(o,o+h[1]),b=>{if(VQ.cur!==j)return;const s=j.src=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=b;s.connect(g);g.connect(a.destination);s.onended=()=>vpDone(j);j.to=setTimeout(()=>vpDone(j),b.duration*1000+1500);s.start();VQ.n=(VQ.n||0)+1},()=>vpDone(j))})}
+function voxStop(){try{speechSynthesis.cancel()}catch(_){}const c=VQ.cur;VQ.cur=VQ.next=null;if(c){clearTimeout(c.to);if(c.src)try{c.src.onended=null;c.src.stop()}catch(_){}}}
 function say(raw,args,urgent){
- if(!raw||!vOn()||!window.speechSynthesis)return;args=args||[];
+ if(!raw||!vOn())return;args=args||[];
+ if(VPACKS[LANG]){const p=vpLoad(LANG);if(p.st==='load'||p.st==='ok'){const s=fillEn(String(raw),args),own=pickVoice(LANG);
+  if(p.st==='load'||vpFind(p,s)||!own){const now=performance.now(),pv=VO.last.get(s);if(pv&&now-pv<7000)return;VO.last.set(s,now);
+   if(p.st==='ok'&&!vpFind(p,s))return;if(urgent)voxStop();const j={p,s};if(!VQ.cur)vpPlay(j);else if(!VQ.next)VQ.next=j;return}}}
+ if(!window.speechSynthesis)return;
  let v=LANG!=='en'?pickVoice(LANG):null,txt;
  if(v)txt=L_(raw,...args);else{v=pickVoice('en');txt=fillEn(raw,args)}
  txt=String(txt).replace(/[↑↓←→◀▶…]/g,' ').replace(/\s+/g,' ').trim();if(!txt)return;
@@ -1854,7 +1869,7 @@ function say(raw,args,urgent){
  if(urgent)speechSynthesis.cancel();else if(speechSynthesis.pending)return;
  const u=new SpeechSynthesisUtterance(txt);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-ZA';u.rate=1.02;u.volume=1;speechSynthesis.speak(u)}
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(sOn()&&G)AC()},{passive:true}));
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(G&&(sOn()||vOn()&&VPACKS[LANG]))AC(1)},{passive:true}));
 function easyOn(){if(MOCK)return false;return !(save&&save.settings&&save.settings.easy===false)}
 function easyFrame(){if(!G||G.paused||G.done||G.demo||G.cmsg)return;const P=G.P;if(!P)return;
  const gb=document.querySelector('#pad [data-k="gear"]');if(gb)gb.classList.toggle('on',P.gear==='R');
@@ -1869,7 +1884,7 @@ function obsNow(){if(!G)return;G.lastObs=G.t;SFX.obs()}
 function syncSndUI(){const s=sOn(),v=vOn();for(const [id,on] of [['sfxbtn',s],['voxbtn',v]]){const b=$(id);if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}
  if($('sfxchk'))$('sfxchk').checked=s;if($('voxchk'))$('voxchk').checked=v}
 function setSnd(kind,on){if(!save)return;save.settings=save.settings||{};save.settings[kind]=on;persist();saveSettingsCloud();syncSndUI();
- if(kind==='sfx'){if(!on)sndStop();else{AC();SFX.note()}}else{if(!on){try{speechSynthesis.cancel()}catch(_){}}else say('Voice instructions',[],1)}}
+ if(kind==='sfx'){if(!on)sndStop();else{AC();SFX.note()}}else{if(!on){voxStop()}else say('Voice instructions',[],1)}}
 
 /* ================= loop ================= */
 function sizeCanvas(){const cv=$('cv'),r=cv.getBoundingClientRect();CW=Math.max(300,r.width);CH=Math.max(300,r.height);DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
@@ -2410,7 +2425,7 @@ async function startStage(L){
  if(save.settings.coach&&!MOCK){G.coach=newCoach(null);if(G.mode==='yard')coachYardInit()}
  renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
 }
-function stopGame(){cancelAnimationFrame(raf);G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg','scard'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();try{speechSynthesis.cancel()}catch(_){}}
+function stopGame(){cancelAnimationFrame(raf);G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg','scard'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();voxStop()}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
 $('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||demo)?showLevels():show('s-home')};
