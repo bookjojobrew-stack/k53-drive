@@ -122,6 +122,8 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .sq .opts button{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #cfd6d1;background:#f6f8f6;font:600 16px Barlow,sans-serif;color:#111;cursor:pointer;min-height:48px}
 .sq .opts button.ok{border-color:#1f9d55;background:#e4f6ea}.sq .opts button.no{border-color:#c8102e;background:#fde8eb}
 .sq .muted{color:#555}
+.px{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font:700 24px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}.px::before{content:"";position:absolute;inset:8px;border-radius:50%;background:currentColor;opacity:.13}.px:focus-visible{outline:3px solid #1d4fa3;outline-offset:-4px;border-radius:50%}.coach .px:focus-visible{outline-color:#ffc72c}
+.sq .box{position:relative}.sq .box:has(.px) h3{padding-right:36px}.stage .coach.can{padding-right:44px;min-height:44px}.stage .scard{padding-right:46px;min-height:44px}.stage .cbanner{padding-right:46px;min-height:44px;display:flex;align-items:center}.stage .cbanner[hidden]{display:none}
 .coach{position:absolute;left:12px;top:150px;max-width:270px;background:rgba(6,32,21,.9);color:#fff;border-radius:12px;padding:10px 12px;font:500 13px/1.35 Barlow,sans-serif;z-index:2;pointer-events:none}
 .coach b{font-size:15px}.coach b.good{color:#3ee06e}.coach b.bad{color:#ffc72c}.coach ol{margin:6px 0 0;padding-left:20px}.coach li{margin:2px 0;color:#cfe3d8}.coach li.cur{color:#ffc72c;font-weight:700}.coach li.ok{color:#3ee06e;text-decoration:line-through}.coach p{margin:6px 0 0;color:#9fbcae;font-size:12px}
 .cbanner{position:absolute;left:50%;transform:translateX(-50%);top:74px;max-width:min(560px,80%);background:#ffc72c;color:#111;border-radius:999px;padding:8px 16px;font:700 15px Barlow,sans-serif;text-align:center;z-index:2;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -378,7 +380,7 @@ body.easy .fo{display:none}body.easy .pad{grid-template-columns:repeat(4,minmax(
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=13;
+const LANG_KEY='k53drive.lang',I18N_V=14;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -1988,7 +1990,7 @@ function coachRoad(dt,c,va){const co=G.coach,P=G.P,fx=Math.cos(P.h),fy=Math.sin(
  else if(g&&g.dir!=='end'&&g.dist<200&&G.loc&&!G.nearJ){const r=G.loc.s.r,lanes=r.o?r.lanes:r.dirL;
   if(lanes>1){const k=g.dir==='right'?lanes-1:0;co.lane={k,n:lanes,start:g.dist-120};if(lk!==k){co.arrows={k};if(g.dist<160)ban=g.dir==='right'?'Right turn ahead: move into the right-hand lane now':'Left turn ahead: move into the left-hand lane now'}}
   else if(g.dist<160)ban=g.dir==='right'?'Right turn ahead: move towards the centre line, signal right and slow down':'Left turn ahead: keep well to the left, signal left and slow down'}
- if(ban!==co.ban){co.ban=ban;const b=$('cbanner');b.hidden=!ban;b.textContent=ban?L_(ban):''}
+ if(ban!==co.ban){co.ban=ban;const b=$('cbanner');if(!ban)co.banX=null;b.hidden=!ban||ban===co.banX;b.innerHTML=ban?`<span data-notr>${esc(L_(ban))}</span>${PX()}`:''}
  // situation ahead
  if(!co.sit){let sit=null;const nx=coNextJ();
   if(nx&&nx.d<95){const kind=nx.type==='t'?'stop':nx.type==='s'?'robot':nx.turn&&nx.type!=='g'?'turn':null,key='j'+nx.J.i+'|'+nx.from;
@@ -2004,14 +2006,20 @@ function coachRoad(dt,c,va){const co=G.coach,P=G.P,fx=Math.cos(P.h),fy=Math.sin(
  renderCoach();
  if(co.lesson&&co.lesson.kind!=='park'&&!co.sit&&((co.endAt&&G.t>co.endAt)||G.remain<14))finish();
 }
+/* small close button used on every lesson pop-up */
+const PX=()=>`<button type="button" class="px" data-notr aria-label="${esc(L_('Close'))}">×</button>`;
+function hideTip(id){if(!G)return false;const el=$(id);if(el.hidden)return false;
+ if(id==='scard'){if(!G.sgn)return false;(G.sgnX||(G.sgnX=new Set())).add(G.sgn.key)}else if(id==='coach'){const s=G.coach&&G.coach.sit;if(!s)return false;s.shut=true}else if(G.coach)G.coach.banX=G.coach.ban;
+ el.hidden=true;return true}
+for(const id of ['scard','coach','cbanner'])for(const ev of ['pointerdown','click'])$(id).addEventListener(ev,e=>{if(e.target.closest('.px')){e.preventDefault();e.stopPropagation();hideTip(id)}});
 function renderCoach(){const co=G.coach,s=co.sit,el=$('coach');let html='';
- if(s)html=`<b>${esc(L_(coTitle(s)))}</b><ol>${s.steps.map((x,i)=>{const cur=!x.ok&&s.steps.slice(0,i).every(y=>y.ok);return`<li class="${x.ok?'ok':cur?'cur':''}">${esc(L_(x.text))}</li>`}).join('')}</ol>${easyOn()&&s.kind!=='park'?`<p>${esc(L_('Simple controls do your mirror checks. Tick Full K53 controls to practise them.'))}</p>`:''}`;
+ if(s&&s.shut)html='';else if(s)html=`${PX()}<b>${esc(L_(coTitle(s)))}</b><ol>${s.steps.map((x,i)=>{const cur=!x.ok&&s.steps.slice(0,i).every(y=>y.ok);return`<li class="${x.ok?'ok':cur?'cur':''}">${esc(L_(x.text))}</li>`}).join('')}</ol>${easyOn()&&s.kind!=='park'?`<p>${esc(L_('Simple controls do your mirror checks. Tick Full K53 controls to practise them.'))}</p>`:''}`;
  else if(co.flash&&G.t<co.flash.t)html=`<b class="${co.flash.ok?'good':'bad'}">${esc(co.flash.ok?L_('Well done: every step right'):L_('Missed {0} step(s). You will see it again.',co.flash.n))}</b>`;
- if(html!==co.sig){co.sig=html;el.innerHTML=html;el.hidden=!html}}
+ if(html!==co.sig){co.sig=html;el.innerHTML=html;el.hidden=!html;el.classList.toggle('can',!!s)}}
 /* ---- pop-up cards ---- */
-function coCard(html,a,b,fa,fb){const el=$('cmsg');$('cbanner').hidden=true;G.coach.ban='';el.className='sq';el.hidden=false;el.innerHTML=`<div class="box" data-notr>${html}<div class="acts" style="gap:8px">${b?`<button type="button" class="btn alt" id="cm-b">${esc(L_(b))}</button>`:''}<button type="button" class="btn" id="cm-a">${esc(L_(a))}</button></div></div>`;
- G.cmsg=true;G.keys={};$('cm-a').onclick=fa;if(b)$('cm-b').onclick=fb;setTimeout(()=>$('cm-a')&&$('cm-a').focus(),30)}
-function coClose(){if(!G)return;if(G.coach&&G.coach.pend){coRestore(G.coach.pend);G.coach.pend=null}G.cmsg=false;const el=$('cmsg');el.hidden=true;el.innerHTML='';last=performance.now()}
+function coCard(html,a,b,fa,fb){const el=$('cmsg');$('cbanner').hidden=true;G.coach.ban='';el.className='sq';el.hidden=false;el.innerHTML=`<div class="box" data-notr>${PX()}${html}<div class="acts" style="gap:8px">${b?`<button type="button" class="btn alt" id="cm-b">${esc(L_(b))}</button>`:''}<button type="button" class="btn" id="cm-a">${esc(L_(a))}</button></div></div>`;
+ G.cmsg=true;G.keys={};$('cm-a').onclick=fa;if(b)$('cm-b').onclick=fb;const t0=performance.now();el.onclick=e=>{if(e.target.closest('.px')||e.target===el&&performance.now()-t0>600)coClose()};setTimeout(()=>$('cm-a')&&$('cm-a').focus(),30)}
+function coClose(){$('cmsg').onclick=null;if(!G)return;if(G.coach&&G.coach.pend){coRestore(G.coach.pend);G.coach.pend=null}G.cmsg=false;const el=$('cmsg');el.hidden=true;el.innerHTML='';last=performance.now()}
 function coOffer(){const s=G.coach.sit;say(coTitle(s));coCard(`<h3>${esc(L_(coTitle(s)))}</h3><p>${esc(L_('Want to see how it is done first? A practice car will show you, step by step.'))}</p>`,'Show me how',"I'll try it myself",()=>{coClose();coDemo()},coClose)}
 function coachRewind(code,msg){const co=G.coach;co.tries++;co.log.push({kind:co.sit?co.sit.kind:'other',fail:msg,miss:[]});SFX.fail();say(msg,[],1);
  const tip=TIPS[code]||'';
@@ -2019,7 +2027,7 @@ function coachRewind(code,msg){const co=G.coach;co.tries++;co.log.push({kind:co.
  const s=co.sit,sn=s?s.snap:co.snaps[Math.max(0,co.snaps.length-8)];if(sn){coRestore(sn);co.pend=sn}
  if(s){s.t0=G.t;s.steps=coSteps(s)}co.snaps=[];co.snapT=G.t;
  coCard(`<h3>${esc(L_("Let's try that again"))}</h3><p><b>${esc(L_(msg))}</b></p>${tip?`<p>${esc(L_(tip))}</p>`:''}`,'Try again',s?'Show me how':null,coClose,()=>{coClose();coDemo()})}
-function coachKey(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=$('cm-a');if(b)b.click()}else if(e.code==='Escape'){e.preventDefault();const b=$('cm-b')||$('cm-a');if(b)b.click()}}
+function coachKey(e){if((e.code==='Enter'||e.code==='Space')&&e.target.closest&&e.target.closest('#cmsg button'))return;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=$('cm-a');if(b)b.click()}else if(e.code==='Escape'){e.preventDefault();if(G.demo)endDemo();else coClose()}}
 /* ---- ghost-car demos ---- */
 function demoPath(s){const rt=G.route,p=rt.path,cur=coCum(),end=s.d+(s.kind==='toll'?62:48),half=G.v.len/2;
  let lc=null;if(s.kind==='toll')lc={s0:Math.min(60,s.d*.25),s1:Math.min(110,s.d*.45),k0:s.k0,k1:s.tk};else if(s.k!=null&&s.turn&&s.lanes>1){const e=Math.min(58,Math.max(12,s.d-26));lc={s0:e*.28,s1:e,k0:s.k0||0,k1:s.turn==='right'?s.lanes-1:0}}
@@ -2344,8 +2352,8 @@ function signFrame(){const el=$('scard');if(!el)return;if(!signxOn()||G.demo||G.
  for(const s of G.M.sg)if(s.k!=='noentry')chk(s,s.x,s.y,s.h,0);if(G.rw)for(const s of G.rw.sg)chk(s,s.x,s.y,s.h,0);for(const s of G.M.gan)chk(s,s.x,s.y,s.h,6);
  for(const a of G.M.apps)if(a.type!=='s'){const s=a.sx_||(a.sx_={k:a.type==='t'?'stop':'yield',v:a.j.all==='t'?1:0,x:a.sx,y:a.sy});chk(s,a.sx,a.sy,a.ang,0)}
  const cur=G.sgn;if(b&&cur&&b.s!==cur.s&&now-cur.t<1.6)b=null;if(!b){if(cur&&now-cur.seen>1.4){G.sgn=null;el.hidden=true}return}
- if(cur&&cur.s===b.s){cur.seen=now;return}const nm=sgnName(b.s),tx=sgnDo(b.s);if(!nm||!tx)return;const same=cur&&cur.key===b.s.k+b.s.v;G.sgn={s:b.s,t:now,seen:now,key:b.s.k+b.s.v};
- const im=b.s.k==='stop'&&b.s.v?['stop4',0]:b.s.k==='gan'&&b.s.lanes?['tlanes',0]:[b.s.k,b.s.v];el.innerHTML=`${sgnSVG(im)}<div data-notr><b>${esc(L_(...nm))}</b><span>${esc(L_(tx))}</span></div>`;el.hidden=false;if(!same&&cool('sg'+G.sgn.key,25)&&!(G.cue&&G.cue.now))say(...(nm.length>1?[nm[0],[nm[1]]]:[nm[0]]))}
+ if(cur&&cur.s===b.s){cur.seen=now;return}const nm=sgnName(b.s),tx=sgnDo(b.s);if(!nm||!tx)return;const same=cur&&cur.key===b.s.k+b.s.v;G.sgn={s:b.s,t:now,seen:now,key:b.s.k+b.s.v};if(G.sgnX&&G.sgnX.has(G.sgn.key)){el.hidden=true;return}
+ const im=b.s.k==='stop'&&b.s.v?['stop4',0]:b.s.k==='gan'&&b.s.lanes?['tlanes',0]:[b.s.k,b.s.v];el.innerHTML=`${sgnSVG(im)}<div data-notr><b>${esc(L_(...nm))}</b><span>${esc(L_(tx))}</span></div>${PX()}`;el.hidden=false;if(!same&&cool('sg'+G.sgn.key,25)&&!(G.cue&&G.cue.now))say(...(nm.length>1?[nm[0],[nm[1]]]:[nm[0]]))}
 function sgnRing(c,x,y,r){c.save();c.strokeStyle='#ffc72c';c.lineWidth=3;c.globalAlpha=.6+.4*Math.sin(G.t*7);c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
 
 const SQW={ped:'Pedestrian crossing ahead',kids:'Children may cross ahead',robot:'Robot ahead',tee:'T-junction ahead: the road ends and you must turn',cross:'Crossroads ahead',curvel:'Sharp curve to the left ahead',curver:'Sharp curve to the right ahead',works:'Road works ahead',rail:'Railway crossing ahead',hump:'Speed hump ahead'};
