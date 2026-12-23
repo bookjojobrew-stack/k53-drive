@@ -1,5 +1,5 @@
 /* K53 Drive offline cache. Bump VERSION on every release. */
-const VERSION='k53-2026-12-23c',MAPV='4';
+const VERSION='k53-2026-12-23d',MAPV='4';
 const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown'];
 const CORE=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];

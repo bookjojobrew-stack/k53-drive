@@ -1004,7 +1004,7 @@ async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fet
 
 /* ================= game state ================= */
 let MOCK=null,NOHUD=false;let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
-function toast(msg,pts,quiet){if(!quiet){pts>0?SFX.pen():SFX.note();say(msg)}G.toasts.push({msg:L_(msg),pts,t:G.t})}
+function toast(msg,pts,quiet){if(!quiet){pts>0?SFX.pen():SFX.note();say(msg)}const cam=/^Camera: /.test(msg);if(cam)G.toasts=G.toasts.filter(t=>!t.cam);G.toasts.push({msg:L_(msg),pts,t:G.t,cam})}
 function pen(code,pts,msg){if(G.failed||G.done)return;if(G.coach){if(!cool('cp'+code,4))return;G.pens.push({code,pts:0,msg:L_(msg),img:null});toast(msg,0);renderSheet();return}G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
 function cool(k,s){if((G.cd[k]||-99)>G.t)return false;G.cd[k]=G.t+s;return true}
 function fail(code,msg){if(G.failed||G.done)return;if(G.coach&&!G.cmsg){coachRewind(code,msg);return}if(G.coach)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg,img:snap()});G.endT=2.2;renderSheet()}
@@ -1649,8 +1649,9 @@ function hud(c,g,w,h){if(NOHUD)return;
   if(mvT){c.textAlign='right';c.fillStyle='#ffc72c';c.font='600 13px Barlow';c.fillText(mvT,cw,y0+26)}
   ty=RC==='land'?80+ch:78;
  }
- for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.93)':'rgba(15,94,62,.93)';c.font='600 15px Barlow';const tw=Math.min(w-30,c.measureText(t.msg).width+70);rr(c,w/2-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,w/2,ty+21,w-40);c.globalAlpha=1;ty+=38}
- if(g.t<6&&!g.failed&&g.mode==='road'&&!(RC&&!$('coach').hidden)){c.fillStyle='rgba(6,32,21,.85)';{const hy=RC==='land'?h*.42:h-120;rr(c,w/2-170,hy,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText(RC?easyOn()?'Press Gas to pull off.':'Tap Observe, then press Gas.':easyOn()?'Press ↑ to pull off.':'Press O to observe, then ↑ to pull off.',w/2,hy+25,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,hy+47,320)}}
+ if(g.toasts.some(t=>g.t-t.t<=3))for(const id of ['scard','coach','cbanner']){const q=$(id);if(q.hidden||!q.offsetParent)continue;const a=$('stage').getBoundingClientRect(),b=q.getBoundingClientRect(),y0=b.top-a.top,y1=b.bottom-a.top;if(y1>ty&&y0<ty+40&&y1<h*.7)ty=y1+6}
+ for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.93)':'rgba(15,94,62,.93)';c.font='600 15px Barlow';let tw=Math.min(w-30,c.measureText(t.msg).width+70),tx=w/2;{let R=w-6;if(g.coach&&g.cue&&!g.cueShut)R=w-(w<520?122:154)-(RC==='land'?88:0);if(RC==='land'&&ty+34>h-112){const q=document.querySelector('#pad [data-k=pause]');if(q)R=Math.min(R,q.getBoundingClientRect().left-$('stage').getBoundingClientRect().left-8)}if(tx+tw/2>R){if(tw>R-12){c.font='600 13px Barlow';tw=Math.min(R-12,c.measureText(t.msg).width+24)}tx=Math.max(12+tw/2,R-tw/2)}}rr(c,tx-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,tx,ty+21,tw-16);c.globalAlpha=1;ty+=38}
+ if(g.t<TIP_S&&!g.failed&&g.mode==='road'&&!(RC&&!$('coach').hidden)){c.fillStyle='rgba(6,32,21,.85)';{const hy=Math.max(RC==='land'?h*.42:h-120,ty+4);rr(c,w/2-170,hy,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText(RC?easyOn()?'Press Gas to pull off.':'Tap Observe, then press Gas.':easyOn()?'Press ↑ to pull off.':'Press O to observe, then ↑ to pull off.',w/2,hy+25,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,hy+47,320)}}
  if(g.paused&&!RC){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Barlow Condensed"';c.fillText('Paused',w/2,h/2,w-24);c.font='500 16px Barlow';c.fillText('Press P or tap Pause to continue',w/2,h/2+30,w-24)}
  if(g.failed){c.fillStyle='rgba(120,10,18,.9)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34,w-40);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26,w-40)}
 }
@@ -2391,7 +2392,8 @@ function coachRoad(dt,c,va){const co=G.coach,P=G.P,fx=Math.cos(P.h),fy=Math.sin(
  else if(g&&g.dir!=='end'&&g.dist<200&&G.loc&&!G.nearJ){const r=G.loc.s.r,lanes=r.o?r.lanes:r.dirL;
   if(lanes>1){const k=g.dir==='right'?lanes-1:0;co.lane={k,n:lanes,start:g.dist-120};if(lk!==k){co.arrows={k};if(g.dist<160)ban=g.dir==='right'?'Right turn ahead: move into the right-hand lane now':'Left turn ahead: move into the left-hand lane now'}}
   else if(g.dist<160)ban=g.dir==='right'?'Right turn ahead: move towards the centre line, signal right and slow down':'Left turn ahead: keep well to the left, signal left and slow down'}
- if(ban!==co.ban){co.ban=ban;const b=$('cbanner');if(!ban)co.banX=null;b.hidden=!ban||ban===co.banX;b.innerHTML=ban?`<span data-notr>${esc(L_(ban))}</span>${PX()}`:''}
+ if(ban!==co.ban){co.ban=ban;co.banT=G.t;const b=$('cbanner');if(!ban)co.banX=null;b.hidden=!ban||ban===co.banX;b.innerHTML=ban?`<span data-notr>${esc(L_(ban))}</span>${PX()}`:''}
+ else if(ban&&G.t-co.banT>=TIP_S&&!$('cbanner').hidden)$('cbanner').hidden=true;
  // situation ahead
  if(!co.sit){let sit=null;const nx=coNextJ();
   if(nx&&nx.d<95){const kind=nx.type==='t'?'stop':nx.type==='s'?'robot':nx.turn&&nx.type!=='g'?'turn':null,key='j'+nx.J.i+'|'+nx.from;
@@ -2407,6 +2409,8 @@ function coachRoad(dt,c,va){const co=G.coach,P=G.P,fx=Math.cos(P.h),fy=Math.sin(
  renderCoach();
  if(co.lesson&&co.lesson.kind!=='park'&&!co.sit&&((co.endAt&&G.t>co.endAt)||G.remain<14))finish();
 }
+/* lesson pop-ups close themselves after this many seconds of driving (the clock stops while paused) */
+const TIP_S=5;
 /* small close button used on every lesson pop-up */
 const PX=()=>`<button type="button" class="px" data-notr aria-label="${esc(L_('Close'))}">×</button>`;
 function hideTip(id){if(!G)return false;const el=$(id);if(el.hidden)return false;
@@ -2419,7 +2423,8 @@ $('cuebtn').onclick=e=>{if(!G)return;G.cueShut=!G.cueShut;if(e.detail)e.currentT
 function renderCoach(){const co=G.coach,s=co.sit,el=$('coach');let html='';
  if(s&&s.shut)html='';else if(s)html=`${PX()}<b>${esc(L_(coTitle(s)))}</b><ol>${s.steps.map((x,i)=>{const cur=!x.ok&&s.steps.slice(0,i).every(y=>y.ok);return`<li class="${x.ok?'ok':cur?'cur':''}">${esc(L_(x.text))}</li>`}).join('')}</ol>${easyOn()&&s.kind!=='park'?`<p>${esc(L_('Simple controls do your mirror checks. Tick Full K53 controls to practise them.'))}</p>`:''}`;
  else if(co.flash&&G.t<co.flash.t)html=`<b class="${co.flash.ok?'good':'bad'}">${esc(co.flash.ok?L_('Well done: every step right'):L_('Missed {0} step(s). You will see it again.',co.flash.n))}</b>`;
- if(html!==co.sig){co.sig=html;el.innerHTML=html;el.hidden=!html;el.classList.toggle('can',!!s)}}
+ if(html!==co.sig){co.sig=html;co.tipT=G.t;el.innerHTML=html;el.hidden=!html;el.classList.toggle('can',!!s)}
+ else if(!el.hidden){if(!el.offsetParent||G.t<co.tipT)co.tipT=G.t;else if(G.t-co.tipT>=TIP_S)el.hidden=true}}
 /* ---- pop-up cards ---- */
 function coCard(html,a,b,fa,fb){const el=$('cmsg');$('cbanner').hidden=true;G.coach.ban='';el.className='sq';el.hidden=false;el.innerHTML=`<div class="box" data-notr>${PX()}${html}<div class="acts" style="gap:8px">${b?`<button type="button" class="btn alt" id="cm-b">${esc(L_(b))}</button>`:''}<button type="button" class="btn" id="cm-a">${esc(L_(a))}</button></div></div>`;
  G.cmsg=true;G.keys={};$('cm-a').onclick=fa;if(b)$('cm-b').onclick=fb;const t0=performance.now();el.onclick=e=>{if(e.target.closest('.px')||e.target===el&&performance.now()-t0>600)coClose()};setTimeout(()=>$('cm-a')&&$('cm-a').focus(),30)}
@@ -2751,12 +2756,12 @@ function sgnName(s){if(s.k==='gan')return[s.lanes?'Toll lane signs':'Overhead di
 const sgnDo=s=>SGNX[s.k==='gan'&&s.lanes?'tlanes':s.k==='stop'&&s.v?'stop4':s.k==='w'||s.k==='tw'?s.v:s.k];
 function signxOn(){return !MOCK&&!!(G&&G.mode==='road'&&(G.coach||save&&save.settings&&save.settings.signx))}
 function signFrame(){const el=$('scard');if(!el)return;if(!signxOn()||G.demo||G.cmsg||G.qz||G.done||!G.P){if(!el.hidden)el.hidden=true;if(G)G.sgn=null;return}
- const now=G.t;if(now-(G.sgnT??-9)<.12)return;G.sgnT=now;const c=ctr(G.P,G.v),fx=Math.cos(G.P.h),fy=Math.sin(G.P.h),rg=clamp(Math.abs(G.P.v)*4.5,45,120),wd=G.loc?G.loc.s.r.W/2+5:12;let b=null;
+ const now=G.t;if(now-(G.sgnT??-9)<.12)return;G.sgnT=now;if(G.sgn&&!el.hidden&&now-G.sgn.t>=TIP_S){el.hidden=true;G.sgnOld={s:G.sgn.s,t:now}}const c=ctr(G.P,G.v),fx=Math.cos(G.P.h),fy=Math.sin(G.P.h),rg=clamp(Math.abs(G.P.v)*4.5,45,120),wd=G.loc?G.loc.s.r.W/2+5:12;let b=null;
  const chk=(s,x,y,h,pr)=>{const rx=x-c.x,ry=y-c.y;if(rx*rx+ry*ry>rg*rg||Math.cos(h-G.P.h)<.7)return;const al=rx*fx+ry*fy;if(al<0||Math.abs(ry*fx-rx*fy)>(s.k==='gan'?8:wd+3))return;const d=al+pr;if(!b||d<b.d)b={s,d}};
  for(const s of G.M.sg)if(s.k!=='noentry')chk(s,s.x,s.y,s.h,0);if(G.rw)for(const s of G.rw.sg)chk(s,s.x,s.y,s.h,0);for(const s of G.M.gan)chk(s,s.x,s.y,s.h,6);
  for(const a of G.M.apps)if(a.type!=='s'){const s=a.sx_||(a.sx_={k:a.type==='t'?'stop':'yield',v:a.j.all==='t'?1:0,x:a.sx,y:a.sy});chk(s,a.sx,a.sy,a.ang,0)}
  const cur=G.sgn;if(b&&cur&&b.s!==cur.s&&now-cur.t<1.6)b=null;if(!b){if(cur&&now-cur.seen>1.4){G.sgn=null;el.hidden=true}return}
- if(cur&&cur.s===b.s){cur.seen=now;return}const nm=sgnName(b.s),tx=sgnDo(b.s);if(!nm||!tx)return;const same=cur&&cur.key===b.s.k+b.s.v;G.sgn={s:b.s,t:now,seen:now,key:b.s.k+b.s.v};if(G.sgnX&&G.sgnX.has(G.sgn.key)){el.hidden=true;return}
+ if(cur&&cur.s===b.s){cur.seen=now;return}const nm=sgnName(b.s),tx=sgnDo(b.s);if(!nm||!tx)return;const same=cur&&cur.key===b.s.k+b.s.v;G.sgn={s:b.s,t:now,seen:now,key:b.s.k+b.s.v};if(G.sgnX&&G.sgnX.has(G.sgn.key)||G.sgnOld&&G.sgnOld.s===b.s&&now-G.sgnOld.t<30){el.hidden=true;return}
  const im=b.s.k==='stop'&&b.s.v?['stop4',0]:b.s.k==='gan'&&b.s.lanes?['tlanes',0]:[b.s.k,b.s.v];el.innerHTML=`${sgnSVG(im)}<div data-notr><b>${esc(L_(...nm))}</b><span>${esc(L_(tx))}</span></div>${PX()}`;el.hidden=false;if(!same&&cool('sg'+G.sgn.key,25)&&!(G.cue&&G.cue.now))say(...(nm.length>1?[nm[0],[nm[1]]]:[nm[0]]))}
 function sgnRing(c,x,y,r){c.save();c.strokeStyle='#ffc72c';c.lineWidth=3;c.globalAlpha=.6+.4*Math.sin(G.t*7);c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
 
