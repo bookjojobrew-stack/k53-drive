@@ -1,5 +1,5 @@
 /* K53 Drive offline cache. Bump VERSION on every release. */
-const VERSION='k53-2026-12-23e',MAPV='4';
+const VERSION='k53-2026-12-23f',MAPV='4';
 const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown'];
 const CORE=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];
@@ -13,6 +13,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==VERSION)await caches.delete(k);await self.clients.claim()})())});
 async function put(req,res){if(res&&(res.ok||res.type==='opaque')){const c=await caches.open(VERSION);await c.put(req,res.clone())}return res}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(u.pathname.endsWith('/report.html'))return; // the owner's report is never kept offline
  if(r.mode==='navigate'&&u.origin===location.origin){
   e.respondWith((async()=>{try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);const res=await fetch(r,{signal:ctl.signal});clearTimeout(t);
    if(res.ok){const c=await caches.open(VERSION);await c.put('./',res.clone())}return res}
