@@ -136,7 +136,7 @@ kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 7px;border
 .scard{position:absolute;left:44%;bottom:26px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;width:max-content;max-width:min(400px,56%);background:rgba(255,255,255,.96);color:#111;border-radius:12px;padding:8px 14px 8px 8px;z-index:2;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}.scard[hidden]{display:none}.scard svg{width:58px;height:58px;flex:none}.scard b{display:block;font:700 18px/1.15 "Barlow Condensed",sans-serif}.scard span{font:500 13px/1.3 Barlow,sans-serif}
 @media (max-width:820px){.scard{left:12px;transform:none;bottom:auto;top:142px;max-width:58%;padding:6px 10px 6px 6px;gap:8px}.scard svg{width:42px;height:42px}.scard b{font-size:15px}.scard span{font-size:12px}}
 @media (max-width:820px){.coach{max-width:54%;padding:7px 10px}.coach ol{list-style:none;padding:0;margin:3px 0 0}.coach li:not(.cur),.coach p{display:none}.coach li{font-size:14px}.stage .cbanner{display:none}}
-.abars{display:grid;gap:5px;margin:10px 0}.abr{display:grid;grid-template-columns:minmax(92px,auto) 1fr 48px;gap:8px;align-items:center;font-size:14px}.abr.me{font-weight:700}.abr i{display:flex;height:14px;background:rgba(128,128,128,.18);border-radius:4px;overflow:hidden}.abr b{text-align:right}.abars u,.abars s{display:block;height:100%;background:#ffb000}.abars s{background:#d3131f}.abars p{margin:0}.akey{font-size:13px}.akey u,.akey s{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 0}.akey s{margin-left:12px}.lv.adv .num{background:#b3401a!important;box-shadow:0 0 0 2px #b3401a!important}.lsecs>.lv.les.adv{border-left-color:#b3401a}@media (max-height:460px){.abars{gap:2px;margin:4px 0}.abr{font-size:12px;line-height:1.15}.abr i{height:9px}.abars p{font-size:11px!important;line-height:1.2}#cmsg:has(.abars) .box{max-height:calc(100% - 12px);overflow:auto}}
+.abars{display:grid;gap:5px;margin:10px 0}.abr{display:grid;grid-template-columns:minmax(92px,auto) 1fr 48px;gap:8px;align-items:center;font-size:14px}.abr.me{font-weight:700}.abr i{display:flex;height:14px;background:rgba(128,128,128,.18);border-radius:4px;overflow:hidden}.abr b{text-align:right}.abars u,.abars s{display:block;height:100%;background:#ffb000}.abars s{background:#d3131f}.abars p{margin:0}.akey{font-size:13px}.akey u,.akey s{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 0}.akey s{margin-left:12px}.lv.adv .num{background:#b3401a!important;box-shadow:0 0 0 2px #b3401a!important}.lsecs>.lv.les.adv{border-left-color:#b3401a}@media (max-height:460px){.abars{gap:2px;margin:4px 0}.abr{font-size:12px;line-height:1.15}.abr i{height:9px}.abars p{font-size:11px!important;line-height:1.2}#cmsg:has(.abars) .box{max-height:calc(100% - 12px);overflow:auto}}.aopts{display:grid;gap:8px;margin-top:12px}.aopts .btn{text-align:left;white-space:normal;width:100%}@media (max-height:460px){.aopts{gap:5px;margin-top:6px}.aopts .btn{padding:7px 12px;font-size:14px;line-height:1.2;min-height:0}#cmsg:has(.aopts) .box{max-height:calc(100% - 12px);overflow:auto;padding:12px 16px}}
 .lv.les .num{background:#7b3fa0;box-shadow:0 0 0 2px #7b3fa0}
 .lsecs>.lv.les{background:var(--chip);min-height:0;border-left:4px solid #7b3fa0;cursor:pointer;padding:12px 14px}.lsecs>.lv.les:hover{outline:2px solid #ffc72c}.lsecs>.lv.les h3{font-size:20px}.sq .res{display:flex;gap:14px;align-items:center;margin:12px 0}.sq .res svg{width:84px;height:84px;flex:none}.sq .acts{display:flex;justify-content:flex-end}
 .cambtn{position:absolute;right:12px;bottom:26px;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:rgba(6,32,21,.88);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
@@ -434,7 +434,7 @@ html:not([lang^=en]) .pad .ped b{font-size:11.5px}
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=18;
+const LANG_KEY='k53drive.lang',I18N_V=19;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -1009,7 +1009,7 @@ async function loadMap(id){if(MAPCACHE[id])return MAPCACHE[id];const r=await fet
 /* ================= game state ================= */
 let MOCK=null,NOHUD=false;let G=null,raf=0,last=0,CW=800,CH=600,DPR=1;
 function toast(msg,pts,quiet){if(!quiet){pts>0?SFX.pen():SFX.note();say(msg)}const cam=/^Camera: /.test(msg);if(cam)G.toasts=G.toasts.filter(t=>!t.cam);G.toasts.push({msg:L_(msg),pts,t:G.t,cam})}
-function pen(code,pts,msg){if(G.failed||G.done)return;if(G.av){if(code==='kerb')advEnd(false,[msg]);else if((code==='speed'||code==='truckcap')&&cool('cpav',6))toast(msg,0);return}if(G.coach){if(!cool('cp'+code,4))return;G.pens.push({code,pts:0,msg:L_(msg),img:null});toast(msg,0);renderSheet();return}G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
+function pen(code,pts,msg){if(G.failed||G.done)return;if(G.av){if(code==='kerb'){if(G.av.L.kind!=='skd'||G.av.sig==null)advEnd(false,[msg])}else if((code==='speed'||code==='truckcap')&&cool('cpav',6))toast(msg,0);return}if(G.coach){if(!cool('cp'+code,4))return;G.pens.push({code,pts:0,msg:L_(msg),img:null});toast(msg,0);renderSheet();return}G.score=Math.max(0,G.score-pts);const raw=msg;msg=L_(msg);G.pens.push({code,pts,msg,img:pts?snap():null});toast(raw,pts);renderSheet()}
 function cool(k,s){if((G.cd[k]||-99)>G.t)return false;G.cd[k]=G.t+s;return true}
 function fail(code,msg){if(G.failed||G.done)return;if(G.coach&&!G.cmsg){coachRewind(code,msg);return}if(G.coach)return;/crash|ped|wall|pole|gate/.test(code)?SFX.crash():SFX.fail();say(msg,[],1);msg=L_(msg);G.failed={code,msg};G.pens.push({code,pts:'Fail',msg,img:snap()});G.endT=2.2;renderSheet()}
 function newPlayer(x,y,h){return{x,y,h,v:0,d:0,thr:0,gear:'D',hb:false,th:h}}
@@ -1099,9 +1099,9 @@ function roadUpdate(dt){
  if(G.failed){G.endT-=dt;P.v*=.9;if(G.endT<=0)finish();return}
  const steerIn=clamp((k.left?1:0)-(k.right?1:0)-(k.ax||0),-1,1);
  let assist=null;
- if(save.settings.assist&&steerIn===0&&G.loc&&!G.nearJ&&P.v>2&&G.loc.dist<G.loc.s.r.W/2){
+ if(save.settings.assist&&!(G.av&&G.av.noas)&&steerIn===0&&G.loc&&!G.nearJ&&P.v>2&&G.loc.dist<G.loc.s.r.W/2){
   const s=G.loc.s,ux=G.loc.fw?s.ux:-s.ux,uy=G.loc.fw?s.uy:-s.uy,he=wrap(Math.atan2(uy,ux)-P.h);
-  if(Math.abs(he)<.35){const lanes=s.r.o?s.r.lanes:s.r.dirL,kk=clamp(Math.round((laneOff(s.r,0)-G.loc.latT)/s.r.lw),0,lanes-1);assist=he+Math.atan2(.5*(laneOff(s.r,kk)-G.loc.latT),Math.max(3,P.v))}
+  if(Math.abs(he)<.35){const lanes=s.r.o?s.r.lanes:s.r.dirL,kk=clamp(Math.round((laneOff(s.r,0)-G.loc.latT)/s.r.lw),0,lanes-1);assist=he+Math.atan2(.5*((G.av&&G.av.asl!=null?G.av.asl:laneOff(s.r,kk))-G.loc.latT),Math.max(3,P.v))}
  }
  const wasStill=Math.abs(P.v)<.05;
  phys(P,v,dt,{steer:steerIn,up:k.up,down:k.down},assist,0,S.rain);
@@ -2039,7 +2039,7 @@ function ypole3(c,e,x,y){const t=pole3(c,e,x,y,1.2,.16,shade('#ff6a00',1));if(!t
 
 /* eye position: s = metres forward of P, r = metres to the right */
 function eyeOf(g,mode,dt){const P=g.P,v=g.v,ty=v.type,trk=ty==='truck'||ty==='artic',moto=ty==='moto',c3=g.c3||(g.c3={h:P.h});
- c3.h=wrap(c3.h+wrap(P.h-c3.h)*Math.min(1,dt*3));
+ c3.h=wrap(c3.h+wrap(P.h-(g.av&&g.av.skid?g.av.sl:0)-c3.h)*Math.min(1,dt*3));
  const fh=Math.cos(P.h),sh=Math.sin(P.h),at=(s,r,z,h)=>({x:P.x+fh*s+sh*r,y:P.y+sh*s-fh*r,z,h,p:0});
  if(mode==='driver')return at(v.len-v.ro-(moto?1.15:trk?.95:2.05),moto?0:v.wid*(trk?.27:.2),moto?1.55:trk?2.5:1.2,P.h);
  if(mode==='bonnet')return at(v.len-v.ro-(moto?.3:.15),0,moto?1.05:trk?2.7:1.1,P.h);
@@ -2509,7 +2509,7 @@ function pickVoice(code){if(!window.speechSynthesis)return null;const vs=speechS
  for(const p of pre){const v=vs.find(v=>norm(v.lang)===p||norm(v.lang).startsWith(p+'-'));if(v)return v}return null}
 function fillEn(s,a){return a&&a.length?s.replace(/\{(\d+)\}/g,(_,i)=>a[i]??''):s}
 /* recorded narration: one pack per language = 4-byte header length, JSON index, then mp3 clips */
-const VPACKS={af:1,tn:1},VPACK_V=2,VP={},VQ={cur:null,next:null};
+const VPACKS={af:1,tn:1},VPACK_V=3,VP={},VQ={cur:null,next:null};
 function vpLoad(code){let p=VP[code];if(p&&p.st!=='fail')return p;if(p&&performance.now()-p.at<20000)return p;
  p=VP[code]={st:'load',at:performance.now()};
  p.ready=fetch(`voice/${code}.pack?v=${VPACK_V}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);p.k=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))).k;p.buf=b;p.o=4+n;
@@ -2803,7 +2803,13 @@ const ADV=[
  {id:'adv_gap',kind:'gap',adv:1,name:'Following distance',desc:'Count the gap to the vehicle in front, and leave more in rain and at night.'},
  {id:'adv_brk',kind:'brk',adv:1,name:'Emergency braking',desc:'Brake hard in a straight line and see how far you travel at different speeds.'},
  {id:'adv_swv',kind:'swv',adv:1,name:'Brake or swerve',desc:'Decide quickly: stop in time, or steer around something in the road.',codes:['A','B']},
- {id:'adv_bnd',kind:'bnd',adv:1,name:'Smooth bends',desc:'Slow down before the bend, not in it.'}
+ {id:'adv_bnd',kind:'bnd',adv:1,name:'Smooth bends',desc:'Slow down before the bend, not in it.'},
+ {id:'adv_skd',kind:'skd',adv:1,name:'Skid control',desc:'When the back slides out, steer gently where you want to go.',codes:['B','C1']},
+ {id:'adv_aqu',kind:'aqu',adv:1,name:'Sliding on water',desc:'Stay calm when the tyres float: ease off and keep the wheel straight.'},
+ {id:'adv_bst',kind:'bst',adv:1,name:'Tyre burst',desc:'Hold the wheel firmly, do not brake hard, and come to a safe stop.'},
+ {id:'adv_ovt',kind:'ovt',adv:1,name:'Safe overtaking',desc:'Pass only when the road ahead is clear for long enough.',codes:['A','B']},
+ {id:'adv_rdr',kind:'rdr',adv:1,name:'Potholes, gravel and animals',desc:'Slow down early and avoid sudden steering.'},
+ {id:'adv_hjk',kind:'hjk',adv:1,name:'Hijacking safety',desc:'Leave yourself a way out, and know what to do.'}
 ];
 const advList=()=>ADV.filter(l=>!l.codes||l.codes.includes(save.profile.code)),advLock=l=>gated()&&!l.free;
 const ADVNOTE='This is practice, not a certificate. For skid control and real emergency braking, take a course with a qualified instructor.';
@@ -2824,7 +2830,7 @@ function hzBends(M){const L=[];for(const c of hzChains(M)){if(c.len<150||c.rs.so
  return L}
 function advStretch(M,L){const mix=a=>a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
  if(L.kind==='bnd'){let b=hzBends(M).filter(x=>x.R<85);const t=b.filter(x=>x.R<62);b=mix(t.length>2?t:b);return b.length>=2?b.map(x=>({...x,s0:x.sb-92})):null}
- const o={haz:{len:170},gap:{len:285,turn:.9},brk:{len:205,lim:60},swv:{len:200,lim:60,lanes:2}}[L.kind];let l=hzFind(M,o);if(L.kind==='haz'){const n=l.filter(x=>x.lanes===1&&x.lim<=60);if(n.length>2)l=n}
+ const o={haz:{len:170},gap:{len:285,turn:.9},brk:{len:205,lim:60},swv:{len:200,lim:60,lanes:2},skd:{len:200,lim:50,turn:.09},aqu:{len:225,lim:60,turn:.06},bst:{len:215,lim:60,turn:.25},ovt:{len:330,lim:50,turn:.2},rdr:{len:215,lim:40},hjk:{len:180}}[L.kind];let l=hzFind(M,o);if(L.kind==='ovt')l=l.filter(x=>x.c.rs.every(r=>!r.o&&r.dirL===1&&r.lim>=50));if(L.kind==='rdr'){const n=l.filter(x=>x.c.rs.every(r=>!r.o)&&x.lanes===1);if(n.length)l=n}if(L.kind==='haz'){const n=l.filter(x=>x.lanes===1&&x.lim<=60);if(n.length>2)l=n}
  const seen=new Set();l=mix(l).filter(x=>!seen.has(x.c)&&seen.add(x.c));return l.length?l:null}
 async function advStart(L){if(advLock(L)){goUnlock();return}stopGame();MOCK=null;const code=save.profile.code,be=$('berr');if(be)be.textContent=L_('Finding a good spot on the map…');
  let M=null,sp=null;const cur=save.settings.map||'sandton';for(const id of [cur,...MAPS.map(m=>m.id).filter(x=>x!==cur)]){try{M=await loadMap(id)}catch(e){continue}sp=advStretch(M,L);if(sp)break}
@@ -2832,7 +2838,7 @@ async function advStart(L){if(advLock(L)){goUnlock();return}stopGame();MOCK=null
  const c=sp[0].c,s=M.segBy.get(c.path[0]+','+c.path[1]),stg={id:'les-'+L.id,name:L.name,lesson:L,D:0,ai:0,ped:0,trap:0,taxi:0,hail:0,lplan:{path:c.path,s,fw:s.a===c.path[0]}};
  G=newRoad(stg,M,code);G.stage=stg;G.coach=newCoach(L);G.lesson=L;const two=['stop','steer'];if(R()<.5)two.reverse();const hz=['ball','taxi','child'].map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  G.av={L,sp,i:0,tries:0,res:[],items:[],marks:[],st:'card',big:'',msg:'',rounds:{haz:hz.map(k=>({k})),gap:[{need:3,t:'Dry road in daylight: at least {0} seconds.'},{need:5,rain:1,t:'Rain: at least {0} seconds, because the road is slippery.'},{need:4,night:1,t:'Night: at least {0} seconds, because you see less.'}],
-  brk:[{v:40},{v:60},{v:60,rain:1}],swv:[...two,R()<.5?'stop':'steer'].map(k=>({k})),bnd:[{},{},{rain:1}]}[L.kind]};
+  brk:[{v:40},{v:60},{v:60,rain:1}],swv:[...two,R()<.5?'stop':'steer'].map(k=>({k})),bnd:[{},{},{rain:1}]}[L.kind]||advRounds2(L.kind)};
  if(code==='C1'||code==='EC')for(const r of G.av.rounds)if(r.need)r.need++;
  $('play-title').textContent=L_('Lesson: {0}',L_(L.name));$('play-place').textContent=M.name;
  advRound();renderSheet();syncCamUI();$('stage').classList.remove('yardm');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop)}
@@ -2842,9 +2848,9 @@ function advRd(s){const c=G.av.c;let i=0;while(i<c.rs.length-1&&c.cum[i+1]<=s)i+
 const advLane=(s,k)=>laneOff(advRd(s),k||0);
 function advPut(s,k,v){const P=G.P,V=G.v,q=advAt(s,advLane(s,k)),d=V.len/2-V.ro;Object.assign(P,{x:q.x-q.ux*d,y:q.y-q.uy*d,h:q.h,th:q.h,v,d:0,gear:'D',hb:false,thr:v>1?.35:0});
  let i=0;const cm=G.route.cum;while(i<cm.length-2&&cm[i+1]<s)i++;G.ri=i;G.rt=s-cm[i];Object.assign(G,{ind:0,appr:null,turn:null,nearJ:null,tm:{},laneArrive:null,laneRoad:null,laneK:k||0,c3:null,keys:{},trail:[],toasts:[],loc:null,started:true,tl:null});G.cam={x:q.x,y:q.y,h:q.h,z:8}}
-function advCar(type,s,off,v,fn,col){const D={car:[4.4,1.8],taxi:[5.3,1.95],bakkie:[5.2,1.85]}[type],a={type,l:D[0],w:D[1],col:col||pick(['#e8e8e8','#b3262e','#2a5ca8','#8a8f94']),ps:s,off,v,k:0,f:1,fw:true,t:0,next:null,stopped:new Set(),wait:0,stopT:0,hz:false,life:0};
- const pos=()=>{const q=advAt(a.ps,a.off);a.x=q.x;a.y=q.y;a.h=q.h;a.s=G.M.segBy.get(G.route.path[advIx(a.ps)]+','+G.route.path[advIx(a.ps)+1])};
- a.scr=(b,dt)=>{b.life+=dt;if(fn)fn(b,dt);b.ps+=b.v*dt;b.t+=b.v*dt;if(b.ps>G.route.len-4)b.dead=true;else pos()};pos();G.ai.push(a);return a}
+function advCar(type,s,off,v,fn,col,rev){const D={car:[4.4,1.8],taxi:[5.3,1.95],bakkie:[5.2,1.85]}[type],a={type,l:D[0],w:D[1],col:col||pick(['#e8e8e8','#b3262e','#2a5ca8','#8a8f94']),ps:s,off,v,k:0,f:1,fw:true,t:0,rev,next:null,stopped:new Set(),wait:0,stopT:0,hz:false,life:0};
+ const pos=()=>{const q=advAt(a.ps,a.off);a.x=q.x;a.y=q.y;a.h=rev?wrap(q.h+Math.PI):q.h;a.s=G.M.segBy.get(G.route.path[advIx(a.ps)]+','+G.route.path[advIx(a.ps)+1])};
+ a.scr=(b,dt)=>{b.life+=dt;if(fn)fn(b,dt);b.ps+=b.v*dt;b.t+=b.v*dt;if(b.ps>G.route.len-4||rev&&b.ps<4)b.dead=true;else pos()};pos();G.ai.push(a);return a}
 function advIx(s){const cm=G.route.cum;let i=0;while(i<cm.length-2&&cm[i+1]<s)i++;return i}
 function advPed(s,out,dq,sc){const q=advAt(s,0),W=advRd(s).W,p={z:{x:q.x,y:q.y,ux:q.ux,uy:q.uy,W},q:W/2+out,dq,x:0,y:0,t:0,sc,id:3};p.x=q.x-q.uy*p.q;p.y=q.y+q.ux*p.q;G.peds.push(p);return p}
 /* ---- one round ---- */
@@ -2863,8 +2869,9 @@ function advRound(){const A=G.av,r=A.r=A.rounds[A.i],K=A.L.kind,sp=A.sp[(A.i+A.t
   intro=['The bakkie in front may drop its load. If there is room, brake and stop. If there is no room and the next lane is open, steer around the load smoothly.'];A.msg='Watch the bakkie and the next lane'}
  if(K==='bnd'){v=Math.min(60,lim)/3.6;A.adv=clamp(Math.round(Math.sqrt((r.rain?1.7:2.5)*(V.type==='truck'||V.type==='artic'?.75:1)*sp.R)*3.6/5)*5,20,50);A.in=sp.sb-16;A.out=sp.sb+22;A.marks=[A.in];
   intro=[['Slow down while the road is still straight. Be at {0} km/h or less at the yellow line, then keep a light, steady speed through the bend.',A.adv]];if(r.rain)intro.unshift('Now try it on a wet road.')}
+ if(ADV2[K])[v,intro]=adv2Round(A,r,K,sp,V,lim);
  advPut(A.s0,0,v);A.st='card';
- advCard(L_(A.L.name),A.i&&K!=='gap'&&!r.rain&&!A.tries?intro.slice(0,1):intro,'',A.i?'Continue':'Start',()=>{const A=G.av;A.st='drive';A.t=0})}
+ advCard(L_(A.L.name),A.i&&K!=='gap'&&(!r.rain||K==='skd')&&!A.tries&&K!=='ovt'?intro.slice(0,1):intro,'',A.i?'Continue':'Start',()=>{const A=G.av;A.st='drive';A.t=0})}
 function advCard(title,ps,ext,btn,fn){const A=G.av;coCard(`<span class="tag">${esc(L_('Round {0} of {1}',A.i+1,A.rounds.length))}</span><h3>${esc(title)}</h3>${ps.map(p=>`<p>${esc(Array.isArray(p)?L_(...p):L_(p))}</p>`).join('')}${ext}`,btn,null,coClose);A.nx=fn;const p=ps[0];Array.isArray(p)?say(p[0],p.slice(1),1):say(p,[],1)}
 /* ok: move on; not ok: the same round again */
 function advEnd(ok,ps,ext){const A=G.av;if(!A||A.st!=='drive')return;A.st='card';A.flash=0;ps=Array.isArray(ps[0])||ps.length>1?ps:[ps[0]];
@@ -2878,7 +2885,8 @@ function advUpdate(dt,va){const A=G.av;if(!A||A.st!=='drive')return;const P=G.P,
  const press=down&&!A.dn;A.dn=down;
  if(A.cruise){P.v=A.cruise}
  {/* tyres can only do so much: too fast means the vehicle runs wide */
-  const ay=P.v*P.v/V.wb*Math.tan(P.d),mx=K==='bnd'?(r.rain?3.4:5):8.5,ex=Math.abs(ay)-mx;if(ex>0&&P.v>3)P.h=wrap(P.h-Math.sign(ay)*ex/P.v*dt)}
+  const ay=P.v*P.v/V.wb*Math.tan(P.d),mx=K==='bnd'?(r.rain?3.4:5):A.grav&&s>A.grav[0]&&s<A.grav[1]?2.6:8.5,ex=Math.abs(ay)-mx;if(ex>0&&P.v>3&&!A.skid)P.h=wrap(P.h-Math.sign(ay)*ex/P.v*dt)}
+ if(ADV2[K]){adv2Update(dt,va);return}
  if(s>G.route.len-14&&K!=='bnd'){advEnd(false,K==='gap'?['You were too close for too long. Ease off and let the gap grow.']:['You did not slow down for the danger.']);return}
  if(K==='haz'){
   if(A.t0==null&&r.k!=='taxi'){const need=(r.k==='ball'?2.6:2)*va+va*va/2/(V.brk);if(A.H-f<=Math.max(need,9)){A.t0=A.t;const W=advRd(A.H).W,tt=Math.max(1.5,(A.H-f)/Math.max(va,4));
@@ -2911,22 +2919,124 @@ function advUpdate(dt,va){const A=G.av;if(!A||A.st!=='drive')return;const P=G.P,
   if(va<.3&&A.t>14)advEnd(false,[['You reached the bend at {0} km/h. Slow down to {1} km/h before it.',0,A.adv]])}}
 /* ---- drawing ---- */
 function advLn(s){const r=advRd(s),o=laneOff(r,0),h=r.lw/2-.1,q=(ds,k)=>{const p=advAt(s+ds,o+k*h);return[p.x,p.y]};return[q(-.2,1),q(.2,1),q(.2,-1),q(-.2,-1)]}
-function advTop(c,g){const A=g.av;for(const s of A.marks){c.fillStyle='#ffc72c';poly(c,advLn(s));c.fill()}
+function advTop(c,g){const A=g.av;adv2Top(c,A);for(const s of A.marks){c.fillStyle='#ffc72c';poly(c,advLn(s));c.fill()}
  for(const a of g.ai)if(a.load){c.save();c.translate(a.x,a.y);c.rotate(a.h);c.fillStyle='#9a6b3a';c.fillRect(-a.l/2+.2,-.6,1.2,1.2);c.restore()}
  for(const o of A.items){if(o.k==='ball'){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(o.x+.1,o.y-.1,.3,0,7);c.fill();c.fillStyle='#ff5a1f';c.beginPath();c.arc(o.x,o.y,.3,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=.08;c.stroke()}
   else{c.save();c.translate(o.x,o.y);c.rotate(o.h+.2);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-.5,-.75,1.25,1.25);c.fillStyle='#9a6b3a';c.fillRect(-.62,-.62,1.24,1.24);c.strokeStyle='#5d3d1c';c.lineWidth=.12;c.strokeRect(-.56,-.56,1.12,1.12);c.beginPath();c.moveTo(-.56,-.56);c.lineTo(.56,.56);c.moveTo(.56,-.56);c.lineTo(-.56,.56);c.stroke();c.restore()}}}
-function adv3(c,e,g,add,dE){const A=g.av;for(const s of A.marks){const L=advLn(s),q=L.map(p=>sp3(e,p[0],p[1],.02));if(q.every(Boolean))add(dE(L[0][0],L[0][1])+4,()=>{c.fillStyle='#ffc72c';poly(c,q);c.fill()})}
+function adv3(c,e,g,add,dE){const A=g.av;adv23(c,e,A,add,dE);for(const s of A.marks){const L=advLn(s),q=L.map(p=>sp3(e,p[0],p[1],.02));if(q.every(Boolean))add(dE(L[0][0],L[0][1])+4,()=>{c.fillStyle='#ffc72c';poly(c,q);c.fill()})}
  for(const a of g.ai)if(a.load)add(dE(a.x-Math.cos(a.h)*a.l/2,a.y-Math.sin(a.h)*a.l/2)-.3,()=>box3(c,e,a.x,a.y,a.h,-a.l/2+.2,-a.l/2+1.4,.6,.9,2.1,'#b98246','#9a6b3a'));
  for(const o of A.items)add(dE(o.x,o.y),()=>{if(o.k==='ball'){const q=sp3(e,o.x,o.y,.3);if(q){c.fillStyle='#ff5a1f';c.beginPath();c.arc(q[0],q[1],Math.max(2,.3*q[2]),0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=Math.max(1,.05*q[2]);c.stroke()}}else box3(c,e,o.x,o.y,o.h+.2,-.6,.6,.6,0,1.15,'#b98246','#9a6b3a')})}
 function advHud(c,w,h){const A=G.av,cw=Math.min(340,w-24-(MR()<50?80:0)),dr=A.st==='drive';if(dr&&(A.big||A.msg)){c.fillStyle=A.L.kind==='gap'&&!A.good?'rgba(140,60,10,.95)':'rgba(15,94,62,.95)';rr(c,12,74,cw,62,12);c.fill();c.textAlign='left';c.fillStyle='#fff';
    if(A.big){c.font='700 24px "Barlow Condensed"';c.fillText(A.big,24,100,cw-24-(A.cnt?44:0));c.font='600 14px Barlow';c.fillStyle='#dff0e6';c.fillText(L_(A.msg),24,122,cw-24-(A.cnt?44:0))}else{c.font='600 17px Barlow';c.fillText(L_(A.msg),24,111,cw-24)}
    if(A.cnt){c.fillStyle='#ffc72c';c.beginPath();c.arc(12+cw-28,105,20,0,7);c.fill();c.fillStyle='#111';c.textAlign='center';c.font='700 28px "Barlow Condensed"';c.fillText(A.cnt,12+cw-28,115)}}
- if(dr&&A.flash&&A.t-A.sig<1.6){const W=Math.min(300,w-40),y=Math.max(150,h*.26);c.fillStyle='#d3131f';rr(c,w/2-W/2,y,W,74,14);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.font='700 46px "Barlow Condensed"';c.fillText(L_('BRAKE!'),w/2,y+53,W-24)}}
+ if(dr&&A.flash&&A.t-A.sig<1.6){const W=Math.min(300,w-40),y=Math.max(150,h*.26);c.fillStyle='#d3131f';rr(c,w/2-W/2,y,W,74,14);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.font='700 46px "Barlow Condensed"';c.fillText(L_(A.ft||'BRAKE!'),w/2,y+53,W-24)}}
+/* ---- second set: skids, water, tyre burst, overtaking, road dangers, hijacking ---- */
+const ADVQ={follow:{q:'The same car has followed you through several turns. What do you do?',o:['Drive to a police station or a busy place','Go home as quickly as you can','Stop and ask what they want'],ok:'Right. Go where there are people and light. Do not lead them to your home.',no:'Not safe. Drive to the nearest police station or a busy place instead.'},
+ gate:{q:'You are almost home. People you do not know are waiting near your gate. What do you do?',o:['Drive past and go to a safe, busy place','Stop in front of the gate and wait','Open the gate quickly and drive in'],ok:'Right. Drive past, and phone for help from a safe place.',no:'Not safe. In front of a gate you can be blocked in. Drive past and go to a safe place.'},
+ comply:{q:'Someone threatens you and demands your vehicle. What do you do?',o:['Stay calm, do what they say and let it go','Argue or fight back','Grab your phone and bag first'],ok:'Right. Your life is worth more than any vehicle.',no:'That could cost your life. Do what they say and let the vehicle go.',x:'Keep your hands where they can see them, move away and do not argue. When you are safe, call 10111 or 112.'}};
+const ADV2={skd:1,aqu:1,bst:1,ovt:1,rdr:1,hjk:1};
+function advRounds2(k){const d=R()<.5?1:-1;return{skd:[{d,rain:1},{d:-d,rain:1},{d:R()<.5?1:-1,rain:1,hard:1}],aqu:[{k:'float',rain:1},{k:'slow',rain:1},{k:'float',rain:1,night:1}],bst:[{d},{d:-d},{d:R()<.5?1:-1,rain:1}],
+ ovt:[{k:'go',n:2},...(R()<.5?[{k:'no'},{k:'go',n:1}]:[{k:'go',n:3},{k:'no'}])],rdr:[{k:'hole'},{k:'gravel'},{k:'cow'}],hjk:[{k:'gap'},{k:'follow'},{k:'gate'},{k:'comply'}]}[k]}
+function adv2Round(A,r,K,sp,V,lim){let v=50/3.6,intro=[];Object.assign(A,{skid:0,sl:0,sr:0,si:0,gs:0,noas:0,asl:null,pool:null,grav:null,hole:null,cow:null,out:0,ft:'',rec:null,okT:0});
+ if(K==='skd'){A.noas=1;A.cruise=v;A.at=1.8+R()*2;A.ft='SKID!';intro=['The road is wet and your speed is held at 50 km/h. The back of the vehicle will slide. Do not brake. Take your foot off, look where you want to go and steer gently that way.','As it straightens, straighten the wheel too, or it will slide the other way.'];A.msg='Wait for the slide'}
+ if(K==='aqu'){v=60/3.6;const p=A.s0+(r.k==='slow'?128:62+R()*34)+V.len/2;A.pool=[p,p+34];
+  if(r.k==='slow'){A.marks=[p-3];A.adv=40;intro=[['Now stop it from happening. Slow down to {0} km/h or less before the water, and do not brake in it.',40]]}
+  else{A.noas=1;A.cruise=v;intro=['Your speed is held at 60 km/h. On deep water the tyres can float and lose their grip. When that happens, ease off, do not brake and keep the wheel straight until they grip again.'];if(r.night)intro.unshift('The same again at night, when water is harder to see.');A.msg='Watch for water on the road'}}
+ if(K==='bst'){v=60/3.6;A.noas=1;A.cruise=v;A.at=1.4+R()*2;A.ft='TYRE BURST!';intro=['A tyre is going to burst. Hold the wheel firmly and steer straight. Do not brake hard. Let the vehicle slow down by itself, then brake gently and stop on the left.'];if(r.rain)intro.unshift('Now try it on a wet road.');A.msg='Hold the wheel firmly'}
+ if(K==='ovt'){v=30/3.6;A.lead=advCar('bakkie',A.s0+V.len/2+20,advLane(A.s0,0),v,a=>{a.off=advLane(a.ps,0)},'#8a8f94');A.on=(ps)=>advCar('car',ps,-advLane(ps,0),-50/3.6,a=>{a.off=-advLane(a.ps,0)},null,1);
+  const L=G.route.len-8;if(r.k==='no'){for(let p=A.s0+64;p<L;p+=58)A.on(p);A.nt=0}else for(let i=0;i<r.n;i++)A.on(Math.min(L,A.s0+96+i*34));
+  intro=['You are behind a slow bakkie. Pass only if you can see that the road ahead is clear for long enough. If it is not, stay behind.','Indicate, move out, pass, and move back when there is space in front of the bakkie.'];A.msg='Look far ahead'}
+ if(K==='rdr'){v=Math.min(50,lim)/3.6;A.H=A.s0+124+V.len/2;
+  if(r.k==='hole'){A.hole={s:A.H,off:advLane(A.H,0)+.35};intro=['There is a pothole ahead. Slow down before it, not on it. Do not swerve into the other lane.'];A.msg='Slow down before the pothole'}
+  if(r.k==='gravel'){A.grav=[A.H,A.H+56];A.marks=[A.H-3];A.adv=40;intro=[['Loose gravel ahead. It gives much less grip. Slow down to {0} km/h or less before it, then steer and brake gently.',40]];A.msg='Slow down before the gravel'}
+  if(r.k==='cow'){const W=advRd(A.H).W;A.cow={s:A.H,q:W/2+1.7,dq:0,t:0};advCow(A.cow);intro=['Animals often stand near the road and can walk out without warning. Slow down early, brake in a straight line and do not swerve.'];A.msg='Watch the side of the road'}}
+ if(K==='hjk'){v=Math.min(40,lim)/3.6;
+  if(r.k==='gap'){A.H=A.s0+96;A.mn=Math.max(2,Math.round(V.len/2));A.lead=advCar('car',A.H,advLane(A.H,0),0,a=>{a.off=advLane(a.ps,0);a.brk=true},'#e8e8e8');intro=[['Stop behind the car in front. Leave at least {0} metres, about half a vehicle length, so you can steer out if you need to.',A.mn]];A.msg='Stop and leave a way out'}
+  if(r.k==='follow'){const bk=V.len/2+(V.trailer?14:0)+13;A.s0=Math.max(A.s0,bk+6);A.lead=advCar('car',A.s0-bk,advLane(A.s0,0),v,a=>{const t=coCum()-V.len/2-(V.trailer?14:0)-13;a.v=clamp((t-a.ps)*1.2+Math.abs(G.P.v),0,22);a.off=advLane(a.ps,0)},'#2b2f33');intro=['Drive on and check your mirrors. You will get a question.'];A.msg='Check your mirrors'}
+  if(r.k==='gate'){intro=['You are nearly home. Keep looking around you. You will get a question.'];A.msg='Look around you'}
+  if(r.k==='comply')intro=['The last question is the most important one. Take your time.']}
+ return[v,intro]}
+function advCow(w){const q=advAt(w.s,w.q);w.x=q.x;w.y=q.y;w.h=q.h-Math.PI/2}
+/* a question with three answers; closing it asks again */
+function advAsk(k){const A=G.av,Q=ADVQ[k];A.st='card';const o=Q.o.map((t,i)=>[R(),t,i]).sort((a,b)=>a[0]-b[0]);
+ coCard(`<span class="tag">${esc(L_('Round {0} of {1}',A.i+1,A.rounds.length))}</span><h3>${esc(L_(Q.q))}</h3><div class="aopts">${o.map(x=>`<button type="button" class="btn alt" data-o="${x[2]}">${esc(L_(x[1]))}</button>`).join('')}</div>`,'Continue',null,null);
+ const el=$('cmsg');el.querySelector('.acts').remove();const px=el.querySelector('.px');if(px)px.remove();el.onclick=null;A.nx=()=>advAsk(k);say(Q.q,[],1);setTimeout(()=>{const b=el.querySelector('[data-o]');if(b)b.focus()},30);
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const good=b.dataset.o==='0';A.nx=null;coClose();A.st='drive';advEnd(good,[good?Q.ok:Q.no,...(Q.x?[Q.x]:[])])})}
+/* sliding: the vehicle keeps moving along psi while its nose points somewhere else */
+function advSlide(A,dt,v){const P=G.P,V=G.v,d=V.len/2-V.ro;if(A.cx==null){const c=ctr(P,V);A.cx=c.x;A.cy=c.y;A.psi=P.h;A.sv=P.v}else{A.cx+=Math.cos(A.psi)*v*dt;A.cy+=Math.sin(A.psi)*v*dt}
+ P.v=A.sv=v;P.h=wrap(A.psi+A.sl);if(!V.trailer)P.th=P.h;P.x=A.cx-Math.cos(P.h)*d;P.y=A.cy-Math.sin(P.h)*d}
+function adv2Update(dt,va){const A=G.av,P=G.P,V=G.v,k=G.keys,K=A.L.kind,r=A.r,half=V.len/2,s=coCum(),f=s+half,down=!!k.down,up=!!k.up,l=G.loc,si=clamp((k.left?1:0)-(k.right?1:0)-(k.ax||0),-1,1),steer=Math.abs(si)>.3,lat=l?l.latT:0;
+ if(K==='skd'){
+  if(A.sig==null){A.big='50 km/h';if(A.t>=A.at){A.sig=A.t;A.cruise=0;A.skid=1;A.cx=null;A.cg=0;A.sr=r.d*(r.hard?1.9:1.5);A.flash=1;A.big='';A.msg='Foot off. Steer where you want to go';say('Skid!',[],1);SFX.pen()}}
+  else if(A.skid){A.si+=clamp(si-A.si,-6*dt,6*dt);if(down)A.bk+=dt;if(up)A.gs+=dt;/* correct steering brings the grip back */if(A.si*A.sl<-.02)A.cg+=dt;const cg=Math.min(1,A.cg/1.3),g=3.2*(1-cg)+(down?3:0)+(up?1.5:0);
+   A.sr+=(g*A.sl+(3.6-1.4*cg)*A.si-(2.2+2.6*cg)*A.sr-(Math.abs(A.sl)<.16||cg>=1&&!down?7*A.sl:0))*dt;A.sl+=A.sr*dt;advSlide(A,dt,Math.max(4,(A.sv??P.v)-1.4*dt));A.psi=wrap(A.psi+(.1*A.sl+.8*wrap(advAt(s,0).h-A.psi))*dt);
+   if(Math.abs(A.sl)>1.15){advEnd(false,[A.bk>.3?'The vehicle spun. Braking made the slide worse: take your foot off.':A.sl*r.d>0?'The vehicle spun. Steer sooner, towards where you want to go.':'It slid the other way. Straighten the wheel as the vehicle straightens.']);return}
+   if(A.t-A.sig>.5&&Math.abs(A.sl)<.1&&Math.abs(A.sr)<.45)A.okT+=dt;else A.okT=0;
+   if(A.okT>.3){A.skid=0;A.rec=A.t;P.d=0;A.msg='Good. Carry on slowly'}}
+  else if(A.t-A.rec>1.1){if(A.bk>.35)advEnd(false,['You braked in the slide. Take your foot off and steer instead.']);else if(A.gs>.6)advEnd(false,['You kept accelerating. Take your foot off.']);else advEnd(true,[['You had the vehicle straight again in {0} seconds.',sec1(A.rec-A.sig)]])}}
+ else if(K==='aqu'){const[p0,p1]=A.pool;
+  if(r.k==='slow'){if(f<p0){A.big='40 km/h';A.msg='Slow down before the water'}
+   else{if(A.vin==null){A.vin=Math.round(va*3.6);A.big='';A.msg='Light and steady'}if(down&&f>p0+2&&s-half<p1)A.bk+=dt;
+    if(A.vin>43){advEnd(false,[['You reached the water at {0} km/h. Slow down to {1} km/h before it.',A.vin,40]]);return}
+    if(s-half>p1+3)advEnd(A.bk<=.4,[A.bk>.4?'You braked in the water. Do your braking before it.':'You slowed down first, so the tyres kept their grip.'])}
+   if(va<.3&&A.t>14)advEnd(false,[['You reached the water at {0} km/h. Slow down to {1} km/h before it.',0,40]])}
+  else if(A.sig==null){A.big='60 km/h';if(f>=p0){A.sig=A.t;A.cruise=0;A.skid=1;A.cx=null;A.big='';A.msg='The tyres are floating. Stay calm';say('The tyres are floating. Stay calm',[],1)}}
+  else if(A.skid){if(down)A.bk+=dt;if(steer)A.sb+=dt;if(up)A.gs+=dt;advSlide(A,dt,Math.max(5,(A.sv??P.v)-.7*dt));P.d=clamp(P.d,-.02,.02);if(s>p1){A.skid=0;A.rec=A.t;A.msg='The tyres grip again'}}
+  else if(A.t-A.rec>.7){if(A.bk>.3)advEnd(false,['You braked while the tyres were floating. That can spin the vehicle. Ease off and wait.']);else if(A.sb>.4)advEnd(false,['You turned the wheel while the tyres were floating. Keep it straight until they grip.']);else if(A.gs>.6)advEnd(false,['You kept accelerating. Take your foot off.']);else advEnd(true,['You eased off and kept the wheel straight until the tyres gripped again.'])}}
+ else if(K==='bst'){
+  if(A.sig==null){A.big='60 km/h';if(A.t>=A.at){A.sig=A.t;A.cruise=0;A.flash=1;A.bad=lat;SFX.crash();say('Tyre burst! Hold the wheel firmly',[],1)}}
+  else{const slow=va<40/3.6;A.big=Math.round(va*3.6)+' km/h';A.msg=slow?'Now brake gently and stop on the left':'Hold it straight. Do not brake';
+   if(va>.5){P.h=wrap(P.h+r.d*(r.rain?.1:.085)*Math.min(1,va/14)*dt);P.v=Math.max(0,P.v-1.1*dt)}
+   if(down&&!slow){A.bk+=dt;if(A.bk>.35){advEnd(false,['You braked too soon. After a burst, let the vehicle slow down by itself first.']);return}}
+   if(up){A.gs+=dt;if(A.gs>1.2){advEnd(false,['You kept accelerating. Take your foot off.']);return}}
+   const o=lat-advLane(s,0);if(o<-1.9){advEnd(false,['The burst tyre pulled you out of your lane. Hold the wheel firmly and steer straight.']);return}
+   if(va<.3)advEnd(true,['You kept it straight, slowed down gently and stopped on the left.','In real life, switch on your hazard lights and put out your warning triangle.'])}}
+ else if(K==='ovt'){const a=A.lead,L=advLane(s,0);A.asl=lat<0?-L:L;G.tm.ws=0;A.t2=(A.t2||0);
+  if(r.k==='no'){A.nt+=dt;if(A.nt>58/(50/3.6)){A.nt=0;A.on(G.route.len-8)}}
+  let d=1e9;for(const b of G.ai)if(b.rev&&b.ps>s-half)d=Math.min(d,b.ps-b.l/2-f);const wr=lat<.1;
+  if(wr&&!A.out){A.out=1;A.sgn=G.ind===1||G.t-(G.indRT??-99)<3}
+  if(wr&&(d/(va+50/3.6)<2||r.k==='no')){advEnd(false,['That gap was too small. Wait until the road ahead is clear for long enough.']);return}
+  const g=s-half-(a.ps+a.l/2);if(A.out)A.msg=g>4?'Move back to the left':'Pass without delay';
+  if(A.out&&lat>L-.8){if(g>4){advEnd(true,['You waited for a clear gap and passed safely.',...(A.sgn?[]:['Next time, indicate right before you move out.'])]);return}if(g<-a.l-V.len)A.out=0;else if(g>0){advEnd(false,['You moved back too soon. Leave space in front of the vehicle you passed.']);return}}
+  if(r.k==='no'&&A.t>11)advEnd(true,['Good decision: there was no safe gap, so you stayed behind.']);
+  else if(r.k==='go'&&!A.out&&s>G.route.len-125||s>G.route.len-20)advEnd(false,['The road was clear after the oncoming cars, but you did not pass in time. Try again.'])}
+ else if(K==='rdr'){
+  if(r.k==='hole'){const h=A.hole;if(s-half<h.s&&f>h.s-45&&lat<.1)A.sb+=dt;if(f>=h.s&&A.vin==null){A.vin=Math.round(va*3.6);const c=ctr(P,V);A.hit=Math.abs(lat-h.off)<V.wid/2+.3;A.bk=down&&va>1?1:0;if(A.hit&&A.vin>8)SFX.crash()}
+   if(A.sb>.25)advEnd(false,['You swerved across the centre line. Slow down and stay in your lane.']);
+   else if(A.vin!=null&&s-half>h.s+2)advEnd(!A.hit||A.vin<=27&&!A.bk,[!A.hit?'You steered around it smoothly and stayed in your lane.':A.vin>27?['You hit the pothole at {0} km/h. Slow down to {1} km/h before it.',A.vin,25]:A.bk?'You braked on the pothole. Slow down before it, then let go of the brake.':'You slowed down first and rolled over it gently.'].map(x=>x));
+   else if(f<h.s){A.big='25 km/h';if(va<.3&&A.t>14)advEnd(false,['Do not stop in the road. Roll over it slowly.'])}}
+  if(r.k==='gravel'){const[p0,p1]=A.grav;if(f<p0){A.big='40 km/h';if(va<.3&&A.t>14)advEnd(false,['Do not stop in the road. Roll over it slowly.'])}
+   else{if(A.vin==null){A.vin=Math.round(va*3.6);A.big='';A.msg='Light and steady'}if(down&&va>4&&s<p1)A.bk+=dt;
+    if(A.vin>43)advEnd(false,[['You reached the gravel at {0} km/h. Slow down to {1} km/h before it.',A.vin,40]]);else if(A.bk>.5)advEnd(false,['You braked hard on the gravel. Do your braking before it.']);else if(s-half>p1)advEnd(true,['You slowed down before the gravel and kept a light touch.'])}}
+  if(r.k==='cow'){const w=A.cow;if(A.t0==null){const need=2.7*va+va*va/2/V.brk;if(w.s-f<=Math.max(need,9)){A.t0=A.t;w.dq=-clamp((w.q-advLane(w.s,0)+.3)/Math.max(1.6,(w.s-f)/Math.max(va,4)),1,2)}}
+   else{w.q+=w.dq*dt;w.t+=dt;advCow(w);if(down&&A.tb==null)A.tb=A.t;if(steer&&va>5)A.sb+=dt}
+   const c=circles(P,V);if(c.some(q=>[-.6,0,.7].some(e=>Math.hypot(q[0]-w.x-Math.cos(w.h)*e,q[1]-w.y-Math.sin(w.h)*e)<q[2]+.4))){SFX.crash();advEnd(false,['You hit the animal. Slow down as soon as you see animals near the road.']);return}
+   if(A.sb>.5)advEnd(false,['You swerved. Brake in a straight line instead: swerving can roll the vehicle or put you in front of another one.']);
+   else if(A.t0!=null&&(va<.5&&A.t-A.t0>1||s-half>w.s+2)){if(A.tb==null&&va>8)advEnd(false,['You did not slow down for the danger.']);else advEnd(true,['You slowed down in a straight line and gave the cow time to cross.','Where there is one animal, there are often more.'])}}}
+ else if(K==='hjk'){
+  if(r.k==='gap'){const g=A.lead.ps-A.lead.l/2-f;if(va<.2&&A.t>1.5){A.st2+=dt;if(A.st2>.7){if(g>14){A.msg='Move up a little';return}if(g<A.mn-.15)advEnd(false,[['You stopped {0} m behind it. Leave at least {1} m, so you can steer out.',sec1(Math.max(0,g)),A.mn]]);else advEnd(true,[['You left {0} m. That gives you a way out if you need it.',sec1(g)],'Keep your doors locked and windows closed, and look around while you wait.'])}}else{A.st2=0;A.msg='Stop and leave a way out'}}
+  else if(A.t>(r.k==='follow'?6:r.k==='gate'?4:.05)||s>G.route.len-30)advAsk(r.k)}}
+/* ---- drawing for the second set ---- */
+function advStrip(s0,s1,st,fn){for(let s=s0;s<s1-.01;s+=st){const e=Math.min(s1,s+st),W=advRd(s).W/2-.15,a=advAt(s,W),b=advAt(e,W),c=advAt(e,-W),d=advAt(s,-W);fn([[a.x,a.y],[b.x,b.y],[c.x,c.y],[d.x,d.y]],s)}}
+function advBlob(h,m){const o=[];for(let i=0;i<9;i++){const t=i/9*2*Math.PI,k=m*(.82+.18*Math.sin(i*2.4)),q=advAt(h.s+Math.cos(t)*.85*k,h.off+Math.sin(t)*.6*k);o.push([q.x,q.y])}return o}
+const GRV=[];for(let i=0;i<14;i++)GRV.push([hash(i,31),hash(i,47),hash(i,53)]);
+function advStones(s,fn){for(const q of GRV){const W=advRd(s).W-1,p=advAt(s+q[0]*4,(q[1]-.5)*W);fn(p,q[2]>.5?'#8d7750':'#d3bd92')}}
+function adv2Top(c,A){if(A.pool)advStrip(...A.pool,4,q=>{c.fillStyle='rgba(120,165,205,.62)';poly(c,q);c.fill()});
+ if(A.grav)advStrip(...A.grav,4,(q,s)=>{c.fillStyle='#b39c70';poly(c,q);c.fill();advStones(s,(p,k)=>{c.fillStyle=k;c.fillRect(p.x-.1,p.y-.1,.2,.2)})});
+ if(A.hole)for(const[m,k]of[[1.18,'#6d6a64'],[1,'#1d1b19']]){c.fillStyle=k;poly(c,advBlob(A.hole,m));c.fill()}
+ if(A.cow){const w=A.cow;c.save();c.translate(w.x,w.y);c.rotate(w.h);c.fillStyle='#7a4a2a';c.fillRect(-.95,-.34,1.8,.68);c.fillStyle='#f0e8dc';c.fillRect(-.4,-.34,.5,.4);c.fillStyle='#5d3820';c.fillRect(.85,-.2,.5,.4);c.restore()}}
+function adv23(c,e,A,add,dE){const flat=(q,z)=>prj(e,q.map(p=>tr(e,p[0],p[1],z)));
+ if(A.pool)advStrip(...A.pool,4,(q,s)=>add(dE((q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2)+6,()=>{const z=flat(q,.02);if(z){c.fillStyle=G.S.night?'rgba(70,95,125,.7)':'rgba(140,180,214,.66)';poly(c,z);c.fill()}}));
+ if(A.grav)advStrip(...A.grav,4,(q,s)=>add(dE((q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2)+6,()=>{const z=flat(q,.02);if(z){c.fillStyle='#b39c70';poly(c,z);c.fill()}advStones(s,(p,k)=>{const t=sp3(e,p.x,p.y,.03);if(t){const r=clamp(.09*t[2],.6,14);c.fillStyle=k;c.fillRect(t[0]-r,t[1]-r*.45,r*2,r*.9)}})}));
+ if(A.hole){const q=advAt(A.hole.s,A.hole.off);add(dE(q.x,q.y)+5,()=>{for(const[m,k]of[[1.18,'#6d6a64'],[1,'#1d1b19']]){const z=flat(advBlob(A.hole,m),.02);if(z){c.fillStyle=k;poly(c,z);c.fill()}}})}
+ if(A.cow){const w=A.cow;add(dE(w.x,w.y),()=>{const B=(s0,s1,o,hw,z0,z1,k)=>box3(c,e,w.x-Math.sin(w.h)*o,w.y+Math.cos(w.h)*o,w.h,s0,s1,hw,z0,z1,k,k),g=w.dq?Math.sin(w.t*7)*.13:0,far=(e.x-w.x)*-Math.sin(w.h)+(e.y-w.y)*Math.cos(w.h)>0?1:-1,N='#7a4a2a',D='#5a351e';
+  for(const o of [-.2*far,.2*far]){const t=o*far>0?g:-g;B(-.85+t,-.65+t,o,.09,0,.75,D);B(.5-t,.7-t,o,.09,0,.75,D)}
+  B(-.95,.85,0,.34,.68,1.35,N);B(-.45,.1,.02*far,.345,.85,1.352,'#efe6d8');B(.8,1.1,0,.17,.95,1.38,N);B(1.02,1.3,0,.17,1,1.42,N);B(1.3,1.48,0,.13,.98,1.2,'#d9b9a0');B(1.08,1.14,0,.36,1.4,1.52,'#e9e0cf');B(-1,-.95,0,.04,.6,1.25,D)})}}
 /* ---- pages ---- */
 function advHub(){stopGame();const p=prog(),code=save.profile.code,pay=payOn(),lk=pay?'Subscribe to unlock':'Create a free account to unlock';
  $('brief-main').innerHTML=`<span class="muted">${esc(VEH[code].code)}</span><h2>Advanced driving</h2><p class="muted" style="margin:0 0 12px">Go beyond the test: spot danger early, keep a safe gap, brake hard and handle bends.</p>
  <div class="lsecs">${advList().map(l=>`<button type="button" class="lv les adv" data-adv="${l.id}"><h3>${l.name}</h3><div class="pl">${l.desc}</div>${advLock(l)?`<div class="st">${lk}</div>`:p.best['les_'+l.id]?'<div class="st ok">Done</div>':'<div class="st">Not done yet</div>'}</button>`).join('')}</div>
- ${code!=='A'&&code!=='B'?'<p class="muted small">Brake or swerve only shows for Codes A and B: a sudden swerve can tip a heavy vehicle over.</p>':''}
+ ${code!=='A'&&code!=='B'?'<p class="muted small">Brake or swerve only shows for Codes A and B: a sudden swerve can tip a heavy vehicle over.</p>':''}${code!=='B'?'<p class="muted small">Some lessons only show for the vehicles they suit.</p>':''}
  <div class="rule">${ADVNOTE}</div><div class="acts"><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
  document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advStart(ADV.find(l=>l.id===b.dataset.adv)));$('back').onclick=showLevels;curBrief=null;$('assist').checked=!!save.settings.assist;if($('coachrow'))$('coachrow').hidden=true,$('sgxrow').hidden=true;syncCamUI();show('s-brief')}
 function advFinish(){const A=G.av,L=A.L,p=prog(),l=advList(),nx=l[l.indexOf(L)+1];p.best['les_'+L.id]=1;persist();saveProgressCloud(save.profile.code);
