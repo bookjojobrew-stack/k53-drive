@@ -193,6 +193,20 @@ body.race.land .scard{left:364px;right:auto;top:74px;bottom:auto;transform:none;
 body.race.land .stage .cbanner{display:none}body.race.land .cdemo{bottom:8px}
 body.race.port .stage .cbanner{display:none}
 @media (max-width:779px){body.race.land .scard{left:152px;top:142px;max-width:min(270px,calc(100% - 152px - 204px))}body.race.land .stage:has(.scard:not([hidden])) .coach{display:none}}
+/* pop-ups while driving: see-through everywhere; on a phone they sit behind the car, or beside it when the phone is sideways */
+.stage .coach,.stage .scard{background:rgba(6,32,21,.62);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75);box-shadow:none}.stage .scard svg{opacity:.95}.stage .scard span{display:block;line-height:1.25;color:#e6f1eb}.stage .coach p{color:#d3e5db}.stage .cbanner{background:rgba(255,199,44,.8)}
+#s-play .sq{background:rgba(4,12,8,.3)}#s-play .sq .box{background:rgba(255,255,255,.93)}.stage .cdemo .box{background:rgba(255,255,255,.88)}
+body.race.port .stage .coach,body.race.port .stage .scard{left:8px;right:8px;top:auto;bottom:22px;max-width:none;width:auto;transform:none;padding:6px 44px 6px 10px}
+body.race.port .stage .scard{padding-left:6px}
+body.race .stage:has(.scard:not([hidden])) .coach{display:none}
+body.race.port .stage #cmsg.sq,body.race.port .stage #sq{position:fixed;z-index:31;align-items:flex-end;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent 45%,rgba(4,12,8,.5) 75%)}
+body.race.port .stage .sq .box{max-width:none;max-height:100%;overflow:auto;padding:14px 16px}
+body.race.port .stage .cdemo{position:fixed;z-index:31;bottom:max(14px,env(safe-area-inset-bottom))}
+body.race.land .stage .coach,body.race.land .stage .scard{left:12px;right:auto;top:142px;bottom:auto;transform:none;max-width:340px;padding:5px 42px 5px 8px}
+body.race.land .stage[data-cam=driver] .coach,body.race.land .stage[data-cam=driver] .scard{left:140px;max-width:212px}
+body.race.land .stage #cmsg.sq{justify-content:flex-start;background:linear-gradient(90deg,rgba(4,12,8,.5),transparent 60%)}body.race.land .stage #cmsg.sq .box{max-width:min(310px,40%);max-height:100%;overflow:auto;padding:12px 14px}
+.pad .sb[data-k=gfx] i{font-size:17px;letter-spacing:-.5px}.pad .sb[data-k=gfx][aria-pressed=true]{background:var(--y);color:#111}.pad .sb[data-k=gfx][aria-pressed=true] span{color:#111}.pad .sb[data-k=gfx].na{opacity:.55}
+body.race.land .sb[data-k=gfx]{right:calc(var(--pr) + 56px);bottom:14px}body.race.land .pad .sb[data-k=gfx][aria-pressed=true]{background:var(--y)}.gfxtop{display:none}@media (max-width:980px){.gfxtop{display:block}body:has(#gfxtop) .gfxlow{display:none}}
 #rp-set{display:flex;gap:10px;align-items:center}#rp-set .langsel{margin:0;flex:1}#rp-set .langsel select{width:100%;max-width:none;min-height:44px}#rp-set .sndbtn{width:44px;height:44px}
 @media (max-width:400px){body.race.port .pad .sb span{font-size:9px}}
 html:not([lang^=en]) .pad .ped b{font-size:11.5px}
@@ -361,7 +375,7 @@ html:not([lang^=en]) .pad .ped b{font-size:11.5px}
           <span class="gfxrow"><kbd>G</kbd></span><span class="gfxrow">Change graphics</span>
         </div>
         <div class="field" style="margin:14px 0 4px"><span class="lbl" id="camlbl">Camera view</span><div class="seg" role="radiogroup" aria-labelledby="camlbl" id="camseg"></div><p class="muted small" style="margin:2px 0 0">Driver's seat puts you behind the wheel with working mirrors. Press <kbd>C</kbd> or tap View while driving to switch.</p></div>
-        <div class="field gfxrow" style="margin:14px 0 4px"><span class="lbl" id="gfxlbl">Graphics</span><div class="seg gfxseg" role="radiogroup" aria-labelledby="gfxlbl"></div><p class="muted small" style="margin:2px 0 0">3D looks more real but needs a faster phone or computer. If it runs slowly, the game goes back to Standard by itself. The top-down map looks the same in both.</p></div>
+        <div class="field gfxrow gfxlow" style="margin:14px 0 4px"><span class="lbl" id="gfxlbl">Graphics</span><div class="seg gfxseg" role="radiogroup" aria-labelledby="gfxlbl"></div><p class="muted small" style="margin:2px 0 0">3D looks more real but needs a faster phone or computer. If it runs slowly, the game goes back to Standard by itself. The top-down map looks the same in both.</p></div>
         <div class="field" id="ctlrow" style="margin:14px 0 4px"><span class="lbl" id="ctllbl">Steering on a phone</span><div class="seg ctlseg" role="radiogroup" aria-labelledby="ctllbl"></div></div>
         <label class="chk"><input type="checkbox" id="assist"><span><b>Lane assist.</b> Gently keeps you centred in your lane when you are not steering. The examiner still marks everything else.</span></label>
         <label class="chk"><input type="checkbox" id="sfxchk"><span><b>Sound effects.</b> Engine, indicator and examiner sounds.</span></label>
@@ -386,6 +400,7 @@ html:not([lang^=en]) .pad .ped b{font-size:11.5px}
             <button type="button" class="sb" data-k="il"><i>◀</i><span>Signal</span></button>
             <button type="button" class="sb fo" data-k="obs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>Observe</span></button>
             <button type="button" class="sb" data-k="view"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5l-1.5 2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.500L15 5zm3 4a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zm0 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg><span>View</span></button>
+            <button type="button" class="sb" data-k="gfx" aria-pressed="false"><i data-notr>3D</i><span>Graphics</span></button>
             <button type="button" class="sb" data-k="pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pause</span></button>
             <button type="button" class="sb" data-k="gear"><i>R</i><span>Reverse</span></button>
             <button type="button" class="sb fo" data-k="hb"><i>P</i><span>Handbrake</span></button>
@@ -437,7 +452,7 @@ html:not([lang^=en]) .pad .ped b{font-size:11.5px}
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=20;
+const LANG_KEY='k53drive.lang',I18N_V=21;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -1629,6 +1644,15 @@ function turnIcon(c,x,y,dir){c.save();c.translate(x,y);c.strokeStyle='#fff';c.fi
  c.restore()}
 const MR=()=>RC||CW<=820?36:54;
 const ATX=()=>RC==='land'&&!NOHUD?248:0;
+/* the sign card or lesson steps showing now, measured inside the picture */
+function tipBox(){for(const id of ['scard','coach']){const q=$(id);if(q.hidden||!q.offsetParent)continue;const a=$('stage').getBoundingClientRect(),b=q.getBoundingClientRect();return{y0:b.top-a.top,y1:b.bottom-a.top}}return null}
+/* phone messages: upright, stacked upwards behind the car; sideways, up in the sky or in the column on the left. At most two, one if a tip is showing. */
+function phoneToasts(c,g,w,h){if(!RC||g.mode!=='road')return false;if(g.failed)return true;let L=g.toasts.filter(t=>g.t-t.t<=3);if(!L.length)return true;const tip=tipBox();L=L.slice(tip?-1:-2);
+ const land=RC==='land';let x0=8,x1=w-8,y=0,st=38;
+ if(land){x0=364;x1=w-(g.coach&&g.cue&&!g.cueShut?242:96);y=78;if(x1-x0<170){x0=190;x1=w/2+4;y=16;L=L.slice(-1)}}else{y=(tip?tip.y0:!g.av&&g.t<TIP_S?h-84:h-22)-38;st=-38;L.reverse();if(h<470&&g.coach&&g.cue&&!g.cueShut)x1=w-118}
+ if(land&&y===78&&g.av&&g.av.flash&&g.av.t-g.av.sig<1.6)y=132;
+ for(const t of L){c.globalAlpha=clamp(3-(g.t-t.t),0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.74)':'rgba(15,94,62,.74)';const m=(t.pts>0?`−${t.pts}  `:'')+t.msg;let f=15;do{c.font=`600 ${f}px Barlow`}while(c.measureText(m).width>x1-x0-20&&--f>11);const tw=Math.min(x1-x0,c.measureText(m).width+24),tx=(x0+x1)/2;rr(c,tx-tw/2,y,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m,tx,y+21,tw-16);c.globalAlpha=1;y+=st}
+ return true}
 function hud(c,g,w,h){if(NOHUD)return;
  const P=g.P;c.textBaseline='alphabetic';
  if(g.amb&&g.amb.ph==='chase'&&Math.hypot(g.amb.x-P.x,g.amb.y-P.y)<80){const on=g.t%.5<.25;c.fillStyle=on?'rgba(255,40,40,.4)':'rgba(40,90,255,.4)';c.fillRect(0,0,12,h);c.fillRect(w-12,0,12,h)}
@@ -1644,11 +1668,11 @@ function hud(c,g,w,h){if(NOHUD)return;
  const obs=g.t-g.lastObs<1.4;c.fillStyle=obs?'#3ee06e':'rgba(255,255,255,.15)';rr(c,w-128,38,62,18,9);c.fill();c.fillStyle=obs?'#062015':'#cfe3d8';c.font='600 11px Barlow';c.textAlign='center';c.fillText(obs?'Observing':'Mirrors',w-97,51);
  let ty=78;
  if(g.mode==='road'){
-  if(g.av){advHud(c,w,h);ty=148}else{const gp=gps(),cw=Math.min(340,w-24-(MR()<50?80:0));c.fillStyle='rgba(15,94,62,.95)';rr(c,12,74,cw,62,12);c.fill();turnIcon(c,44,106,gp.dir);
+  if(g.av){advHud(c,w,h);ty=148}else{const gp=gps(),cw=Math.min(340,w-24-(MR()<50?80:0));c.fillStyle='rgba(15,94,62,.74)';rr(c,12,74,cw,62,12);c.fill();turnIcon(c,44,106,gp.dir);
   c.textAlign='left';c.fillStyle='#fff';c.font='700 24px "Barlow Condensed"';c.fillText(gp.dir==='end'?`${Math.round(gp.dist)} m`:`${Math.round(gp.dist/10)*10} m`,74,100);
   c.font='500 14px Barlow';c.fillStyle='#dff0e6';const tx=gp.dir==='end'?(g.mis||g.dest?misText(g):g.S.toll||(g.lesson&&g.lesson.kind==='toll')?'Carry on along the freeway':'Stop at the destination'):L_(gp.name?`Turn ${gp.dir} onto {0}`:`Turn ${gp.dir}`,gp.name);const tt=L_(tx);c.fillText(tt.length>48?tt.slice(0,47)+'…':tt,74,122,cw-70);
   ty=148;
-  const mt=L_(misText(g));if(mt&&gp.dir!=='end'){c.fillStyle='rgba(6,32,21,.9)';rr(c,12,142,cw,34,10);c.fill();c.fillStyle='#ffc72c';c.font='600 14px Barlow';c.textAlign='left';c.fillText(mt.length>48?mt.slice(0,47)+'…':mt,24,164,cw-24);ty=186}}g.hudY=ty;
+  const mt=L_(misText(g));if(mt&&gp.dir!=='end'){c.fillStyle='rgba(6,32,21,.66)';rr(c,12,142,cw,34,10);c.fill();c.fillStyle='#ffc72c';c.font='600 14px Barlow';c.textAlign='left';c.fillText(mt.length>48?mt.slice(0,47)+'…':mt,24,164,cw-24);ty=186}}g.hudY=ty;
   const mm=g.M.mini,r=MR(),mx=w-r-12,my=r+(r<50?74:76);if(w>520||true){c.save();c.beginPath();c.arc(mx,my,r,0,7);c.clip();c.fillStyle='#e9e4d8';c.fillRect(mx-r,my-r,2*r,2*r);
    const pc=ctr(P,g.v),ix=(pc.x-mm.x0)*mm.ms+2,iy=(mm.y1-pc.y)*mm.ms+2;c.drawImage(mm.cv,mx-ix,my-iy);
    const rp=g.route.pts;c.strokeStyle='#e8590c';c.lineWidth=3;c.beginPath();for(let i=g.ri;i<rp.length/2;i++){const X=mx+(rp[2*i]-pc.x)*mm.ms,Yy=my-(rp[2*i+1]-pc.y)*mm.ms;i===g.ri?c.moveTo(X,Yy):c.lineTo(X,Yy)}c.stroke();
@@ -1656,16 +1680,16 @@ function hud(c,g,w,h){if(NOHUD)return;
    c.strokeStyle='rgba(6,32,21,.9)';c.lineWidth=3;c.beginPath();c.arc(mx,my,r,0,7);c.stroke()}
  } else {
   const Y=g.Y,cw=Math.min(560,w-24),mvT=Y.allowed?L_(`Moves ${Y.moves} of ${Y.allowed}`):'';c.font='600 13px Barlow';const mvw=mvT?c.measureText(mvT).width+14:0;
-  c.font='500 14px Barlow';const nl=wrapCount(c,Y.text,cw-30),ch=Math.max(88,52+nl*18),y0=RC==='land'?72:h-12-ch;c.fillStyle='rgba(15,94,62,.95)';rr(c,12,y0,cw,ch,12);c.fill();c.textAlign='left';c.fillStyle='#fff';c.font='700 22px "Barlow Condensed"';
+  c.font='500 14px Barlow';const nl=wrapCount(c,Y.text,cw-30),ch=Math.max(88,52+nl*18),y0=RC==='land'?72:h-12-ch;if(!RC||!tipBox()){c.fillStyle='rgba(15,94,62,.74)';rr(c,12,y0,cw,ch,12);c.fill();c.textAlign='left';c.fillStyle='#fff';c.font='700 22px "Barlow Condensed"';
   c.fillText(L_(`${YNAME[Y.kind]}  ·  ${g.yi+1} of ${g.list.length}`),26,y0+26,Math.max(60,cw-mvw-30));c.font='500 14px Barlow';c.fillStyle='#dff0e6';wrapText(c,Y.text,26,y0+46,cw-30,18);
-  if(mvT){c.textAlign='right';c.fillStyle='#ffc72c';c.font='600 13px Barlow';c.fillText(mvT,cw,y0+26)}
+  if(mvT){c.textAlign='right';c.fillStyle='#ffc72c';c.font='600 13px Barlow';c.fillText(mvT,cw,y0+26)}}
   ty=RC==='land'?80+ch:78;
  }
  if(g.toasts.some(t=>g.t-t.t<=3))for(const id of ['scard','coach','cbanner']){const q=$(id);if(q.hidden||!q.offsetParent)continue;const a=$('stage').getBoundingClientRect(),b=q.getBoundingClientRect(),y0=b.top-a.top,y1=b.bottom-a.top;if(y1>ty&&y0<ty+40&&y1<h*.7)ty=y1+6}
- for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.93)':'rgba(15,94,62,.93)';c.font='600 15px Barlow';let tw=Math.min(w-30,c.measureText(t.msg).width+70),tx=w/2;{let R=w-6;if(g.coach&&g.cue&&!g.cueShut)R=w-(w<520?122:154)-(RC==='land'?88:0);if(RC==='land'&&ty+34>h-112){const q=document.querySelector('#pad [data-k=pause]');if(q)R=Math.min(R,q.getBoundingClientRect().left-$('stage').getBoundingClientRect().left-8)}if(tx+tw/2>R){if(tw>R-12){c.font='600 13px Barlow';tw=Math.min(R-12,c.measureText(t.msg).width+24)}tx=Math.max(12+tw/2,R-tw/2)}}rr(c,tx-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,tx,ty+21,tw-16);c.globalAlpha=1;ty+=38}
- if(g.t<TIP_S&&!g.failed&&!g.av&&g.mode==='road'&&!(RC&&!$('coach').hidden)){c.fillStyle='rgba(6,32,21,.85)';{const hy=Math.max(RC==='land'?h*.42:h-120,ty+4);rr(c,w/2-170,hy,340,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText(RC?easyOn()?'Press Gas to pull off.':'Tap Observe, then press Gas.':easyOn()?'Press ↑ to pull off.':'Press O to observe, then ↑ to pull off.',w/2,hy+25,320);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',w/2,hy+47,320)}}
+ if(!phoneToasts(c,g,w,h)&&!g.failed)for(const t of g.toasts){const age=g.t-t.t;if(age>3)continue;c.globalAlpha=clamp(3-age,0,1);c.fillStyle=t.pts>0?'rgba(140,20,28,.74)':'rgba(15,94,62,.74)';c.font='600 15px Barlow';let tw=Math.min(w-30,c.measureText(t.msg).width+70),tx=w/2;{let R=w-6;if(g.coach&&g.cue&&!g.cueShut)R=w-(w<520?122:154)-(RC==='land'?88:0);if(RC==='land'&&ty+34>h-112){const q=document.querySelector('#pad [data-k=pause]');if(q)R=Math.min(R,q.getBoundingClientRect().left-$('stage').getBoundingClientRect().left-8)}if(tx+tw/2>R){if(tw>R-12){c.font='600 13px Barlow';tw=Math.min(R-12,c.measureText(t.msg).width+24)}tx=Math.max(12+tw/2,R-tw/2)}}rr(c,tx-tw/2,ty,tw,32,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText((t.pts>0?`−${t.pts}  `:'')+t.msg,tx,ty+21,tw-16);c.globalAlpha=1;ty+=38}
+ if(g.t<TIP_S&&!g.failed&&!g.av&&g.mode==='road'&&!tipBox()){c.fillStyle='rgba(6,32,21,.62)';{const hs=RC==='land',hd=hs&&camMode()==='driver',hw=hd?212:Math.min(340,w-24),hx=hs?(hd?140:12)+hw/2:w/2,hy=hs?142:RC?h-84:Math.max(h-120,ty+4);rr(c,hx-hw/2,hy,hw,60,10);c.fill();c.fillStyle='#fff';c.font='600 15px Barlow';c.textAlign='center';c.fillText(RC?easyOn()?'Press Gas to pull off.':'Tap Observe, then press Gas.':easyOn()?'Press ↑ to pull off.':'Press O to observe, then ↑ to pull off.',hx,hy+25,hw-16);c.fillStyle='#cfe3d8';c.fillText('Follow the yellow route. Keep left.',hx,hy+47,hw-16)}}
  if(g.paused&&!RC){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Barlow Condensed"';c.fillText('Paused',w/2,h/2,w-24);c.font='500 16px Barlow';c.fillText('Press P or tap Pause to continue',w/2,h/2+30,w-24)}
- if(g.failed){c.fillStyle='rgba(120,10,18,.9)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34,w-40);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26,w-40)}
+ if(g.failed){c.fillStyle='rgba(120,10,18,.74)';rr(c,24,h/2-80,w-48,130,14);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 38px "Barlow Condensed"';c.fillText('Test stopped',w/2,h/2-34,w-40);c.font='600 16px Barlow';c.fillText(g.failed.msg,w/2,h/2,w-70);c.font='500 14px Barlow';c.fillText('Immediate-fail error',w/2,h/2+26,w-40)}
 }
 
 /* ================= 3D views ================= */
@@ -1674,13 +1698,14 @@ const camMode=()=>CAMS.some(c=>c[0]===save.settings.cam)?save.settings.cam:'top'
 const camLabel=(id,v)=>id==='driver'&&v&&v.type==='moto'?"Rider's view":id==='bonnet'&&v&&v.type==='moto'?'Front wheel':(CAMS.find(c=>c[0]===id)||CAMS[0])[1];
 function syncCamUI(){syncCtl();syncGfx();const id=camMode(),v=save.profile&&VEH[save.profile.code];
  document.querySelectorAll('#camseg label').forEach(l=>{const i=l.querySelector('input');i.checked=i.value===id;l.lastChild.textContent=camLabel(i.value,v)});
- const b=$('cambtn');if(b)b.textContent='View: '+camLabel(id,v)}
+ const b=$('cambtn');if(b)b.textContent='View: '+camLabel(id,v);$('stage').dataset.cam=id}
 function setCam(id,announce){save.settings.cam=id;persist();saveSettingsCloud();syncCamUI();if(announce&&G&&!G.done)toast('Camera: '+camLabel(id,G.v),0)}
 /* 3D or Standard: kept on this device, not on the account, because one person may use a fast laptop and a slow phone */
 const gfxCan=(()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return true}catch(_){return false}})();
 const GF={g:null,skip:0,a:[],sum:0,low:false};
-function syncGfx(){document.querySelectorAll('.gfxrow').forEach(q=>q.hidden=!gfxCan);document.querySelectorAll('.gfxseg input').forEach(i=>i.checked=(i.value==='3d')===on3d);const b=$('gfxbtn');if(b)b.textContent='Graphics: '+(on3d?'3D':'Standard')}
-function setGfx(on,slow){on3d=!!on&&gfxCan;lsSet('k53drive.gfx',on3d?'3d':'std');GF.g=null;if(on3d&&camMode()==='top')setCam('chase');syncGfx();if(G&&!G.done){G.toasts=G.toasts.filter(t=>!t.gfx);toast(slow?'3D is too slow here. Back to Standard.':'Graphics: '+(on3d?'3D':'Standard'),0,true);G.toasts[G.toasts.length-1].gfx=1}}
+function gfxFill(q,i){q.innerHTML=[['std','Standard'],['3d','3D']].map(([v,n])=>`<label><input type="radio" name="gfx${i}" value="${v}">${n}</label>`).join('');q.addEventListener('change',e=>setGfx(e.target.value==='3d'))}
+function syncGfx(){const p=$('pad').querySelector('[data-k=gfx]');if(p){p.setAttribute('aria-pressed',on3d);p.classList.toggle('na',!gfxCan)}document.querySelectorAll('.gfxseg input').forEach(i=>i.checked=(i.value==='3d')===on3d);const b=$('gfxbtn');if(b)b.textContent='Graphics: '+(on3d?'3D':'Standard')}
+function setGfx(on,slow){if(on&&!gfxCan){syncGfx();const t='3D is not available on this device.';if(G&&!G.done&&!G.paused)toast(t,0,true);else toastPage(L_(t));return}on3d=!!on&&gfxCan;lsSet('k53drive.gfx',on3d?'3d':'std');GF.g=null;if(on3d&&camMode()==='top')setCam('chase');syncGfx();if(G&&!G.done){G.toasts=G.toasts.filter(t=>!t.gfx);toast(slow?'3D is too slow here. Back to Standard.':'Graphics: '+(on3d?'3D':'Standard'),0,true);G.toasts[G.toasts.length-1].gfx=1}}
 /* time between pictures while 3D is on: first draw it lighter, then go back to Standard */
 function gfxTick(ms){if(GF.g!==G){GF.g=G;GF.skip=2000;GF.a=[];GF.sum=0}if(ms<4||ms>1500)return;if(GF.skip>0){GF.skip-=Math.min(ms,250);return}
  GF.a.push(ms);GF.sum+=ms;if(GF.a.length<60&&GF.sum<5000)return;const m=GF.a.sort((x,y)=>x-y)[GF.a.length>>1];GF.a=[];GF.sum=0;
@@ -2800,7 +2825,7 @@ function gear(){if(!G)return;if(Math.abs(G.P.v)>.4){toast('Stop before changing 
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{if(!G||$('s-play').hidden)return;if(G.qz){sqKey(e);return}if(G.cmsg||G.demo){coachKey(e);return}const k=KM[e.code];if(k){G.keys[k]=true;e.preventDefault();return}if(e.repeat)return;
  if(e.code==='KeyQ')indicator(-1);else if(e.code==='KeyE')indicator(1);else if(e.code==='KeyO'||e.code==='Space'){obsNow();e.preventDefault()}
- else if(e.code==='KeyR')gear();else if(e.code==='KeyC')cycleCam();else if(e.code==='KeyG'){if(gfxCan)setGfx(!on3d)}else if(e.code==='KeyH')hbToggle();else if(e.code==='KeyP'||e.code==='Escape')G.paused=!G.paused});
+ else if(e.code==='KeyR')gear();else if(e.code==='KeyC')cycleCam();else if(e.code==='KeyG')setGfx(!on3d);else if(e.code==='KeyH')hbToggle();else if(e.code==='KeyP'||e.code==='Escape')G.paused=!G.paused});
 addEventListener('keyup',e=>{if(!G)return;const k=KM[e.code];if(k)G.keys[k]=false});
 /* ================= racing-style controls: wheel, pedals, tilt, game controller ================= */
 const CTL={rot:0,id:null,a0:0,r0:0,x0:0,mid:false,gas:0,brk:0,l:0,r:0,tilt:0,raw:0,z:0,hint:false,was:{}},TL={on:false,seen:false,ask:false};
@@ -2829,7 +2854,7 @@ document.querySelectorAll('#pad .ped').forEach(b=>{const k=b.dataset.p;let id=nu
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!G)return;id=e.pointerId;b.classList.add('on');try{b.setPointerCapture(id)}catch(_){}set(e)});b.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
  const up=e=>{if(e.pointerId!==id)return;id=null;CTL[k]=0;b.classList.remove('on');b.firstElementChild.style.height='0'};for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,up);b.addEventListener('contextmenu',e=>e.preventDefault())});
 document.querySelectorAll('#pad .sbtn').forEach(b=>{const k=b.dataset.s;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!G)return;CTL[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});const up=()=>{CTL[k]=0;b.classList.remove('on')};for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,up);b.addEventListener('contextmenu',e=>e.preventDefault())});
-const padDo=k=>{if(!G)return;if(k==='pause'){G.paused=!G.paused;return}if(G.paused)return;if(k==='il')indicator(-1);else if(k==='ir')indicator(1);else if(k==='obs')obsNow();else if(k==='gear')gear();else if(k==='hb')hbToggle();else if(k==='view')cycleCam()};
+const padDo=k=>{if(!G)return;if(k==='pause'){G.paused=!G.paused;return}if(G.paused)return;if(k==='il')indicator(-1);else if(k==='ir')indicator(1);else if(k==='obs')obsNow();else if(k==='gear')gear();else if(k==='hb')hbToggle();else if(k==='view')cycleCam();else if(k==='gfx')setGfx(!on3d)};
 document.querySelectorAll('#pad .sb').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();padDo(b.dataset.k)});b.addEventListener('click',e=>{if(e.detail===0)padDo(b.dataset.k)})});
 $('rp-go').onclick=()=>{if(G)G.paused=false};$('rp-end').onclick=()=>{$('rpause').hidden=true;$('quit').click()};
 /* game controller: left stick steers, triggers are the pedals */
@@ -3312,10 +3337,10 @@ function advTop(c,g){const A=g.av;adv2Top(c,A);for(const s of A.marks){c.fillSty
 function adv3(c,e,g,add,dE){const A=g.av;adv23(c,e,A,add,dE);for(const s of A.marks){const L=advLn(s),q=L.map(p=>sp3(e,p[0],p[1],.02));if(q.every(Boolean))add(dE(L[0][0],L[0][1])+4,()=>{c.fillStyle='#ffc72c';poly(c,q);c.fill()})}
  for(const a of g.ai)if(a.load)add(dE(a.x-Math.cos(a.h)*a.l/2,a.y-Math.sin(a.h)*a.l/2)-.3,()=>box3(c,e,a.x,a.y,a.h,-a.l/2+.2,-a.l/2+1.4,.6,.9,2.1,'#b98246','#9a6b3a'));
  for(const o of A.items)add(dE(o.x,o.y),()=>{if(o.k==='ball'){const q=sp3(e,o.x,o.y,.3);if(q){c.fillStyle='#ff5a1f';c.beginPath();c.arc(q[0],q[1],Math.max(2,.3*q[2]),0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=Math.max(1,.05*q[2]);c.stroke()}}else box3(c,e,o.x,o.y,o.h+.2,-.6,.6,.6,0,1.15,'#b98246','#9a6b3a')})}
-function advHud(c,w,h){const A=G.av,cw=Math.min(340,w-24-(MR()<50?80:0)),dr=A.st==='drive';if(dr&&(A.big||A.msg)){c.fillStyle=A.L.kind==='gap'&&!A.good?'rgba(140,60,10,.95)':'rgba(15,94,62,.95)';rr(c,12,74,cw,62,12);c.fill();c.textAlign='left';c.fillStyle='#fff';
+function advHud(c,w,h){const A=G.av,cw=Math.min(340,w-24-(MR()<50?80:0)),dr=A.st==='drive';if(dr&&(A.big||A.msg)){c.fillStyle=A.L.kind==='gap'&&!A.good?'rgba(140,60,10,.76)':'rgba(15,94,62,.74)';rr(c,12,74,cw,62,12);c.fill();c.textAlign='left';c.fillStyle='#fff';
    if(A.big){c.font='700 24px "Barlow Condensed"';c.fillText(A.big,24,100,cw-24-(A.cnt?44:0));c.font='600 14px Barlow';c.fillStyle='#dff0e6';c.fillText(L_(A.msg),24,122,cw-24-(A.cnt?44:0))}else{c.font='600 17px Barlow';c.fillText(L_(A.msg),24,111,cw-24)}
    if(A.cnt){c.fillStyle='#ffc72c';c.beginPath();c.arc(12+cw-28,105,20,0,7);c.fill();c.fillStyle='#111';c.textAlign='center';c.font='700 28px "Barlow Condensed"';c.fillText(A.cnt,12+cw-28,115)}}
- if(dr&&A.flash&&A.t-A.sig<1.6){const W=Math.min(300,w-40),y=Math.max(150,h*.26);c.fillStyle='#d3131f';rr(c,w/2-W/2,y,W,74,14);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.font='700 46px "Barlow Condensed"';c.fillText(L_(A.ft||'BRAKE!'),w/2,y+53,W-24)}}
+ if(dr&&A.flash&&A.t-A.sig<1.6){const ld=RC==='land',x0=ld?364:12,up=RC==='port'&&!A.big&&!A.msg,x1=ld||up?w-96:w-12,W=Math.min(300,x1-x0),X=ld||up?(x0+x1)/2:w/2,y=ld||up?74:RC?142:150,H=RC?50:66;c.fillStyle='rgba(211,19,31,.82)';rr(c,X-W/2,y,W,H,14);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.font=`700 ${RC?36:44}px "Barlow Condensed"`;c.fillText(L_(A.ft||'BRAKE!'),X,y+H/2+(RC?13:16),W-24)}}
 /* ---- second set: skids, water, tyre burst, overtaking, road dangers, hijacking ---- */
 const ADVQ={follow:{q:'The same car has followed you through several turns. What do you do?',o:['Drive to a police station or a busy place','Go home as quickly as you can','Stop and ask what they want'],ok:'Right. Go where there are people and light. Do not lead them to your home.',no:'Not safe. Drive to the nearest police station or a busy place instead.'},
  gate:{q:'You are almost home. People you do not know are waiting near your gate. What do you do?',o:['Drive past and go to a safe, busy place','Stop in front of the gate and wait','Open the gate quickly and drive in'],ok:'Right. Drive past, and phone for help from a safe place.',no:'Not safe. In front of a gate you can be blocked in. Drive past and go to a safe place.'},
@@ -3619,7 +3644,7 @@ function cuePolys(){const q=G.cue,out=[];if(!q)return out;const rt=q.rt,b=q.b;
  if(q.turn&&q.turnD!=null&&q.turnD<55&&q.turnD>-8&&q.mode!=='lane'){const sJ=q.s0+q.turnD,R=9,A=lanePt(rt,sJ-R,q.lane?q.lane.tgt:q.k),B=lanePt(rt,sJ+R+3,0),dn=A.ux*B.uy-A.uy*B.ux;if(Math.abs(dn)>.2){const t=((B.x-A.x)*B.uy-(B.y-A.y)*B.ux)/dn,C=[A.x+A.ux*t,A.y+A.uy*t],pts=[];for(let i=0;i<=14;i++){const u=i/14,w=1-u;pts.push([w*w*A.x+2*w*u*C[0]+u*u*B.x,w*w*A.y+2*w*u*C[1]+u*u*B.y])}ribbon(out,pts,.4,'rgba(255,255,255,.92)')}}
  return out}
 function drawCue(c,w,h,y0){const q=G.cue;if(!q)return;const W=132,H=q.b?226:196,sc=clamp((h-y0-(h<460?8:60))/H,.5,w<520?.76:1);c.save();c.translate(w-12-W*sc,y0);c.scale(sc,sc);const hot=q.now&&q.mode==='brake',col=q.mode==='look'&&q.look==='go'||q.mode==='ok'?'#3ee06e':hot?(q.b.need<.9?'#ffc72c':q.b.need<3.4?'#ff9500':'#ff3b30'):'#ffc72c';
- c.fillStyle='rgba(6,32,21,.93)';rr(c,0,0,W,H,14);c.fill();if(q.now){c.strokeStyle=col;c.lineWidth=3;rr(c,1.5,1.5,W-3,H-3,13);c.stroke()}
+ c.fillStyle='rgba(6,32,21,.66)';rr(c,0,0,W,H,14);c.fill();if(q.now){c.strokeStyle=col;c.lineWidth=3;rr(c,1.5,1.5,W-3,H-3,13);c.stroke()}
  const cx=W/2,cy=50;c.lineWidth=9;c.lineCap='round';c.strokeStyle='rgba(255,255,255,.15)';c.beginPath();c.arc(cx,cy,36,0,7);c.stroke();c.strokeStyle=col;const f=q.num?q.num.f:1;c.beginPath();c.arc(cx,cy,36,-Math.PI/2,-Math.PI/2+Math.max(.02,f)*2*Math.PI);c.stroke();
  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';if(q.num){c.font='700 40px "Barlow Condensed",sans-serif';c.fillText(String(q.num.n),cx,cy-3);c.font='600 12px Barlow,sans-serif';c.fillStyle='#bcd6c9';c.fillText(q.num.u,cx,cy+21)}
  else if(q.mode==='lane'){const d=q.lane.tgt>q.lane.cur?1:-1;c.fillStyle=G.t%.5<.32?'#ffc72c':'#fff';poly(c,[[cx+d*22,cy],[cx-d*2,cy-19],[cx-d*2,cy-7],[cx-d*20,cy-7],[cx-d*20,cy+7],[cx-d*2,cy+7],[cx-d*2,cy+19]]);c.fill()}
@@ -3644,7 +3669,7 @@ const SGNX={route:'The yellow number is the road you are on. Blue boards are for
 function sgnName(s){if(s.k==='gan'&&s.conf)return['Route sign: {0}',s.ref.replace(/;/g,' / ')];if(s.k==='gan')return[s.lanes?'Toll lane signs':'Overhead direction sign'];if(s.k==='toll')return['Toll plaza ahead'];if(s.k==='stop')return[s.v?'4-way stop':'Stop sign'];if(s.k==='yield')return['Yield sign'];if(s.k==='speed')return['Speed limit: {0} km/h',s.v];if(s.k==='tspeed')return['Temporary speed limit: {0} km/h',s.v];if(s.k==='noentry')return['No entry'];return SQW[s.v]?[SQW[s.v]]:null}
 const sgnDo=s=>SGNX[s.k==='gan'&&s.conf?'route':s.k==='gan'&&s.lanes?'tlanes':s.k==='stop'&&s.v?'stop4':s.k==='w'||s.k==='tw'?s.v:s.k];
 function signxOn(){return !MOCK&&!!(G&&G.mode==='road'&&(G.coach||save&&save.settings&&save.settings.signx))}
-function signFrame(){const el=$('scard');if(!el)return;if(!signxOn()||G.av||G.demo||G.cmsg||G.qz||G.done||!G.P){if(!el.hidden)el.hidden=true;if(G)G.sgn=null;return}
+function signFrame(){const el=$('scard');if(!el)return;if(!signxOn()||G.av||G.demo||G.cmsg||G.qz||G.done||G.failed||!G.P){if(!el.hidden)el.hidden=true;if(G)G.sgn=null;return}
  const now=G.t;if(now-(G.sgnT??-9)<.12)return;G.sgnT=now;if(G.sgn&&!el.hidden&&now-G.sgn.t>=TIP_S){el.hidden=true;G.sgnOld={s:G.sgn.s,t:now}}const c=ctr(G.P,G.v),fx=Math.cos(G.P.h),fy=Math.sin(G.P.h),rg=clamp(Math.abs(G.P.v)*4.5,45,120),wd=G.loc?G.loc.s.r.W/2+5:12;let b=null;
  const chk=(s,x,y,h,pr)=>{const rx=x-c.x,ry=y-c.y;if(rx*rx+ry*ry>rg*rg||Math.cos(h-G.P.h)<.7)return;const al=rx*fx+ry*fy;if(al<0||Math.abs(ry*fx-rx*fy)>(s.k==='gan'?8:wd+3))return;const d=al+pr;if(!b||d<b.d)b={s,d}};
  for(const s of G.M.sg)if(s.k!=='noentry')chk(s,s.x,s.y,s.h,0);if(G.rw)for(const s of G.rw.sg)chk(s,s.x,s.y,s.h,0);for(const s of G.M.gan)chk(s,s.x,s.y,s.h,6);
@@ -3760,8 +3785,8 @@ function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
   <h3 style="font-size:20px;margin-top:14px">Your route</h3><p style="margin:6px 0">${esc(L_('About {0} km through real streets in {1}. Follow the yellow line and the turn instructions. Stop at the yellow dot to finish.',(L.D/1000).toFixed(1),m.name+', '+m.prov))}</p>
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
- $('brief-main').innerHTML=body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
- $('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;$('sgxchk').checked=!!save.settings.signx;if($('coachchk')){$('coachchk').checked=!!save.settings.coach;$('coachrow').hidden=false,$('sgxrow').hidden=false}syncCamUI();
+ $('brief-main').innerHTML=body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="field gfxtop" style="margin:14px 0 0"><span class="lbl" id="gfx3lbl">Graphics</span><div class="seg gfxseg" id="gfxtop" role="radiogroup" aria-labelledby="gfx3lbl"></div></div><div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
+ gfxFill($('gfxtop'),'t');$('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;$('sgxchk').checked=!!save.settings.signx;if($('coachchk')){$('coachchk').checked=!!save.settings.coach;$('coachrow').hidden=false,$('sgxrow').hidden=false}syncCamUI();
  $('start').onclick=()=>startStage(L);$('back').onclick=showLevels;
  show('s-brief');
 }
@@ -3769,7 +3794,7 @@ loadAds();
 document.querySelectorAll('.ctlseg').forEach((s,i)=>{s.innerHTML=CTLS.map(([id,n])=>`<label><input type="radio" name="ctl${i}" value="${id}">${n}</label>`).join('');s.addEventListener('change',e=>setCtl(e.target.value))});syncCtl();
 $('camseg').innerHTML=CAMS.map(([id,n])=>`<label><input type="radio" name="cam" value="${id}">${n}</label>`).join('');
 $('camseg').addEventListener('change',e=>{if(e.target.name==='cam')setCam(e.target.value)});
-document.querySelectorAll('.gfxseg').forEach((q,i)=>{q.innerHTML=[['std','Standard'],['3d','3D']].map(([v,n])=>`<label><input type="radio" name="gfx${i}" value="${v}">${n}</label>`).join('');q.addEventListener('change',e=>setGfx(e.target.value==='3d'))});syncGfx();
+document.querySelectorAll('.gfxseg').forEach(gfxFill);syncGfx();
 $('gfxbtn').addEventListener('click',e=>{e.currentTarget.blur();setGfx(!on3d)});
 $('cambtn').addEventListener('click',e=>{e.currentTarget.blur();cycleCam()});
 $('fullchk').addEventListener('change',e=>{if(!save)return;save.settings=save.settings||{};save.settings.easy=!e.target.checked;persist();saveSettingsCloud();syncEasyUI()});$('sfxchk').addEventListener('change',e=>setSnd('sfx',e.target.checked));$('voxchk').addEventListener('change',e=>setSnd('voice',e.target.checked));
