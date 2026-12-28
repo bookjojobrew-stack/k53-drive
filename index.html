@@ -460,7 +460,7 @@ html:not([lang^=en]) .pad .ped b{font-size:11.5px}
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=23;
+const LANG_KEY='k53drive.lang',I18N_V=24;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  for(const [re,val] of PAT){const m=re.exec(k);if(m){const o=val.replace(/\{(\d)\}/g,(x,i)=>m[+i+1]==null?x:L_(m[+i+1]));return k===s?o:s.replace(k,o)}}
@@ -507,10 +507,10 @@ const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 
 /* ================= data ================= */
 const VEH={
- A:{key:'A',code:'Code A / A1',name:'Motorcycle',sub:'Motorcycle',type:'moto',len:2.1,wid:.8,wb:1.45,ro:.35,steer:.7,acc:4.4,brk:8,max:140,follow:2,color:'#d32027'},
- B:{key:'B',code:'Code B',name:'Light motor vehicle',sub:'Old “Code 8”',type:'car',len:4.5,wid:1.8,wb:2.7,ro:.9,steer:.6,acc:2.8,brk:7.2,max:160,follow:2,color:'#1f6fd1'},
- C1:{key:'C1',code:'Code C1',name:'Medium truck',sub:'Old “Code 10”',type:'truck',len:8.5,wid:2.5,wb:4.8,ro:2.2,steer:.62,acc:1.8,brk:5.3,max:120,follow:3,color:'#f2a900'},
- EC:{key:'EC',code:'Code EC',name:'Articulated truck',sub:'Old “Code 14”',type:'artic',len:6.2,wid:2.5,wb:3.8,ro:1,steer:.62,acc:1.25,brk:4.2,max:100,cap:80,follow:3,color:'#2e8b57',trailer:{len:13.6,front:1.4,L:10}}
+ A:{key:'A',code:'Code A / A1',name:'Motorcycle',sub:'Old “Code 2 / 1”',type:'moto',len:2.1,wid:.8,wb:1.45,ro:.35,steer:.7,acc:4.4,brk:8,max:140,follow:2,color:'#d32027'},
+ B:{key:'B',code:'Code B (8)',name:'Light motor vehicle',sub:'Old “Code 8”',type:'car',len:4.5,wid:1.8,wb:2.7,ro:.9,steer:.6,acc:2.8,brk:7.2,max:160,follow:2,color:'#1f6fd1'},
+ C1:{key:'C1',code:'Code C1 (10)',name:'Medium truck',sub:'Old “Code 10”',type:'truck',len:8.5,wid:2.5,wb:4.8,ro:2.2,steer:.62,acc:1.8,brk:5.3,max:120,follow:3,color:'#f2a900'},
+ EC:{key:'EC',code:'Code EC (14)',name:'Articulated truck',sub:'Old “Code 14”',type:'artic',len:6.2,wid:2.5,wb:3.8,ro:1,steer:.62,acc:1.25,brk:4.2,max:100,cap:80,follow:3,color:'#2e8b57',trailer:{len:13.6,front:1.4,L:10}}
 };
 const CARS=[
  {id:'small',name:'Small car',sub:'Easy to park',k:0,len:3.95,wid:1.74,wb:2.52,ro:.68,acc:2.6,ez:1.22,bz:1.08},
@@ -3339,7 +3339,7 @@ function lessonPlan(M,kind,tl=[425,160]){const N=M.N,dist=(a,b)=>Math.hypot(N[2*
 function lessonsHub(){stopGame();const p=prog(),code=save.profile.code,n=LESSONS.filter(l=>!l.codes||l.codes.includes(code));
  $('brief-main').innerHTML=`<span class="muted">${esc(VEH[code].code)}</span><h2>Driving lessons</h2><p class="muted" style="margin:0 0 12px">Each lesson takes you to one real situation. A practice car shows you how to do it, then you try it with a step-by-step checklist. Mistakes rewind instead of failing.</p>
  <div class="lsecs">${n.map(l=>`<button type="button" class="lv les" data-les="${l.id}"><h3>${l.name}</h3><div class="pl">${l.desc}</div>${p.best['les_'+l.id]?'<div class="st ok">Done</div>':'<div class="st">Not done yet</div>'}</button>`).join('')}</div>
- ${code!=='B'?'<p class="muted small">Parallel parking is part of the Code B yard test, so it only shows for Code B.</p>':''}
+ ${code!=='B'?'<p class="muted small">Parallel parking is part of the Code B yard test, so it only shows for Code B (8).</p>':''}
  <div class="rule">Tick Coach mode on any level's briefing screen to get the same help on the normal levels.</div>
  <div class="acts"><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
  document.querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>startLesson(LESSONS.find(l=>l.id===b.dataset.les)));$('back').onclick=showLevels;curBrief=null;$('assist').checked=!!save.settings.assist;if($('coachrow'))$('coachrow').hidden=true,$('sgxrow').hidden=true;syncCamUI();show('s-brief')}
@@ -3601,7 +3601,7 @@ function adv23(c,e,A,add,dE){const flat=(q,z)=>prj(e,q.map(p=>tr(e,p[0],p[1],z))
 function advHub(){stopGame();const p=prog(),code=save.profile.code,pay=payOn(),lk=pay?'Subscribe to unlock':'Create a free account to unlock';
  $('brief-main').innerHTML=`<span class="muted">${esc(VEH[code].code)}</span><h2>Advanced driving</h2><p class="muted" style="margin:0 0 12px">Go beyond the test: spot danger early, keep a safe gap, brake hard and handle bends.</p>
  <div class="lsecs">${advList().map(l=>`<button type="button" class="lv les adv" data-adv="${l.id}"><h3>${l.name}</h3><div class="pl">${l.desc}</div>${advLock(l)?`<div class="st">${lk}</div>`:p.best['les_'+l.id]?'<div class="st ok">Done</div>':'<div class="st">Not done yet</div>'}</button>`).join('')}</div>
- ${code!=='A'&&code!=='B'?'<p class="muted small">Brake or swerve only shows for Codes A and B: a sudden swerve can tip a heavy vehicle over.</p>':''}${code!=='B'?'<p class="muted small">Some lessons only show for the vehicles they suit.</p>':''}
+ ${code!=='A'&&code!=='B'?'<p class="muted small">Brake or swerve only shows for Codes A and B (8): a sudden swerve can tip a heavy vehicle over.</p>':''}${code!=='B'?'<p class="muted small">Some lessons only show for the vehicles they suit.</p>':''}
  <div class="rule">${ADVNOTE}</div><div class="acts"><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
  document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advStart(ADV.find(l=>l.id===b.dataset.adv)));$('back').onclick=showLevels;curBrief=null;$('assist').checked=!!save.settings.assist;if($('coachrow'))$('coachrow').hidden=true,$('sgxrow').hidden=true;syncCamUI();show('s-brief')}
 function advFinish(){const A=G.av,L=A.L,p=prog(),l=advList(),nx=l[l.indexOf(L)+1];p.best['les_'+L.id]=1;persist();saveProgressCloud(save.profile.code);
@@ -3893,7 +3893,7 @@ function vehThumb(cv,v){const c=cv.getContext('2d'),d=devicePixelRatio||1;cv.wid
 function fillHomeFrom(p){$('pname').value=p.name||'';$('page').value=p.age||18;$('ageout').value=p.age||18;const g=[...document.getElementsByName('gender')].find(r=>r.value===p.gender);if(g)g.checked=true;$('pprov').value=p.prov||'';$('ptown').value=p.town||'';const r=$('veh-'+p.code);if(r)r.checked=true}
 function fillHome(){
  $('pprov').innerHTML='<option value="">Choose…</option>'+PROVS.map(p=>`<option>${p}</option>`).join('');
- $('vehs').innerHTML=Object.values(VEH).map(v=>`<label class="veh"><input type="radio" name="veh" id="veh-${v.key}" value="${v.key}"><canvas data-v="${v.key}"></canvas><div><b>${v.code}</b><span>${v.name}${v.sub!==v.name?' · '+v.sub:''}</span></div></label>`).join('');
+ $('vehs').innerHTML=Object.values(VEH).map(v=>`<label class="veh"><input type="radio" name="veh" id="veh-${v.key}" value="${v.key}"><canvas data-v="${v.key}"></canvas><div><b>${v.code}</b><span>${v.name} · ${v.sub}</span></div></label>`).join('');
  document.querySelectorAll('#vehs canvas').forEach(cv=>vehThumb(cv,VEH[cv.dataset.v]));
  const p=save.profile;if(!p){$('signup').reset();$('ageout').value=18;$('go').textContent='Save profile and start'}if(p){$('pname').value=p.name;$('page').value=p.age;$('ageout').value=p.age;const g=[...document.getElementsByName('gender')].find(r=>r.value===p.gender);if(g)g.checked=true;$('pprov').value=p.prov;$('ptown').value=p.town;const r=$('veh-'+p.code);if(r)r.checked=true;$('go').textContent='Save profile'}
 }
@@ -4150,7 +4150,7 @@ function snap(){if(!G||!G.P||!G.cam)return null;const cam0=G.cam;
 
 /* ================= learner's licence: signs, diagrams, test ================= */
 const LSEC={A:{name:'Rules of the road',n:28,pass:22},B:{name:'Road signs',n:28,pass:23},C:{name:'Vehicle controls',n:8,pass:6}};
-const LCLS={'1':'Code 1: motorcycle','2':'Code 2: light motor vehicle','3':'Code 3: heavy motor vehicle'};
+const LCLS={'1':'Code 1: motorcycle · A / A1','2':'Code 2: light motor vehicle · B (8)','3':'Code 3: heavy motor vehicle · C1 (10), EC (14)'};
 const lclsOf=k=>k==='A'?'1':k==='B'?'2':'3';
 function lPool(sec,cls){return(sec!=='C'?LBANK[sec]:cls==='1'?LBANK.C1:cls==='3'?LBANK.C2.concat(LBANK.C3):LBANK.C2).map(q=>LQ[q.id])}
 const LQ=Object.fromEntries([].concat(...['A','B','C1','C2','C3'].map(k=>LBANK[k].map(q=>[q.id,{...q,sec:k[0]}]))));
@@ -4317,7 +4317,7 @@ function setMode(m){mode=m;$('tab-up').setAttribute('aria-selected',m==='up');$(
  $('auth-sub').textContent=m==='reset'?'Enter your email and we will send you a link to choose a new password.':m==='in'?'Log in to carry on where you left off.':'Your account saves your progress, so you can carry on from any phone or computer.';
  $('ago').textContent=m==='up'?'Create account':m==='in'?'Log in':'Send reset link';$('apass-f').hidden=m==='reset';
  $('apass').autocomplete=m==='up'?'new-password':'current-password';$('aerr').textContent='';$('aok').textContent=''}
-$('demo-vehs').innerHTML=Object.values(VEH).map(v=>`<button type="button" data-v="${v.key}">${v.code}<span>${v.name}</span></button>`).join('');
+$('demo-vehs').innerHTML=Object.values(VEH).map(v=>`<button type="button" data-v="${v.key}">${v.code}<span>${v.name} · ${v.sub}</span></button>`).join('');
 $('demo-btn').onclick=()=>{$('demo-pick').hidden=false;$('demo-vehs').querySelector('button').focus()};
 $('hero-demo').onclick=()=>{$('demo-btn').click();$('demo-pick').scrollIntoView({behavior:'smooth',block:'center'})};
 $('demo-vehs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startDemo(b.dataset.v)});
