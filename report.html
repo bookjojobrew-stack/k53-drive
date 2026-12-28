@@ -27,7 +27,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>Number(v).toLocaleString('en-ZA');
-const MAPS={sandton:'Sandton',midrand:'Midrand',soweto:'Soweto',pretoria:'Pretoria',polokwane:'Polokwane',durban:'Durban',capetown:'Cape Town'};
+const MAPS={sandton:'Sandton',midrand:'Midrand',soweto:'Soweto',pretoria:'Pretoria',polokwane:'Polokwane',durban:'Durban',capetown:'Cape Town',gqeberha:'Gqeberha',bloemfontein:'Bloemfontein',mbombela:'Mbombela',rustenburg:'Rustenburg',kimberley:'Kimberley'};
 let D=null;const today=new Date(Date.now()+72e5).toISOString().slice(0,10);
 const say=t=>{$('msg').innerHTML=t;$('msg').hidden=!t};
 const nameOf=a=>a==='house'?'Our own “Advertise here” boards':a==='unlisted'?'Not on the brand list':((D.ads.find(x=>x.ad===a)||{}).brand||a);

@@ -1,6 +1,6 @@
 /* K53 Drive offline cache. Bump VERSION on every release. */
-const VERSION='k53-2026-12-28a',MAPV='4';
-const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown'];
+const VERSION='k53-2026-12-28b',MAPV='4';
+const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown','gqeberha','bloemfontein','mbombela','rustenburg','kimberley'];
 const CORE=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];
 const FONTCSS='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap';

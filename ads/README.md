@@ -24,7 +24,8 @@ To add a brand:
 `id` is the short name used in the report: small letters, numbers and dashes.
 `tall` is optional. Without it the lamp post boards keep offering the space.
 `maps` is optional. Leave it out to show the brand on every map. The map names are
-sandton, midrand, soweto, pretoria, polokwane, durban and capetown.
+sandton, midrand, soweto, pretoria, polokwane, durban, capetown, gqeberha, bloemfontein,
+mbombela, rustenburg and kimberley.
 
 As soon as one brand is listed for a map, its boards show brands only. List several and the boards are shared between them.
 3. Add the brand to the `k53_ads` table in Supabase, with the same `id`, so the report can name it and track what it booked:

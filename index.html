@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="K53 Drive">
-<meta name="claude:search" content="A driving game for practising the South African K53 driver's licence test on real streets from OpenStreetMap: Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban and Cape Town. Players create a free account and learner profile that saves their progress, choose a licence code, pass a yard test (alley docking, parallel parking, turn in the road, incline start) and then follow GPS routes while an examiner marks robots, stop streets, indicators and keeping left. Includes a learner's licence practice test (rules of the road, road signs and vehicle controls), a pre-trip check and a mock test day. Also known as a driving test simulator or learner driver game.">
+<meta name="claude:search" content="A driving game for practising the South African K53 driver's licence test on real streets from OpenStreetMap: Sandton, Midrand, Soweto, Pretoria, Polokwane, Durban, Cape Town, Gqeberha, Bloemfontein, Mbombela, Rustenburg and Kimberley. Players create a free account and learner profile that saves their progress, choose a licence code, pass a yard test (alley docking, parallel parking, turn in the road, incline start) and then follow GPS routes while an examiner marks robots, stop streets, indicators and keeping left. Includes a learner's licence practice test (rules of the road, road signs and vehicle controls), a pre-trip check and a mock test day. Also known as a driving test simulator or learner driver game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -524,9 +524,9 @@ const carId=()=>CARS.some(c=>c.id===save.settings.car)?save.settings.car:'sedan'
 /* puts the chosen car under the learner: size, seat height, colour */
 function useCar(){const q=CARS.find(c=>c.id===carId());for(const k of ['k','len','wid','wb','ro','acc','ez','bz'])VEH.B[k]=q[k];VEH.B.steer=q.steer||.6;VEH.B.color=carCol();delete PARKPLAN.B}
 const fullLen=v=>v.trailer?v.len+v.trailer.len-v.trailer.front-1.4:v.len;
-const MAPS=[{id:'sandton',name:'Sandton',prov:'Gauteng'},{id:'midrand',name:'Midrand',prov:'Gauteng'},{id:'soweto',name:'Soweto (Orlando West)',prov:'Gauteng'},{id:'pretoria',name:'Pretoria CBD',prov:'Gauteng'},{id:'polokwane',name:'Polokwane',prov:'Limpopo'},{id:'durban',name:'Durban CBD',prov:'KwaZulu-Natal'},{id:'capetown',name:'Cape Town CBD',prov:'Western Cape'}];
+const MAPS=[{id:'sandton',name:'Sandton',prov:'Gauteng'},{id:'midrand',name:'Midrand',prov:'Gauteng'},{id:'soweto',name:'Soweto (Orlando West)',prov:'Gauteng'},{id:'pretoria',name:'Pretoria CBD',prov:'Gauteng'},{id:'polokwane',name:'Polokwane',prov:'Limpopo'},{id:'durban',name:'Durban CBD',prov:'KwaZulu-Natal'},{id:'capetown',name:'Cape Town CBD',prov:'Western Cape'},{id:'gqeberha',name:'Gqeberha (Port Elizabeth)',prov:'Eastern Cape'},{id:'bloemfontein',name:'Bloemfontein',prov:'Free State'},{id:'mbombela',name:'Mbombela (Nelspruit)',prov:'Mpumalanga'},{id:'rustenburg',name:'Rustenburg',prov:'North West'},{id:'kimberley',name:'Kimberley',prov:'Northern Cape'}];
 const PROVS=['Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
-const PROVMAP={Gauteng:'sandton',Limpopo:'polokwane','KwaZulu-Natal':'durban','Western Cape':'capetown','Eastern Cape':'durban','Free State':'pretoria',Mpumalanga:'pretoria','North West':'pretoria','Northern Cape':'capetown'};
+const PROVMAP={Gauteng:'sandton',Limpopo:'polokwane','KwaZulu-Natal':'durban','Western Cape':'capetown','Eastern Cape':'gqeberha','Free State':'bloemfontein',Mpumalanga:'mbombela','North West':'rustenburg','Northern Cape':'kimberley'};
 const STAGES=[
  {id:0,name:'Yard test',yard:true},
  {id:1,name:'Quiet streets',D:650,ai:6,ped:.3,trap:0,taxi:.1,desc:'Light traffic. Get used to steering, robots and stop streets.'},
@@ -1057,7 +1057,7 @@ function newRoad(stage,M,code){
  useCar();const v=VEH[code],wk=prog().weak||{};
  const S={...stage,ped:Math.min(.9,stage.ped+.15*Math.min(2,wk.ped||0)),trap:Math.min(.9,stage.trap+.15*Math.min(2,(wk.red||0)+(wk.amber||0))),taxi:Math.min(.8,stage.taxi+.1*Math.min(2,wk.follow||0))};
  const plan=stage.real&&(stage.mis||stage.lot)?planReal(M,stage):null;
- const rt=stage.lplan?stage.lplan:stage.toll?lessonPlan(M,'toll',[900,650]):plan?{s:plan.st.s,fw:plan.st.fw,path:plan.path}:makeRoute(M,stage.D||900,stage.real?true:stage.id<6);
+ const rt=stage.lplan?stage.lplan:stage.toll?lessonPlan(M,'toll',[900,650]):plan?{s:plan.st.s,fw:plan.st.fw,path:plan.path}:(()=>{const D=stage.D||900,av=stage.real?true:stage.id<6;for(const k of [1,1,1,.88,.78,.6]){const q=makeRoute(M,D*k,av);if(q)return q}return null})();
  const s=rt.s,fw=rt.fw,ux=fw?s.ux:-s.ux,uy=fw?s.uy:-s.uy,sx=fw?s.ax:s.bx,sy=fw?s.ay:s.by,t=rt.t0||Math.min(6,s.len*.3),off=laneOff(s.r,0);
  const h=Math.atan2(uy,ux),P=newPlayer(sx+ux*t-uy*off,sy+uy*t+ux*off,h);P.x-=Math.cos(h)*(v.len/2-v.ro);P.y-=Math.sin(h)*(v.len/2-v.ro);P.th=h;
  if(v.trailer){P.x+=ux*4;P.y+=uy*4}
@@ -2841,7 +2841,7 @@ function adSpots(M){const A=[],BG=new Map();for(const b of M.bld){const q=b.bb;f
   if(best&&!M.names.some(q=>Math.hypot(q.x-best.x,q.y-best.y)<14))M.names.push(best)}
  // roadside trees, set back from signs, crossings and junction corners so they never block the view that matters
  const jac=M.id==='pretoria',NG=ptGrid(M.names);M.trees=[];for(const r of M.roads){if(r.b||r.h.startsWith('motorway'))continue;const p=r.pts;let left=9;for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],L=Math.hypot(dx,dy);if(L<.05)continue;let s=left;for(;s<L;s+=17){const x0=p[i]+dx*s/L,y0=p[i+1]+dy*s/L,n=hash(x0,y0),m=hash(y0,x0);if(n>.72)continue;const sd=m<.5?1:-1,off=(r.W/2+4.6+n*5)*sd,x=x0-dy/L*off,y=y0+dx/L*off;
-   if(J.near(x0,y0,24)||Z.near(x0,y0,24)||SG.near(x,y,11)||AG.near(x,y,15)||NG.near(x,y,8)||onRoad(x,y,4)||inB(x,y)||inB(x+2,y)||inB(x-2,y)||inB(x,y+2)||inB(x,y-2))continue;M.trees.push({x,y,n:m,h:4.2+n*4.5,c:jac&&m>.35?'#8f79c4':m<.33?'#4f7a36':m<.66?'#5f8a3c':'#6d8b45',k:(M.id==='durban'?m*17%1<.45:M.id==='capetown'?m*17%1<.2:0)?'palm':0})}left=s-L}}
+   if(J.near(x0,y0,24)||Z.near(x0,y0,24)||SG.near(x,y,11)||AG.near(x,y,15)||NG.near(x,y,8)||onRoad(x,y,4)||inB(x,y)||inB(x+2,y)||inB(x-2,y)||inB(x,y+2)||inB(x,y-2))continue;M.trees.push({x,y,n:m,h:4.2+n*4.5,c:jac&&m>.35?'#8f79c4':m<.33?'#4f7a36':m<.66?'#5f8a3c':'#6d8b45',k:(M.id==='durban'?m*17%1<.45:M.id==='capetown'||M.id==='gqeberha'?m*17%1<.2:0)?'palm':0})}left=s-L}}
  placeProps(M,{onRoad,inB,J,Z,SG,AP,AG,TL,LG,GN,NG});return A}
 /* leafy trees, painted once in code (dark leaves first, sunlit leaves last) and reused */
 const TRS=new Map();
@@ -3619,11 +3619,16 @@ const RREF={capetown:{'Nelson Mandela Boulevard':'N2','Buitengracht Street':'M62
  durban:{'Monty Naicker Road':'N3','Masabalala Yengwa Avenue':'M12','Samora Machel Street':'M12','Walnut Road':'M12','Soldiers Way':'R102','Bram Fischer Road':'M4','Florence Nzama Street':'M4','K.E. Masinga Road':'M4','Stalwart Simelane Street':'M4'},
  midrand:{'Ben Schoeman Highway':'N1','Old Pretoria Main Road':'R101'},polokwane:{'Grobler Street':'R71','Thabo Mbeki Street':'R71','Landdros Mare Street':'R101','Munnik Avenue':'R81','Gazelle Street':'R81'},
  pretoria:{'Johannes Ramokhoase Street':'M4','Struben Street':'M4','Kgosi Mampuru Street':'R101','Sophie de Bruyn Street':'R101','Paul Kruger Street':'R101','Bloed Street':'R101','Boom Street':'R101','Nana Sita Street':'M2','Nelson Mandela Drive':'M3','Bosman Street':'M18','Thabo Sehume Street':'M18','Soutpansberg Road':'M22','Jeff Masemola Street':'M11','Scheiding Street':'M11','W.F. Nkomo Street':'R104'},
- sandton:{'Rivonia Road':'M9','Grayston Drive':'M40','Katherine Street':'M85','Sandton Drive':'M85'},soweto:{'Khumalo Main Road':'M79','Mahalafele Road':'M79','Pela Main Road':'M79','Sofasonke Street':'M79','Klipspruit Valley Road':'M10'}};
+ sandton:{'Rivonia Road':'M9','Grayston Drive':'M40','Katherine Street':'M85','Sandton Drive':'M85'},soweto:{'Khumalo Main Road':'M79','Mahalafele Road':'M79','Pela Main Road':'M79','Sofasonke Street':'M79','Klipspruit Valley Road':'M10'},
+ gqeberha:{'Settlers Way':'M4','Cape Road':'R102','Govan Mbeki Avenue':'R102','Russell Road':'R102','Albany Road':'M7','Roseberry Avenue':'M7'},
+ bloemfontein:{'Alexandra Avenue':'N8','Nelson Mandela Drive':'N8','Zastron Street':'N8','Markgraaff Street':'R706','President Boshoff Street':'R706','Aliwal Street':'R700','Kloof Street':'R700','President Brand Street':'R700','East Burger Street':'M30','West Burger Street':'M30','Fraser Street':'M30','Gordon Street':'M30','Oliver Tambo':'M30','Raymond Mhlaba Street':'M30','Saint Georges Street':'M30','Fort Road':'M12','Harvey Road':'M13'},
+ mbombela:{'Madiba Drive':'R40','Bell Street':'R104','Samora Machel Drive':'R104'},
+ rustenburg:{'Nelson Mandela Street':'R104','Oliver Tambo Road':'R104','Bosch Street':'R104','Beneden Street':'R510','Bethlehem Street':'R510'},
+ kimberley:{'Bultfontein Road':'N8;N12','Du Toitspan Road':'N12','Lennox Street':'N12','Quinn Street':'N12','Long Street':'N8','Regiment Way':'R64'}};
 /* where a route leads, by compass bearing (degrees, 0 = east, 90 = north) */
 const RDST={capetown:{N1:[[-40,'Paarl'],[140,'Cape Town']],N2:[[-40,'Airport · Somerset West'],[140,'Cape Town']],M62:[[-132,'Camps Bay']],R102:[[-25,'Woodstock']]},
  durban:{N3:[[-170,'Pietermaritzburg']],M4:[[95,'North Coast'],[-85,'South Coast']],M12:[[100,'Durban North']]},midrand:{N1:[[77,'Pretoria'],[-103,'Johannesburg']],R101:[[70,'Pretoria'],[-110,'Johannesburg']]},
- polokwane:{R71:[[12,'Tzaneen']]},pretoria:{R101:[[-88,'Johannesburg']]},sandton:{M9:[[90,'Rivonia'],[-90,'Rosebank']]},soweto:{}};
+ polokwane:{R71:[[12,'Tzaneen']]},pretoria:{R101:[[-88,'Johannesburg']]},sandton:{M9:[[90,'Rivonia'],[-90,'Rosebank']]},soweto:{},bloemfontein:{N8:[[0,'Maseru'],[180,'Kimberley']]},mbombela:{R40:[[90,'White River'],[-90,'Barberton']]},rustenburg:{R104:[[0,'Pretoria']],R510:[[90,'Thabazimbi']]}};
 const refOf=(id,r0)=>/^[NRM]\d+(;[NRM]\d+)*$/.test(r0.n||'')?r0.n:/^(motorway|trunk|primary|secondary|tertiary)$/.test(r0.h)&&(RREF[id]||{})[r0.n]||'';
 function routeDest(M,ref,h){for(const q of ref.split(';'))for(const [b,t] of (RDST[M.id]||{})[q]||[])if(Math.abs(wrap(h-b*Math.PI/180))<.9)return t;return''}
 const SHRT={Street:'St',Road:'Rd',Avenue:'Ave',Drive:'Dr',Boulevard:'Blvd',Highway:'Hwy',Crescent:'Cres'},shrt=t=>t.replace(/ (Street|Road|Avenue|Drive|Boulevard|Highway|Crescent)$/,(m,a)=>' '+SHRT[a]);
