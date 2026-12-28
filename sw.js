@@ -1,10 +1,11 @@
 /* K53 Drive offline cache. Bump VERSION on every release. */
-const VERSION='k53-2026-12-28b',MAPV='4';
+const VERSION='k53-2026-12-28g',MAPV='4';
 const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown','gqeberha','bloemfontein','mbombela','rustenburg','kimberley'];
 const CORE=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];
 const FONTCSS='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap';
-const EXTRA=MAPS.map(m=>`maps/${m}.json?v=${MAPV}`);
+const PICS=['hero',0,1,2,3,4,5,6,11,12,13,14,15].map(n=>`img/${n==='hero'?n:'l'+n}.webp`);
+const EXTRA=[...PICS,...MAPS.map(m=>`maps/${m}.json?v=${MAPV}`)];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(VERSION);
  await c.addAll(CORE);
  await Promise.all(EXTRA.map(u=>c.add(u).catch(()=>{})));
