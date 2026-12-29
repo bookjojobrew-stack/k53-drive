@@ -355,6 +355,19 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
 #devbox .card{width:100%;max-width:460px;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,.35)}#devbox h2{font-size:30px;margin:0 0 10px;overflow-wrap:anywhere}#devbox p{margin:0 0 12px}
 #devbox .err-msg{margin:12px 0 0;min-height:0}#devbox .err-msg:empty{display:none}#devbox .acts{display:grid;gap:10px;margin-top:16px}#devbox .btn{width:100%;margin:0;min-height:48px}
 .devrow{border:1px solid var(--line,#c5d2cb);border-radius:12px;padding:12px 14px;margin:0 0 10px;display:grid;gap:8px}.devrow span{display:block}
+.legal{margin:14px 0}.legal>p{margin:0 0 6px;color:var(--mute);font-size:15px}.legal>a{display:inline-block;padding:8px 14px 8px 0;font-weight:600}#parent-row{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}#s-home #parent-row{flex-direction:row;justify-content:flex-start}#s-home #parent-row input{appearance:auto;-webkit-appearance:checkbox;width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--g2);background:none;border:0;border-radius:4px}#s-home #parent-row input::before,#s-home #parent-row input::after{content:none}
+.rdlink{display:flex;align-items:center;gap:14px 18px;width:100%;margin:0 0 16px;padding:14px 18px;border:0;border-radius:16px;text-align:left;color:#fff;box-shadow:var(--sh);background:#2a3034}
+.rdlink b{display:block;font:700 23px/1.1 "Barlow Condensed",Barlow,sans-serif}.rdlink span span{display:block;font-size:15px;color:#dfe5e1}.rdlink>span:first-child{flex:1 1 auto}.rdbar{flex:0 1 260px;height:12px;border-radius:6px;background:#475057;overflow:hidden}.rdbar i{display:block;height:100%;background:var(--y)}.rdgo{font-size:28px;line-height:1}.rdlink:hover b{text-decoration:underline}
+#rd{color:var(--ink)}#rd h1{font-size:clamp(34px,5vw,46px);margin:0 0 14px}#rd h2{font-size:27px;margin:0 0 10px}.rdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}.rdg>div{display:grid;gap:16px}
+#rd .card{box-shadow:var(--sh)}.rddate{background:var(--g)!important;color:#fff!important}.rddays{font:700 clamp(30px,4.6vw,42px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 6px}.rddate p{margin:0 0 6px}.rddate label{display:grid;gap:5px;font-weight:600;margin-top:12px}
+.rddate input{font-size:16px;padding:10px 12px;min-height:46px;border-radius:10px;border:2px solid #7fae97;background:#fff;color:#10201a;color-scheme:light;width:100%;max-width:240px}.rddate .linkbtn{color:#fff;padding:10px 0;margin-top:4px}
+#rd .seg{margin:0 0 16px}#rd .rdq{font-weight:600;margin:0 0 6px;display:block}
+.rdroad{list-style:none;margin:0;padding:0;position:relative}.rdroad::before{content:"";position:absolute;left:0;top:0;bottom:0;width:52px;border-radius:12px;background:linear-gradient(90deg,transparent 3px,#e9b61f 3px 5px,transparent 5px 47px,#e9b61f 47px 49px,transparent 49px),repeating-linear-gradient(#f4f4f0 0 14px,transparent 14px 30px) 50% 0/3px 100% no-repeat,#2f363b}
+.rdroad li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 16px;align-items:center;min-height:86px;padding:8px 0}.rdroad .m{justify-self:center;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#59636a;border:3px solid #dfe5e1;color:#fff;font-weight:700}.rdroad .ok .m{background:var(--y);border-color:#fff;color:#10201a}.rdroad .now .m{background:#2f363b;border:0;border-radius:4px;width:36px;height:62px}
+.rdroad b{display:block;font:700 22px/1.15 "Barlow Condensed",Barlow,sans-serif}.rdroad .s{color:var(--mute);font-size:15px}.rdroad .ok .s{color:var(--good,light-dark(#12703d,#7fd8a4));font-weight:600}.rdroad .btn{margin:0;min-height:44px;padding:8px 16px}
+.rdtoday{display:grid;gap:10px;margin:0;padding:0;list-style:none}.rdtoday button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font-weight:600}.rdtoday li:first-child button{background:var(--y);border-color:var(--y);color:#10201a}.rdtoday button::after{content:"\203A";font-size:24px;line-height:1}.rdtoday button:hover{border-color:var(--ink)}
+.rdweak{margin:0;padding:0;list-style:none;display:grid;gap:12px}.rdweak b{display:block}.rdweak span{color:var(--mute);font-size:15px}.rdnote{color:var(--mute);font-size:15px;margin:16px 0 0;max-width:75ch}
+@media (max-width:980px){.rdg{grid-template-columns:minmax(0,1fr)}}@media (max-width:520px){.rdlink{flex-wrap:wrap}.rdlink>span:first-child{flex:1 1 0}.rdbar{flex-basis:100%;order:3}.rdroad li{grid-template-columns:52px minmax(0,1fr)}.rdroad .btn{grid-column:2;justify-self:start}}
 .ydok{color:var(--good,#178a4c);font-weight:700;white-space:nowrap}
 </style>
 </head>
@@ -385,6 +398,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
         <p class="err-msg" id="aerr" role="alert"></p>
         <p class="ok-msg" id="aok" role="status"></p>
         <button class="btn" type="submit" id="ago">Create account</button>
+        <div class="legal" hidden><p id="legal-up">By creating an account you agree to our terms. If you are under 18, a parent or guardian must agree first.</p><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> <a href="terms.html" target="_blank" rel="noopener">Terms of use</a></div>
         <div><button type="button" class="linkbtn" id="aforgot">Forgot your password?</button></div>
         <div class="demo">
           <p><b>Just want to try it?</b> Play the yard test and level 1 without an account. Your demo progress stays on this device and moves into your account if you sign up later.</p>
@@ -418,6 +432,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
         </div>
         <span class="lbl">Which licence are you testing for?</span>
         <div class="vehs" id="vehs"></div>
+        <div class="legal" hidden><label class="chk" id="parent-row" hidden><input type="checkbox" id="parent"> <span>My parent or guardian has read the privacy notice and the terms, and agrees that I can use K53 Drive.</span></label><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> <a href="terms.html" target="_blank" rel="noopener">Terms of use</a></div>
         <p class="err-msg" id="serr" role="alert"></p>
         <button class="btn" type="submit" id="go">Create profile and start</button>
       </form>
@@ -434,6 +449,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
     <div class="banner" id="demo-banner" hidden><p>You are playing the demo. Create a free account to unlock all 6 road levels and save your progress on any device.</p><button class="btn" id="demo-signup">Create free account</button></div>
     <div class="banner inst" id="inst-banner" hidden><p>Install K53 Drive</p><p class="ib">Add it to your home screen. After the first visit it works without internet, so practising needs no data.</p><p class="ib" id="inst-ios" hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p><div class="acts"><button class="btn" id="inst-go">Install app</button><button class="btn alt" id="inst-no">Not now</button></div></div>
     <div class="dash"><div class="next" id="next"></div><div class="carbox" id="carbox" hidden></div></div>
+    <button type="button" class="rdlink" id="rd-link" data-notr></button>
     <div class="lvs wide" id="lvs0"></div>
     <div class="sec"><h2>Your road test</h2></div>
     <div class="lvs" id="lvs"></div>
@@ -441,6 +457,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
     <div class="sec"><h2>Real-life driving</h2>
     <p class="muted">Everyday situations beyond the test: minibus taxis, picking people up and dropping them off, mall car parks and a hospital run. Opens once you pass level 1.</p></div>
     <div class="lvs" id="lvs2"></div>
+    <p class="note legal" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> <a href="terms.html" target="_blank" rel="noopener">Terms of use</a></p>
     <p class="note">Practice game, not affiliated with the Department of Transport. Points are a simplified version of K53 scoring: always study the official K53 manual. Streets, robots, stop signs and crossings come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors, ODbL). Robot timings, traffic and pedestrians are simulated. <span data-notr>Afrikaans and Setswana narration made with the <a href="https://github.com/MycroftAI/mimic3-voices">Mimic 3 voices</a>, built on <a href="https://openslr.org/32">recordings by Google and North-West University</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</span></p>
   </section>
 
@@ -533,6 +550,8 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
     <div class="card" id="pt"></div>
   </section>
 
+  <section id="s-road" class="screen" hidden><div id="rd" data-notr></div></section>
+
   <section id="s-learn" class="screen" hidden>
     <div class="quiz card" id="lt"></div>
   </section>
@@ -544,7 +563,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=26;
+const LANG_KEY='k53drive.lang',I18N_V=28;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  if(k.endsWith('.')){const q=k.slice(0,-1);if(DICT[q])return s.replace(k,DICT[q]+'.');const p=q.split('. ');if(p.length>1&&p.every(x=>DICT[x+'.']))return s.replace(k,p.map(x=>DICT[x+'.']).join(' '))}
@@ -830,6 +849,11 @@ async function checkPay(){const uid=user&&user.id;showSub('Checking your payment
  if(st==='success')payRef=null;if($('s-sub').hidden)return;
  payMsg=st==='success'?'Payment received. Everything is unlocked.':st==='failed'?'Your payment did not go through. You can try again.':'We have not received your payment yet. If you paid, check again in a few minutes.';if(st!=='pending')payRef=null;renderSub()}
 function persist(){try{localStorage.setItem(cacheKey(),JSON.stringify(save))}catch(e){}}
+/* privacy notice and terms: off until the owner has filled in the blanks. ?legal=1 shows them for a check. */
+const LEGAL_ON=false,LEGAL_V='2026-12',legalOn=LEGAL_ON||new URLSearchParams(location.search).get('legal')==='1';
+const under18=()=>legalOn&&+$('page').value<18,syncParent=()=>{$('parent-row').hidden=!under18()};
+if(legalOn)for(const e of document.querySelectorAll('.legal'))e.hidden=false;
+$('page').addEventListener('input',syncParent);
 const PEND=()=>'k53drive.pending.'+(user&&user.id);
 function markPend(){try{localStorage.setItem(PEND(),'1')}catch(e){}}
 async function cloud(op){if(!sb||!user)return false;if(!navigator.onLine){markPend();return false}
@@ -4124,7 +4148,7 @@ function carBox(host,open){if(!host)return;if(!save.profile||save.profile.code!=
  setTimeout(()=>{if(host.isConnected&&$q('.carbig')&&host.offsetParent)paint();if(open)show(true)},30)}
 function vehThumb(cv,v){const c=cv.getContext('2d'),d=devicePixelRatio||1;cv.width=56*d;cv.height=56*d;c.scale(d,d);const L=fullLen(v),s=Math.min(16,48/L);c.translate(28,52);c.scale(s,-s);drawPlayer(c,{x:0,y:(v.trailer?v.trailer.len-v.trailer.front-.4:v.ro),h:Math.PI/2,th:Math.PI/2},v,{})}
 function fillHomeFrom(p){$('pname').value=p.name||'';$('page').value=p.age||18;$('ageout').value=p.age||18;const g=[...document.getElementsByName('gender')].find(r=>r.value===p.gender);if(g)g.checked=true;$('pprov').value=p.prov||'';$('ptown').value=p.town||'';const r=$('veh-'+p.code);if(r)r.checked=true}
-function fillHome(){
+function fillHome(){setTimeout(syncParent,0);$('parent').checked=!!(save.settings.agreed&&save.settings.agreed.parent);
  $('pprov').innerHTML='<option value="">Choose…</option>'+PROVS.map(p=>`<option>${p}</option>`).join('');
  $('vehs').innerHTML=Object.values(VEH).map(v=>`<label class="veh"><input type="radio" name="veh" id="veh-${v.key}" value="${v.key}"><canvas data-v="${v.key}"></canvas><div><b>${v.code}</b><span>${v.name} · ${v.sub}</span></div></label>`).join('');
  document.querySelectorAll('#vehs canvas').forEach(cv=>vehThumb(cv,VEH[cv.dataset.v]));
@@ -4135,11 +4159,53 @@ $('signup').addEventListener('submit',e=>{e.preventDefault();
  const name=$('pname').value.trim(),g=document.querySelector('input[name=gender]:checked'),prov=$('pprov').value,town=$('ptown').value.trim(),veh=document.querySelector('input[name=veh]:checked');
  const miss=[!name&&'your name',!g&&'your gender',!prov&&'your province',!town&&'your town or suburb',!veh&&'a licence code'].filter(Boolean);
  if(miss.length){$('serr').textContent='Please add '+miss.join(', ')+'.';return}
+ if(under18()&&!$('parent').checked){$('serr').textContent='Please ask a parent or guardian to agree, then tick the box.';$('parent').focus();return}
  $('serr').textContent='';
+ if(legalOn)save.settings.agreed={v:LEGAL_V,at:new Date().toISOString(),parent:under18()};
  const changedCode=save.profile&&save.profile.code!==veh.value;
  save.profile={name,age:+$('page').value,gender:g.value,prov,town,code:veh.value,created:save.profile?.created||Date.now()};
  if(!save.settings.map||changedCode===false&&!save.settings.map)save.settings.map=PROVMAP[prov]||'sandton';
  persist();saveProfileCloud().then(()=>{for(const c of Object.keys(save.progress))saveProgressCloud(c);try{localStorage.removeItem('k53drive.demo')}catch(e){}});showLevels()});
+/* ---- my road to a licence: test date, progress, weak spots and what to practise today ---- */
+const WN={ped:'pedestrians at zebra crossings',red:'robots',amber:'amber robots',follow:'following distance',stop:'stop streets',stopobs:'observation at intersections',turnsig:'indicating before turns',speed:'speed limits',wrongside:'keeping left',kerb:'kerbs',signal:'lane changes',obs:'observation',pole:'poles',line:'lines',moves:'number of shunts',roll:'rolling back',moveobs:'observation before moving off',passsig:'passing stopped taxis',shoulder:'the yellow edge line',pullsig:'indicating before pulling over',kerbfar:'stopping close to the kerb',stopjunc:'where you stop',pulloffobs:'observation before pulling away',emerg:'emergency vehicles',lotped:'pedestrians in car parks',lotspeed:'car park speed'};
+const rdSet=()=>(save.settings.road||{})[save.profile.code]||{},rdSave=o=>{save.settings.road={...(save.settings.road||{}),[save.profile.code]:{...rdSet(),...o}};persist();saveSettingsCloud()};
+const rdDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const rdKey=()=>rdSet().goal==='learn'?'dateL':'date'; // the two tests are on different days
+function rdDays(){const d=rdSet()[rdKey()];if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return null;const[a,b,c]=d.split('-').map(Number),n=new Date();return Math.round((Date.UTC(a,b-1,c)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
+/* every stop on the road: how many steps it has, how many are done, and where it goes */
+function rdStops(){const p=prog(),b=p.best,g=rdSet().goal==='learn',un=p.unlocked||0;
+ if(g){const m=lMiss().length;return[{n:'Take the full practice test',a:b.lrn?1:0,of:1,s:b.lrn?L_('{0} out of {1}',b.lrn[0],b.lrn[1]):null,go:()=>startLearn('full')},{n:'Pass all three sections',a:b.lrn&&b.lrn[2]?1:0,of:1,go:()=>startLearn('full')},{n:'Clear the questions you got wrong',a:b.lrn&&!m?1:0,of:1,s:m?L_('{0} questions you got wrong before.',m):null,go:()=>m?startLearn('miss'):startLearn('full')}]}
+ const ls=LESSONS.filter(l=>!l.codes||l.codes.includes(save.profile.code)),lv=Math.max(0,Math.min(6,un-1)),sc=x=>x==null?null:L_('Best {0}',x);
+ return[{n:'Driving lessons',a:ls.filter(l=>b['les_'+l.id]).length,of:ls.length,go:lessonsHub},{n:'Yard test',a:un>0?1:0,of:1,s:sc(b[0]),go:()=>brief(STAGES[0])},{n:'Pre-trip check',a:b.pre>=90?1:0,of:1,s:sc(b.pre),go:startPretrip},{n:'Road levels',a:lv,of:6,go:()=>brief(STAGES[gated()?Math.min(DEMO_MAX,un):Math.max(1,Math.min(6,un))]),lock:un<1},{n:'Mock test day',a:b.mock>=90?1:0,of:1,s:sc(b.mock),go:()=>gated()?goUnlock():mockIntro(),lock:un<1}]}
+const rdTotal=()=>rdStops().reduce((t,x)=>[t[0]+x.a,t[1]+x.of],[0,0]);
+const rdWeak=()=>Object.entries(prog().weak||{}).filter(([k,n])=>n>0&&WN[k]&&TIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+const rdCap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* three things to do today, most useful first */
+function rdToday(){const p=prog(),b=p.best,D=rdDays(),out=[],add=(t,go)=>{if(out.length<3&&!out.some(x=>x.t===t))out.push({t,go})};
+ if(rdSet().goal==='learn'){if(lMiss().length)add(L_('Practise my mistakes'),()=>startLearn('miss'));add(L_('Full practice test'),()=>startLearn('full'));add(L_('Quick practice'),()=>startLearn('quick','X'));return out}
+ const LK={stop:'stop',stopobs:'stop',red:'robot',amber:'robot',turnsig:'turn',ped:'zebra'},code=save.profile.code,yardW=['pole','line','moves','roll'],un=p.unlocked||0,st=rdStops();
+ for(const k of rdWeak()){const l=LK[k]&&LESSONS.find(x=>x.id===LK[k]);if(l){add(L_('Work on: {0}',L_(WN[k])),()=>startLesson(l));break}if(yardW.includes(k)){add(L_('Work on: {0}',L_(WN[k])),()=>brief(STAGES[0]));break}}
+ if(D!=null&&D>=0&&D<=14&&un>0&&!gated())add(L_('Mock test day'),mockIntro);
+ if(un<7&&!(gated()&&un>DEMO_MAX)){const L=STAGES[Math.min(6,un)];add(L_('Next: {0}',L_(L.name)),()=>brief(L))}
+ const l=LESSONS.find(x=>(!x.codes||x.codes.includes(code))&&!b['les_'+x.id]);if(l)add(L_('Lesson: {0}',L_(l.name)),()=>startLesson(l));
+ if(!(b.pre>=90))add(L_('Pre-trip check'),startPretrip);if(un>0&&!gated())add(L_('Mock test day'),mockIntro);add(L_('Driving lessons'),lessonsHub);return out}
+function rdDateText(){const D=rdDays();return D==null?null:D<0?L_('Your test date has passed. If you have a new date, set it here.'):D===0?L_('Your test is today. Good luck!'):D===1?L_('1 day to your test'):L_('{0} days to your test',D)}
+function rdLink(){const[a,n]=rdTotal(),D=rdDays(),t=D!=null&&D>=0?rdDateText():L_('Your test date, your progress and what to practise today.');
+ $('rd-link').innerHTML=`<span><b>${esc(L_('My road to a licence'))}</b><span>${esc(t)}</span></span><span class="rdbar" role="img" aria-label="${esc(L_('{0} of {1} steps done',a,n))}"><i style="width:${Math.round(a/n*100)}%"></i></span><span class="rdgo" aria-hidden="true">›</span>`;$('rd-link').onclick=roadPage}
+function roadPage(){stopGame();LT=null;clearInterval(lTick);const T=(t,...a)=>esc(L_(t,...a)),st=rdStops(),[a,n]=rdTotal(),D=rdDays(),R=rdSet(),learn=R.goal==='learn',cur=st.findIndex(x=>x.a<x.of),td=rdToday(),wk=learn?[]:rdWeak(),left=n-a,now=new Date(),col=carCol();
+ const car=`<svg viewBox="0 0 24 44" width="26" height="48" aria-hidden="true"><rect x="2" y="1" width="20" height="42" rx="7" fill="${col}" stroke="#fff" stroke-width="1.2"/><path d="M5 14q7-5 14 0l-1.5 5h-11zM6.5 33h11l1.5 4q-7 3-14 0z" fill="#14202a"/></svg>`;
+ $('rd').innerHTML=`<h1 tabindex="-1">${T('My road to a licence')}</h1><div class="rdg"><div>
+ <div class="card rddate"><p class="rddays">${D==null?T('My test date'):D<0?T('My test date'):esc(rdDateText())}</p>${D==null?`<p>${T('Add your test date to see how many days you have left.')}</p>`:D<0?`<p>${esc(rdDateText())}</p>`:left?`<p>${D>=7?T('Steps to do each week: {0}',Math.ceil(left/(D/7))):T('Steps left: {0}',left)}</p>`:`<p>${T('You have done every step. Keep practising until your test.')}</p>`}
+ <label for="rd-date">${T(learn?"Date of my learner's test":'Date of my driving test')}<input type="date" id="rd-date" min="${rdDay(now)}" max="${rdDay(new Date(now.getFullYear()+2,now.getMonth(),now.getDate()))}" value="${D==null||D<0?'':esc(R[rdKey()])}"></label>${D==null?'':`<button type="button" class="linkbtn" id="rd-clear">${T('Remove date')}</button>`}</div>
+ <div class="card"><h2>${T('Practise today')}</h2><ul class="rdtoday">${td.map((x,i)=>`<li><button type="button" data-td="${i}"><span>${esc(x.t)}</span></button></li>`).join('')}</ul></div>
+ ${learn?'':`<div class="card"><h2>${T('Weak spots')}</h2>${wk.length?`<ul class="rdweak">${wk.map(k=>`<li><b>${esc(rdCap(L_(WN[k])))}</b><span>${T(TIPS[k])}</span></li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${T('No weak spots yet. They show up here after you drive.')}</p>`}</div>`}</div>
+ <div><div class="card"><span class="rdq" id="rd-q">${T('What are you getting ready for?')}</span><div class="seg" role="radiogroup" aria-labelledby="rd-q"><label><input type="radio" name="rdgoal" value="learn" ${learn?'checked':''}>${T("Learner's test")}</label><label><input type="radio" name="rdgoal" value="drive" ${learn?'':'checked'}>${T('Driving test')}</label></div>
+ <h2>${T('{0} of {1} steps done',a,n)}</h2><ol class="rdroad">${st.map((x,i)=>{const ok=x.a>=x.of,nw=i===cur;return `<li class="${ok?'ok':nw?'now':''}" ${nw?'aria-current="step"':''}><span class="m" aria-hidden="true">${ok?'✓':nw?car:i+1}</span><div><b>${T(x.n)}</b><span class="s">${ok?T(learn&&i!==1||x.of>1?'Done':'Passed'):x.lock?T('Locked: pass the yard test first'):x.of>1?T('{0} of {1} done',x.a,x.of):x.s?esc(x.s):T('Not attempted')}</span></div>${x.lock?'':`<button type="button" class="btn ${nw?'':'alt'}" data-st="${i}" aria-label="${T(ok?'Do it again':x.a||x.s?'Continue':'Start')}: ${T(x.n)}">${T(ok?'Do it again':x.a||x.s?'Continue':'Start')}</button>`}</li>`}).join('')}</ol></div></div></div>
+ <p class="rdnote">${T('This shows your practice in the game. It is not a promise that you will pass. Ask your instructor when you are ready.')}</p><div class="acts"><button type="button" class="btn alt" id="rd-back">${T('Back to levels')}</button></div>`;
+ $('rd').querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>td[b.dataset.td].go());$('rd').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>st[b.dataset.st].go());
+ $('rd-back').onclick=showLevels;$('rd').querySelectorAll('[name=rdgoal]').forEach(e=>e.onchange=()=>{rdSave({goal:e.value});roadPage();$('rd').querySelector('[name=rdgoal]:checked').focus()});
+ $('rd-date').onchange=e=>{const v=e.target.value;if(!v||!e.target.checkValidity())return;rdSave({[rdKey()]:v});roadPage();$('rd-date').focus()};if($('rd-clear'))$('rd-clear').onclick=()=>{rdSave({[rdKey()]:null});roadPage();$('rd-date').focus()};
+ if($('s-road').hidden)show('s-road')}
 /* the panel at the top: the level to do next, and how far along you are */
 function nextUp(p,v,mname,gate){const n=Math.min(6,p.unlocked||0,gate?DEMO_MAX:6),L=STAGES[n],dn=Math.min(7,p.unlocked||0),h=$('next');h.style.backgroundImage=`url(img/l${n}.webp)`;
  h.innerHTML=`<div><p>${L.yard?`Yard test · ${esc(v.code)}`:`Level ${L.id} of 6 · ${esc(v.code)}`}</p><h2>${L.name}</h2><p>${L.yard?YARDSETS[v.key].map(k=>YNAME[k]).join(', '):`${mname} · about ${(L.D/1000).toFixed(1)} km${L.night?' · night':''}${L.rain?' · rain':''}`}</p><div class="row"><button type="button" class="btn" id="next-go">${Object.keys(p.best).length?'Continue':'Start'}</button><div class="prog"><i aria-hidden="true">${STAGES.map((x,i)=>`<u class="${i<dn?'on':''}"></u>`).join('')}</i><span>${esc(L_('{0} of {1} done',dn,STAGES.length))}</span></div></div></div>`;
@@ -4171,10 +4237,10 @@ function showLevels(){MOCK=null;PTS=null;stopGame();clearInterval(lTick);LT=null
  {const ls=advList(),dn=ls.filter(l=>p.best['les_'+l.id]).length;$('lvs4').innerHTML=`<button class="lv row les adv" id="lv-adv"><span class="num">▲</span><h3>Advanced driving</h3><div class="pl"><span>Go beyond the test: spot danger early, keep a safe gap, brake hard and handle bends.</span> <span>Short lessons on real streets, with instant feedback.</span></div><div class="st ${dn===ls.length?'ok':''}">${esc(L_('{0} of {1} done',dn,ls.length))}</div>${gate?'<div class="st">Spot the hazard is free to try</div>':''}</button>`;$('lv-adv').onclick=advHub}
  $('lv-pre').onclick=startPretrip;
  if(gate){$('lv-mock').setAttribute('aria-disabled','true');$('lv-mock').onclick=goUnlock}else $('lv-mock').onclick=mockIntro;
- nextUp(p,v,mname,gate);show('s-levels');useCar();carBox($('carbox'));syncInstall();
+ nextUp(p,v,mname,gate);rdLink();show('s-levels');useCar();carBox($('carbox'));syncInstall();
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-let curBrief=null;function onLangChange(){if(DEV.st)devDraw();if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
+let curBrief=null;function onLangChange(){if(DEV.st)devDraw();if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-road').hidden)roadPage();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
 function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(L.toll?'midrand':save.settings.map||'sandton'));
  const notes=[],yd=L.yard&&!save.settings.coach?ydGet():{},yn=L.yard&&!save.settings.coach?ydNext():null;
@@ -4184,7 +4250,6 @@ function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  if(v.trailer)notes.push('Reversing an articulated truck: steer the opposite way to where you want the trailer to go, in small amounts.');
  if(L.rain)notes.push('Wet road: braking is weaker and you need 1.5 times the normal following distance.');
  const weak=Object.entries(p.weak||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>TIPS[k]?k:null).filter(Boolean);
- const WN={ped:'pedestrians at zebra crossings',red:'robots',amber:'amber robots',follow:'following distance',stop:'stop streets',stopobs:'observation at intersections',turnsig:'indicating before turns',speed:'speed limits',wrongside:'keeping left',kerb:'kerbs',signal:'lane changes',obs:'observation',pole:'poles',line:'lines',moves:'number of shunts',roll:'rolling back',moveobs:'observation before moving off',passsig:'passing stopped taxis',shoulder:'the yellow edge line',pullsig:'indicating before pulling over',kerbfar:'stopping close to the kerb',stopjunc:'where you stop',pulloffobs:'observation before pulling away',emerg:'emergency vehicles',lotped:'pedestrians in car parks',lotspeed:'car park speed'};
  const wl=weak.map(k=>WN[k]).filter(Boolean);
  const body=L.yard?`<span class="muted">Yard test · ${esc(v.code)}</span><h2>Yard test</h2><p class="muted" style="margin:0 0 12px">The examiner watches you do each manoeuvre in a marked yard. Touching a pole, line or kerb is an immediate fail.</p>
   <h3 style="font-size:20px;margin-top:14px">Manoeuvres</h3><ul>${YARDSETS[v.key].map(k=>`<li><b>${YNAME[k]}</b>${yd[k]?` <span class="ydok" data-notr>✓ ${esc(L_('Done'))}</span>`:''}</li>`).join('')}</ul>
@@ -4544,7 +4609,7 @@ function startDemo(code){demo=true;user=null;const d=demoSave();save=d||{profile
 function goSignup(){stopGame();if(demo)persist();demo=false;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('up');$('demo-pick').hidden=true;showCard('authform');show('s-home');$('aemail').focus()}
 function showCard(id){for(const c of ['boot-card','authform','newpass','signup'])$(c).hidden=c!==id;$('hero-demo').hidden=id!=='authform'}
 function setMode(m){mode=m;$('tab-up').setAttribute('aria-selected',m==='up');$('tab-in').setAttribute('aria-selected',m==='in');
- $('auth-h').textContent=m==='up'?'Create your free account':m==='in'?'Welcome back':'Reset your password';
+ $('legal-up').hidden=m!=='up';$('auth-h').textContent=m==='up'?'Create your free account':m==='in'?'Welcome back':'Reset your password';
  $('auth-sub').textContent=m==='reset'?'Enter your email and we will send you a link to choose a new password.':m==='in'?'Log in to carry on where you left off.':'Your account saves your progress, so you can carry on from any phone or computer.';
  $('ago').textContent=m==='up'?'Create account':m==='in'?'Log in':'Send reset link';$('apass-f').hidden=m==='reset';
  $('apass').autocomplete=m==='up'?'new-password':'current-password';$('aerr').textContent='';$('aok').textContent=''}

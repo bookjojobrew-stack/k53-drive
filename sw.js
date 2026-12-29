@@ -1,5 +1,5 @@
 /* K53 Drive offline cache. Bump VERSION on every release. */
-const VERSION='k53-2026-12-29b',MAPV='4';
+const VERSION='k53-2026-12-29d',MAPV='4';
 const MAPS=['sandton','midrand','soweto','pretoria','polokwane','durban','capetown','gqeberha','bloemfontein','mbombela','rustenburg','kimberley'];
 const CORE=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'];
@@ -16,9 +16,10 @@ async function put(req,res){if(res&&(res.ok||res.type==='opaque')){const c=await
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.pathname.endsWith('/report.html'))return; // the owner's report is never kept offline
  if(r.mode==='navigate'&&u.origin===location.origin){
+  const key=/\/(privacy|terms)\.html$/.test(u.pathname)?u.pathname:'./'; // these pages must never replace the saved game
   e.respondWith((async()=>{try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);const res=await fetch(r,{signal:ctl.signal});clearTimeout(t);
-   if(res.ok){const c=await caches.open(VERSION);await c.put('./',res.clone())}return res}
-   catch(_){return (await caches.match('./'))||Response.error()}})());return}
+   if(res.ok){const c=await caches.open(VERSION);await c.put(key,res.clone())}return res}
+   catch(_){return (await caches.match(key))||Response.error()}})());return}
  const same=u.origin===location.origin,cdn=u.hostname==='cdn.jsdelivr.net'||u.hostname==='fonts.gstatic.com',css=u.hostname==='fonts.googleapis.com';
  if(same||cdn){e.respondWith((async()=>(await caches.match(r))||put(r,await fetch(r)))());return}
  if(css){e.respondWith((async()=>{const hit=await caches.match(r);const net=fetch(r).then(res=>put(r,res)).catch(()=>hit);return hit||net})());return}
