@@ -2162,7 +2162,7 @@ function veh3(c,e,x,y,h,s0,s1,w,type,col,o,glow){if(G3.cap)return G3.car(x,y,h,s
  for(const [on,sd] of [[il,1],[ir,-1]])if(on){if(back)add(-.03,sd*(type==='moto'?.2:hw*.86),lz,'#ffa31a',.11);if(front&&type!=='trailer')add(L+.03,sd*(type==='moto'?.2:hw*.86),.66,'#ffa31a',.12)}
 }
 /* picture on a flat four-sided shape: s = bottom-left, bottom-right, top-right, top-left */
-function texQ(c,s,im,u0=0,du=1){if(G3.cap)return G3.tx(s,im,u0,du);const[a,b,d,t]=[s[3],s[2],s[1],s[0]],W=im.width*du,H=im.height;c.save();c.beginPath();c.moveTo(s[0][0],s[0][1]);for(let i=1;i<4;i++)c.lineTo(s[i][0],s[i][1]);c.closePath();c.clip();
+function texQ(c,s,im,u0=0,du=1){if(G3.cap)return G3.tx(s,im,u0,du);if(im._mw)im=mipOf(im,Math.max(Math.hypot(s[3][0]-s[2][0],s[3][1]-s[2][1]),Math.hypot(s[0][0]-s[1][0],s[0][1]-s[1][1]))/du*DPR);const[a,b,d,t]=[s[3],s[2],s[1],s[0]],W=im.width*du,H=im.height;c.save();c.beginPath();c.moveTo(s[0][0],s[0][1]);for(let i=1;i<4;i++)c.lineTo(s[i][0],s[i][1]);c.closePath();c.clip();
  const bx=((b[0]-a[0])+(d[0]-t[0]))/2,by=((b[1]-a[1])+(d[1]-t[1]))/2,hx=((t[0]-a[0])+(d[0]-b[0]))/2,hy=((t[1]-a[1])+(d[1]-b[1]))/2,cx=(a[0]+b[0]+d[0]+t[0])/4,cy=(a[1]+b[1]+d[1]+t[1])/4;c.transform(bx/W,by/W,hx/H,hy/H,cx-bx/2-hx/2,cy-by/2-hy/2);u0||du<1?c.drawImage(im,im.width*u0,0,W,H,0,0,W,H):c.drawImage(im,0,0);c.restore()}
 /* ---- surface grain, sky and distance haze ---- */
 const GRN=[];
@@ -3317,7 +3317,9 @@ async function adSend(){if(ADC.busy||!ADC.on||!navigator.onLine)return;ADC.busy=
   const r=await fetch(SB_URL+'/rest/v1/rpc/k53_ad_count',{method:'POST',headers:h,body:JSON.stringify(q),keepalive:true});if(!r.ok&&r.status!==400)break;lsSet('k53drive.adout',(lsGet('k53drive.adout')||[]).filter(x=>x.p_id!==q.p_id))}}catch(_){}finally{ADC.busy=false}}
 const adFlush=()=>{if(ADC.on){adRoll();adSend()}};
 /* small copies keep distant boards crisp instead of speckled */
-function adMip(im,px){if(G3.cap)return im;if(px>im.width*.45)return im;if(!im._m){const q=document.createElement('canvas');q.width=Math.round(im.width/3);q.height=Math.round(im.height/3);const x=q.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,q.width,q.height);im._m=q}return im._m}
+/* smaller copies of a picture, each half the last, so far boards stay smooth instead of breaking up */
+function mipOf(im,px){let q=im;while(q.width>px*1.6&&q.width>48){if(!q._h){const h=document.createElement('canvas');h.width=Math.max(1,q.width>>1);h.height=Math.max(1,q.height>>1);const x=h.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,h.width,h.height);q._h=h}q=q._h}return q}
+function adMip(im,px){return G3.cap?im:mipOf(im,px)}
 function ptGrid(L){const m=new Map(),C=40,put=q=>{const k=gkey(Math.floor(q.x/C),Math.floor(q.y/C));m.has(k)?m.get(k).push(q):m.set(k,[q])};L.forEach(put);return{put,near:(x,y,d,ok)=>{for(let i=Math.floor((x-d)/C);i<=Math.floor((x+d)/C);i++)for(let j=Math.floor((y-d)/C);j<=Math.floor((y+d)/C);j++)for(const q of m.get(gkey(i,j))||[])if(Math.hypot(q.x-x,q.y-y)<d&&(!ok||ok(q)))return true;return false}}}
 const ADK={giant:{w:9,z:5,ht:4.5,off:3.4,big:1,road:26,sg:18,j:20},big:{w:6,z:3.1,ht:3,off:2.3,big:1,road:26,sg:18,j:20},mid:{w:4.4,z:1.5,ht:2.2,off:2.1,big:0,road:24,sg:14,j:18},pole:{w:1.6,z:2.7,ht:2.4,off:.95,big:0,tall:1,road:17,sg:8,j:13}};
 function adSpots(M){const A=[],BG=new Map();for(const b of M.bld){const q=b.bb;for(let x=Math.floor(q[0]/60);x<=Math.floor(q[2]/60);x++)for(let y=Math.floor(q[1]/60);y<=Math.floor(q[3]/60);y++){const k=gkey(x,y);BG.has(k)?BG.get(k).push(b):BG.set(k,[b])}}
