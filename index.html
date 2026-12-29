@@ -350,6 +350,8 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
 #brief-main>.acts:has(.btn+.btn){position:sticky;bottom:0;z-index:4;background:var(--panel);margin:14px calc(-1*clamp(18px,3vw,28px)) 0;padding:12px clamp(18px,3vw,28px) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:nowrap}#brief-main>.acts .btn{flex:1 1 0;padding-inline:10px;overflow-wrap:anywhere}#brief-main>.err-msg:empty{display:none}
 .res .acts .btn,.quiz .acts .btn{flex:1 1 140px}}
 @media (max-width:385px){.top{column-gap:8px;padding-inline:12px}.top .logo{gap:6px}.logo b{font-size:20px}.langsel select{max-width:98px}.who span.pill{display:none}.top .who{justify-content:flex-end}.top .who .pill{padding:6px 10px;font-size:13px}}
+@media(max-width:620px){#r-go,#s-brief #start:has(+#ydnew){flex:1 1 100%}#s-brief .acts:has(#ydnew){flex-wrap:wrap}}
+.ydok{color:var(--good,#178a4c);font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -537,7 +539,7 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=24;
+const LANG_KEY='k53drive.lang',I18N_V=25;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  if(k.endsWith('.')){const q=k.slice(0,-1);if(DICT[q])return s.replace(k,DICT[q]+'.');const p=q.split('. ');if(p.length>1&&p.every(x=>DICT[x+'.']))return s.replace(k,p.map(x=>DICT[x+'.']).join(' '))}
@@ -1393,6 +1395,9 @@ function roadUpdate(dt){
  else if(S.toll){if(G.remain<45){finish();return}}
  else if(G.remain<16&&va<.4)finish();
  if(G.coach){coachRoad(dt,c,va);if(!G||G.done||G.cmsg||G.demo)return}
+ // safe places to carry on from after an immediate fail
+ if(!G.coach&&!G.av&&!MOCK&&!G.failed&&loc&&!G.nearJ&&loc.dist<loc.s.r.W/2&&(loc.s.r.o?loc.fw:loc.latT>0)&&(!G.mis||G.mis.ph==='go')){const q=G.sf||(G.sf=[]),l=q[q.length-1];
+  if(!l||G.t-l.t>1&&Math.hypot(l.x-P.x,l.y-P.y)>4){q.push({...coSnap(),t:G.t,score:G.score,n:G.pens.length,mis:G.mis?{...G.mis}:null,sq:G.sq.length});if(q.length>16)q.shift()}}
  // camera
  const z=(v.key==='C1'||v.key==='EC'?.8:1)*(9-4.4*clamp(va/28,0,1));
  G.cam.z+=(z-G.cam.z)*Math.min(1,dt*1.5);G.cam.x=c.x;G.cam.y=c.y;G.cam.h+=wrap(P.h-G.cam.h)*Math.min(1,dt*4);
@@ -1528,10 +1533,11 @@ function ambUpdate(dt,c,va,loc){
 }
 function enterLot(){
  const kind=G.S.lot,v=G.v,big=v.type==='truck'||v.type==='artic',name=G.dest?G.dest.name:'the car park';
- G.mode='yard';G.list=[big?'alley':kind];G.yi=0;G.cam={x:0,y:0,h:Math.PI/2,z:10};G.ind=0;G.amb=null;G.place=name;G.S={lot:kind};G.c3=null;
- loadMan();G.Y.still=0;
- if(big)G.Y.text=`Reverse into the ${kind==='mall'?'loading bay':'goods delivery bay'} at ${name}. Stop fully inside without touching a pole or line.`;
+ G.mode='yard';G.list=[big?'alley':kind];G.yi=0;G.cam={x:0,y:0,h:Math.PI/2,z:10};G.ind=0;G.amb=null;G.place=name;G.S={lot:kind};G.c3=null;G.l0={s:G.score,n:G.pens.length};lotMan();
  $('stage').classList.add('yardm');toast(`You have arrived at ${name}`,0);
+}
+function lotMan(){const kind=G.S.lot,name=G.place;loadMan();G.Y.still=0;
+ if(G.list[0]==='alley')G.Y.text=`Reverse into the ${kind==='mall'?'loading bay':'goods delivery bay'} at ${name}. Stop fully inside without touching a pole or line.`;
 }
 function lot(Y,v,kind){
  const hosp=kind==='hosp',bw=2.6,dep=5.2,X0=3.6,X1=X0+dep,Y0=2,n=22,top=Y0+n*bw,gy=-34;
@@ -1629,6 +1635,15 @@ function realBrief(L,v,m){const big=v.type==='truck'||v.type==='artic';
 function pedTop(c,x,y,col,wave){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+.15,y-.15,.45,.3,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(x,y,.3,.4,0,0,7);c.fill();c.fillStyle='#2b1d14';c.beginPath();c.arc(x,y,.19,0,7);c.fill();if(wave){c.strokeStyle=col;c.lineWidth=.14;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+.55,y+.55);c.stroke()}}
 
 /* ================= yard ================= */
+/* yard manoeuvres already done on this device, so a retry carries on where the player failed */
+const YD_KEY='k53drive.yard',ydAll=()=>{try{return JSON.parse(localStorage.getItem(YD_KEY))||{}}catch(e){return{}}},ydId=()=>(user?user.id:'demo')+'.'+save.profile.code;
+function ydSet(d){const a=ydAll();if(d)a[ydId()]=d;else delete a[ydId()];try{localStorage.setItem(YD_KEY,JSON.stringify(a))}catch(e){}}
+/* too many points lost to pass: only the clean ones are kept */
+function ydGet(){const set=YARDSETS[save.profile.code],a=ydAll()[ydId()]||{},d={};for(const k of set)if(a[k]&&Array.isArray(a[k].pens))d[k]=a[k];
+ const lost=k=>d[k].pens.reduce((n,x)=>n+x.pts,0);if(Object.keys(d).reduce((n,k)=>n+lost(k),0)>10)for(const k in d)if(lost(k))delete d[k];
+ return Object.keys(d).length===set.length?{}:d}
+const ydNext=()=>{const d=ydGet();return Object.keys(d).length?YARDSETS[save.profile.code].find(k=>!d[k]):null};
+function yardFrom(g,d){g.skip=d;for(const k of g.list)if(d[k])for(const x of d[k].pens)g.pens.push({...x,old:1});g.score=Math.max(0,100-g.pens.reduce((n,x)=>n+x.pts,0));g.m0=g.pens.length;g.yi=g.list.findIndex(k=>!d[k])}
 function newYard(code){
  useCar();const v=VEH[code],P=newPlayer(0,0,0);
  const g={mode:'yard',v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},cd:{},tm:{},toasts:[],list:YARDSETS[code],yi:0,cam:{x:0,y:0,h:Math.PI/2,z:10},S:{}};
@@ -1671,7 +1686,7 @@ function yardUpdate(dt){
  const P=G.P,v=G.v,Y=G.Y,k=G.keys;G.t+=dt;
  if(G.failed){G.endT-=dt;if(G.cr)crashStep(dt);if(G.endT<=0)finish();return}
  if(G.cr){crashStep(dt);return}
- if(Y.ok){Y.ok-=dt;if(Y.ok<=0){G.yi++;if(G.yi>=G.list.length){G.done=true;finish()}else loadMan()}return}
+ if(Y.ok){Y.ok-=dt;if(Y.ok<=0){if(G.skip){ydSet({...ydGet(),[Y.kind]:{pens:G.pens.slice(G.m0).map(x=>({code:x.code,pts:x.pts,msg:x.msg}))}});G.m0=G.pens.length}do G.yi++;while(G.skip&&G.skip[G.list[G.yi]]);if(G.yi>=G.list.length){G.done=true;finish()}else loadMan()}return}
  const slope=Y.slope&&P.y>Y.slope[0]-1&&P.y<Y.slope[1]?1.7:0;
  const was=P.v;
  phys(P,v,dt,{steer:clamp((k.left?1:0)-(k.right?1:0)-(k.ax||0),-1,1),up:k.up,down:k.down},null,slope,0);
@@ -4157,7 +4172,7 @@ $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;p
 let curBrief=null;function onLangChange(){if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
 function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(L.toll?'midrand':save.settings.map||'sandton'));
- const notes=[];
+ const notes=[],yd=L.yard&&!save.settings.coach?ydGet():{},yn=L.yard&&!save.settings.coach?ydNext():null;
  if(v.cap)notes.push('Heavy goods vehicle: never above 80 km/h.');
  if(v.key==='C1')notes.push('If your truck\'s GVM is over 9 000 kg, the 80 km/h limit applies to you too.');
  if(v.follow>2)notes.push(`Keep at least ${v.follow} seconds behind the vehicle in front.`);
@@ -4167,15 +4182,15 @@ function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  const WN={ped:'pedestrians at zebra crossings',red:'robots',amber:'amber robots',follow:'following distance',stop:'stop streets',stopobs:'observation at intersections',turnsig:'indicating before turns',speed:'speed limits',wrongside:'keeping left',kerb:'kerbs',signal:'lane changes',obs:'observation',pole:'poles',line:'lines',moves:'number of shunts',roll:'rolling back',moveobs:'observation before moving off',passsig:'passing stopped taxis',shoulder:'the yellow edge line',pullsig:'indicating before pulling over',kerbfar:'stopping close to the kerb',stopjunc:'where you stop',pulloffobs:'observation before pulling away',emerg:'emergency vehicles',lotped:'pedestrians in car parks',lotspeed:'car park speed'};
  const wl=weak.map(k=>WN[k]).filter(Boolean);
  const body=L.yard?`<span class="muted">Yard test · ${esc(v.code)}</span><h2>Yard test</h2><p class="muted" style="margin:0 0 12px">The examiner watches you do each manoeuvre in a marked yard. Touching a pole, line or kerb is an immediate fail.</p>
-  <h3 style="font-size:20px;margin-top:14px">Manoeuvres</h3><ul>${YARDSETS[v.key].map(k=>`<li><b>${YNAME[k]}</b></li>`).join('')}</ul>
+  <h3 style="font-size:20px;margin-top:14px">Manoeuvres</h3><ul>${YARDSETS[v.key].map(k=>`<li><b>${YNAME[k]}</b>${yd[k]?` <span class="ydok" data-notr>✓ ${esc(L_('Done'))}</span>`:''}</li>`).join('')}</ul>
   <div class="rule">Use <b>R</b> to switch between drive and reverse. Go slowly: creep with short taps of the gas. Press <b>O</b> to observe before every movement.</div>`
  :L.real?realBrief(L,v,m):`<span class="muted">Level ${L.id} of 6 · ${esc(v.code)}</span><h2>${L.name}</h2><p class="muted" style="margin:0 0 12px">${L.desc}</p>
   <h3 style="font-size:20px;margin-top:14px">Your route</h3><p style="margin:6px 0">${esc(L_('About {0} km through real streets in {1}. Follow the yellow line and the turn instructions. Stop at the yellow dot to finish.',(L.D/1000).toFixed(1),m.name+', '+m.prov))}</p>
   <h3 style="font-size:20px;margin-top:14px">The examiner marks</h3><ul><li>Robots, stop streets and yield signs exactly where they are on the real map</li><li>Indicating before every turn and lane change, observation before moving off</li><li>Keeping left, speed limits, following distance, kerbs</li><li>Pedestrians on zebra crossings and minibus taxis that stop suddenly</li></ul>
   ${wl.length?`<div class="rule"><b>Your weak spots come up more often:</b> ${wl.join(', ')}.</div>`:''}`;
- $('brief-main').innerHTML=`<div class="bpic" style="background-image:url(img/l${L.id}.webp)"></div>`+body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="carbox" id="carbox2" hidden></div><div class="field gfxtop" style="margin:14px 0 0"><span class="lbl" id="gfx3lbl">Graphics</span><div class="seg gfxseg" id="gfxtop" role="radiogroup" aria-labelledby="gfx3lbl"></div><p class="muted small" style="margin:4px 0 0">3D High is sharper but uses more battery. If it runs slowly, the game goes back to 3D by itself.</p></div><div class="acts"><button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button><button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
+ $('brief-main').innerHTML=`<div class="bpic" style="background-image:url(img/l${L.id}.webp)"></div>`+body+(notes.length?`<h3 style="font-size:20px;margin-top:14px">For your vehicle</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'')+`<div class="carbox" id="carbox2" hidden></div><div class="field gfxtop" style="margin:14px 0 0"><span class="lbl" id="gfx3lbl">Graphics</span><div class="seg gfxseg" id="gfxtop" role="radiogroup" aria-labelledby="gfx3lbl"></div><p class="muted small" style="margin:4px 0 0">3D High is sharper but uses more battery. If it runs slowly, the game goes back to 3D by itself.</p></div><div class="acts">${yn?`<button class="btn" id="start" data-notr>${esc(L_('Continue')+': '+L_(YNAME[yn]))}</button><button class="btn alt" id="ydnew">Start over</button>`:`<button class="btn" id="start">Start ${L.yard?'yard test':'road test'}</button>`}<button class="btn alt" id="back">Back to levels</button></div><p class="err-msg" id="berr"></p>`;
  gfxFill($('gfxtop'),'t');$('assist').checked=!!save.settings.assist;$('sqchk').checked=save.settings.signq!==false;$('sgxchk').checked=!!save.settings.signx;if($('coachchk')){$('coachchk').checked=!!save.settings.coach;$('coachrow').hidden=false,$('sgxrow').hidden=false}syncCamUI();
- $('start').onclick=()=>startStage(L);$('back').onclick=showLevels;
+ $('start').onclick=()=>startStage(L);$('back').onclick=showLevels;if(yn)$('ydnew').onclick=()=>{ydSet(null);startStage(L)};
  show('s-brief');carBox($('carbox2'));
 }
 loadAds();
@@ -4193,13 +4208,20 @@ $('sgxchk').addEventListener('change',()=>{save.settings.signx=$('sgxchk').check
 $('sqchk').addEventListener('change',()=>{save.settings.signq=$('sqchk').checked;persist();saveSettingsCloud()});
 async function startStage(L){
  stopGame();const v=save.profile.code;
- if(L.yard){G=newYard(v);G.stage=L;$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
+ if(L.yard){G=newYard(v);G.stage=L;if(!MOCK&&!save.settings.coach){yardFrom(G,ydGet());if(G.yi)loadMan()}$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
  else{const b=$('start');b.disabled=true;b.textContent='Loading map…';
   try{const M=await loadMap(L.toll?'midrand':save.settings.map||'sandton');G=newRoad(L,M,v);G.stage=L;say('Follow the yellow route. Keep left.');}catch(e){b.disabled=false;b.textContent='Start road test';$('berr').textContent='The map could not load. Check your connection and try again.';return}
   $('play-title').textContent=L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`;$('play-place').textContent=G.mis?`${G.M.name} · pick up ${G.mis.who} outside ${G.mis.list[0].name}`:G.dest?`${G.M.name} · to ${G.dest.name}`:`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
  if(save.settings.coach&&!MOCK){G.coach=newCoach(null);if(G.mode==='yard')coachYardInit()}
- renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop);
+ play();
 }
+function play(){renderSheet();syncCamUI();$('stage').classList.toggle('yardm',G.mode==='yard');show('s-play');sizeCanvas();last=performance.now();raf=requestAnimationFrame(loop)}
+/* carry on after an immediate fail: back to just before the mistake, or to the start of the car park */
+function safeSpot(g){const q=g.sf||[],P=g.P;for(let i=q.length-1;i>0;i--)if(g.t-q[i].t>4&&Math.hypot(q[i].x-P.x,q[i].y-P.y)>45)return q[i];return q[0]||null}
+function carryOn(g){stopGame();G=g;const lot=g.mode==='yard',sn=lot?null:safeSpot(g),k0=lot?g.l0:{s:sn.score,n:sn.n};
+ g.failed=null;g.over=g.done=false;g.cmsg=false;g.score=k0.s;g.pens=g.pens.slice(0,k0.n).map(x=>({...x,old:1}));g.toasts=[];g.keys={};g.ind=0;g.tm={};g.cd={};g.paused=false;
+ if(lot)lotMan();else{crClear();coRestore(sn);g.P.v=0;g.P.gear='D';g.appr=g.turn=g.laneArrive=g.laneRoad=g.wsIn=g.qPend=g.sgn=g.amb=g.loc=g.nearJ=null;g.sq=g.sq.slice(0,sn.sq);if(sn.mis)g.mis=sn.mis;g.sf=[sn];g.lastObs=g.t;for(const c of g.M.clusters)c.trapped=false}
+ play()}
 function stopGame(){cancelAnimationFrame(raf);adFlush();$('cuebtn').hidden=true;$('cuebtn')._k='';G=null;DEMOPH=null;for(const i of ['coach','cbanner','cmsg','scard'])if($(i)){$(i).hidden=true;$(i).innerHTML=''}if($('sq')){$('sq').hidden=true;$('sq').innerHTML=''}sndStop();voxStop()}
 function renderSheet(){if(!G)return;$('sheet').innerHTML=G.pens.length?G.pens.map(p=>`<div><span>${esc(p.msg)}</span><b>${p.pts==='Fail'?'Fail':p.pts?'−'+p.pts:'Tip'}</b></div>`).join(''):'<p class="muted small">No errors yet. Keep it that way.</p>'}
 $('quit').onclick=()=>{stopGame();showLevels()};
@@ -4207,16 +4229,18 @@ $('home-btn').onclick=()=>{stopGame();MOCK=null;PTS=null;save.profile&&(user||de
 function finish(){
  if(!G||G.over)return;G.over=true;G.done=true;cancelAnimationFrame(raf);sndStop();adFlush();if(MOCK){mockPart();return}if(G.av){advFinish();return}if(G.coach){DEMOPH=null;coachFinish();return}
  const L=G.stage,p=prog(),score=G.failed?0:Math.round(G.score),pass=!G.failed&&score>=90;if(pass){SFX.pass();say('Passed',[],1)}else if(!G.failed)say('Not yet',[],1);
- for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)p.weak[x.code]=(p.weak[x.code]||0)+1;
+ for(const k in p.weak)p.weak[k]=Math.floor(p.weak[k]/2);for(const x of G.pens)if(!x.old)p.weak[x.code]=(p.weak[x.code]||0)+1;
+ if(L.yard&&pass)ydSet(null);
+ const g=G,yn=L.yard&&!pass?ydNext():null,spot=!L.yard&&L.id!==6&&G.failed?G.mode==='yard'?G.l0:safeSpot(G):null,go=yn||spot,low=spot&&(spot.s??spot.score)<90;
  const prevBest=p.best[L.id]||0;p.best[L.id]=Math.max(prevBest,score);const was=p.unlocked;if(pass&&!L.real)p.unlocked=Math.max(p.unlocked,L.id+1);persist();saveProgressCloud(save.profile.code);cloud(()=>sb.from('attempts').insert({player_id:user.id,licence_code:save.profile.code,level:L.id,map:L.yard?null:L.toll?'midrand':(save.settings.map||'sandton'),score,passed:pass,fail_reason:G.failed?G.failed.msg.slice(0,200):null}));
  const next=L.real?REAL.find(x=>x.id===L.id+1):STAGES[L.id+1],newly=L.real?pass&&prevBest<90:p.unlocked>was;
  $('res-main').innerHTML=`<span class="muted">${L.yard?'Yard test':L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`}${G.M?' · '+esc(G.M.name):''}</span>
   <div class="score ${pass?'pass':'fail'}">${G.failed?'Fail':score}</div>${G.failed?'':`<div class="sbar ${pass?'pass':''}" style="--p:${score}" aria-hidden="true"><i></i></div>`}
   <div class="verdict ${pass?'pass':'fail'}">${pass?(L.id===6?'You passed the mock test':'Passed'):G.failed?'Immediate fail':'Not yet'}</div>
-  <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>
-  <div class="acts">${gated()&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">${payOn()?'Subscribe to unlock':`Create free account to unlock level ${next.id}`}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next?'alt':''}" id="r-again">${pass?'Do it again':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
+  <p>${pass?(next?(newly?`${next.yard||next.real?'':'Level '+next.id+', '}${next.name}, is now unlocked.`:'You can move on to the next level.'):L.real?'You finished every real-life driving level.':'You cleared every level. You are ready for the real K53.'):G.failed?`${esc(G.failed.msg)}. On the real test the examiner would stop you here.`:`You need 90 or more to unlock the next level. You lost ${100-score} points.`}</p>${go?`<p data-notr>${esc(L_(yn?'Do only the manoeuvres that still need work. The ones you did well still count.':low?'You can carry on for practice, but you have lost too many points to pass this time.':g.mode==='yard'?'Carry on from the car park. The points you lost before that still count.':'Carry on from just before the mistake. The points you lost before that still count.'))}</p>`:''}
+  <div class="acts">${go?`<button class="btn" id="r-go" data-notr>${esc(L_('Continue')+(yn?': '+L_(YNAME[yn]):''))}</button>`:''}${gated()&&next&&next.id>DEMO_MAX?`<button class="btn" id="r-signup">${payOn()?'Subscribe to unlock':`Create free account to unlock level ${next.id}`}</button>`:pass&&next?`<button class="btn" id="r-next">Next level</button>`:''}<button class="btn ${pass&&next||go?'alt':''}" id="r-again">${pass?'Do it again':go?'Start over':'Try again'}</button><button class="btn alt" id="r-lv">All levels</button></div>`;
  $('res-errs').innerHTML=(G.sq&&G.sq.length?`<p><b>${esc(L_('Sign questions: {0} of {1} right',G.sq.filter(x=>x).length,G.sq.length))}</b></p>`:'')+(G.pens.length?errHTML(G.pens):'<p>A clean drive. No errors recorded.</p>');
- $('r-again').onclick=()=>brief(L);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goUnlock;
+ $('r-again').onclick=()=>{if(L.yard)ydSet(null);brief(L)};if(go)$('r-go').onclick=()=>yn?startStage(L):carryOn(g);$('r-lv').onclick=showLevels;if($('r-next'))$('r-next').onclick=()=>brief(next);if($('r-signup'))$('r-signup').onclick=goUnlock;
  G=null;show('s-result');
 }
 
