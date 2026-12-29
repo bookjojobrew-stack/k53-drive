@@ -351,6 +351,10 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
 .res .acts .btn,.quiz .acts .btn{flex:1 1 140px}}
 @media (max-width:385px){.top{column-gap:8px;padding-inline:12px}.top .logo{gap:6px}.logo b{font-size:20px}.langsel select{max-width:98px}.who span.pill{display:none}.top .who{justify-content:flex-end}.top .who .pill{padding:6px 10px;font-size:13px}}
 @media(max-width:620px){#r-go,#s-brief #start:has(+#ydnew){flex:1 1 100%}#s-brief .acts:has(#ydnew){flex-wrap:wrap}}
+#devbox:not([hidden]){position:fixed;inset:0;z-index:60;display:flex;padding:16px;overflow:auto;background:rgba(4,20,13,.72)}
+#devbox .card{width:100%;max-width:460px;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,.35)}#devbox h2{font-size:30px;margin:0 0 10px;overflow-wrap:anywhere}#devbox p{margin:0 0 12px}
+#devbox .err-msg{margin:12px 0 0;min-height:0}#devbox .err-msg:empty{display:none}#devbox .acts{display:grid;gap:10px;margin-top:16px}#devbox .btn{width:100%;margin:0;min-height:48px}
+.devrow{border:1px solid var(--line,#c5d2cb);border-radius:12px;padding:12px 14px;margin:0 0 10px;display:grid;gap:8px}.devrow span{display:block}
 .ydok{color:var(--good,#178a4c);font-weight:700;white-space:nowrap}
 </style>
 </head>
@@ -533,13 +537,14 @@ main{padding:14px 14px 28px}.hero{min-height:420px}
     <div class="quiz card" id="lt"></div>
   </section>
 </main>
+<div id="devbox" role="alertdialog" aria-modal="true" aria-labelledby="dev-h" hidden data-notr></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 /* ================= language ================= */
 const LANGS=[['en','English'],['af','Afrikaans'],['zu','isiZulu'],['xh','isiXhosa'],['nso','Sepedi'],['st','Sesotho'],['tn','Setswana'],['ts','Xitsonga'],['ss','siSwati'],['ve','Tshivenḓa'],['nr','isiNdebele']];
-const LANG_KEY='k53drive.lang',I18N_V=25;
+const LANG_KEY='k53drive.lang',I18N_V=26;
 let LANG='en',DICT=null,PAT=[],TRC=new Map();const DICTS={};
 function trLookup(s){const k=s.trim();if(!k)return s;const v=DICT[k];if(v)return k===s?v:s.replace(k,v);
  if(k.endsWith('.')){const q=k.slice(0,-1);if(DICT[q])return s.replace(k,DICT[q]+'.');const p=q.split('. ');if(p.length>1&&p.every(x=>DICT[x+'.']))return s.replace(k,p.map(x=>DICT[x+'.']).join(' '))}
@@ -4169,7 +4174,7 @@ function showLevels(){MOCK=null;PTS=null;stopGame();clearInterval(lTick);LT=null
  nextUp(p,v,mname,gate);show('s-levels');useCar();carBox($('carbox'));syncInstall();
 }
 $('mapsel').addEventListener('change',()=>{save.settings.map=$('mapsel').value;persist();saveSettingsCloud();showLevels()});
-let curBrief=null;function onLangChange(){if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
+let curBrief=null;function onLangChange(){if(DEV.st)devDraw();if(!$('s-sub').hidden){if($('sub-body').children.length&&!payBusy)renderSub()}else if(!$('s-brief').hidden&&curBrief)brief(curBrief);else if(!$('s-levels').hidden)showLevels();else if(!$('s-pre').hidden&&PTS)renderPT();else if(!$('s-learn').hidden){if(!LT)learnHub();else if(!LT.done)renderLT()}}
 function brief(L){if(gated()&&L.id>DEMO_MAX){goUnlock();return}curBrief=L;
  const v=VEH[save.profile.code],p=prog(),m=MAPS.find(x=>x.id===(L.toll?'midrand':save.settings.map||'sandton'));
  const notes=[],yd=L.yard&&!save.settings.coach?ydGet():{},yn=L.yard&&!save.settings.coach?ydNext():null;
@@ -4565,15 +4570,40 @@ $('authform').addEventListener('submit',async e=>{e.preventDefault();const email
  }catch(err){$('aerr').textContent=niceErr(err)}finally{btn.disabled=false;$('apass').value=''}});
 $('newpass').addEventListener('submit',async e=>{e.preventDefault();const pw=$('npass').value;if(pw.length<6){$('nerr').textContent='At least 6 characters, please.';return}
  const {error}=await sb.auth.updateUser({password:pw});$('npass').value='';if(error){$('nerr').textContent=niceErr(error);return}await afterLogin()});
-async function logout(){stopGame();SUB=null;payMsg='';try{await sb.auth.signOut()}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode('in');showCard('authform');show('s-home')}
+/* ---- one learner per account: one device plays at a time, two devices at most. The server decides (k53_device). ---- */
+const DEV={st:null,d:null,busy:false,seen:Date.now(),else:false};
+const devId=()=>{let i=lsGet('k53drive.device');if(!/^[0-9a-f-]{36}$/.test(i||'')){i=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));lsSet('k53drive.device',i)}return i};
+const devKind=()=>{const u=navigator.userAgent;if(isIOS())return(/iphone|ipod/i.test(u)?'iphone':'ipad')+(isStandalone()?'-app':'-web');return/android/i.test(u)?'android':/windows/i.test(u)?'windows':/macintosh/i.test(u)?'mac':'other'};
+const devName=k=>L_(/^iphone/.test(k)?'iPhone':/^ipad/.test(k)?'iPad':k==='mac'?'Mac':k==='android'?'Android device':k==='windows'?'Windows computer':'Another device');
+async function devCall(act,old,ms=8000){let t;try{return await Promise.race([sb.rpc('k53_device',{p_device:devId(),p_kind:devKind(),p_act:act,p_old:old||null}).then(q=>{if(q.error)throw q.error;return q.data}),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),ms)})])}finally{clearTimeout(t)}}
+/* asks the server now and then. No answer (offline, server down) never stops anyone from playing. */
+async function devBeat(){if(!sb||!user||demo||!save.profile||DEV.st||DEV.busy||document.hidden||!navigator.onLine||Date.now()-DEV.seen>18e4)return;
+ const uid=user.id;DEV.busy=true;try{const d=await devCall('beat');if(user&&user.id===uid)devSet(d)}catch(e){console.warn('Device check failed',e.message)}finally{DEV.busy=false}}
+function devSet(d){const on=!!d&&['new','busy','full'].includes(d.state);DEV.st=on?d.state:null;DEV.d=on?d:null;for(const e of document.querySelectorAll('header.top,main'))e.inert=on;
+ if(on){if(G){G.keys={};G.paused=true}sndStop();voxStop()}devDraw();if(on)$('devbox').querySelector('button').focus()}
+function devDraw(msg){const el=$('devbox'),d=DEV.d;el.hidden=!d;if(!d){el.innerHTML='';return}
+ const nm=(save.profile&&save.profile.name||'').trim().split(/\s+/)[0]||'',T=(t,...a)=>esc(L_(t,...a)),B=(id,t,alt,...a)=>`<button type="button" class="btn ${alt?'alt':''}" id="${id}">${T(t,...a)}</button>`;let h;
+ if(d.state==='new')h=`<h2 id="dev-h">${T('Is this you, {0}?',nm)}</h2><p>${T('This device is new to this account. Every learner needs their own account, because the levels, results and weak spots here belong to {0}.',nm)}</p><div class="acts">${B('dev-yes','Yes, I am {0}',0,nm)}${B('dev-no','No, I am someone else',1)}</div>`;
+ else if(d.state==='busy')h=`<h2 id="dev-h">${T('Your account is being used on another device')}</h2><p>${T('Only one person at a time can play on an account. It is open on this device: {0}.',devName(d.kind||''))}</p><div class="acts">${B('dev-take','Play here instead')}${B('dev-no','No, I am someone else',1)}${B('dev-out','Log out',1)}</div>`;
+ else h=`<h2 id="dev-h">${T('This account is already on two devices')}</h2>${d.left>0?`<p>${T('To play here, remove one of them. You can do this 3 times in 30 days.')}</p>${d.devices.map(x=>`<div class="devrow"><div><b>${esc(devName(x.kind))}</b><span class="muted small">${T('Last used: {0}',payDate(x.seen))}</span></div><button type="button" class="btn alt" data-old="${esc(x.id)}">${T('Remove it and play here')}</button></div>`).join('')}`:`<p>${T('You have changed devices 3 times in 30 days. You can change again on {0}. Your other devices still work.',payDate(d.next))}</p>`}<div class="acts">${B('dev-no','No, I am someone else',!!(d.left>0))}${B('dev-out','Log out',1)}</div>`;
+ el.innerHTML=`<div class="card">${h}<p class="err-msg" role="alert" id="dev-err">${msg?T(msg):''}</p></div>`;
+ const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};on('dev-yes',()=>devDo('add'));on('dev-take',()=>devDo('take'));on('dev-out',()=>logout());on('dev-no',()=>{DEV.else=true;logout()});
+ el.querySelectorAll('[data-old]').forEach(b=>b.onclick=()=>devDo('replace',b.dataset.old))}
+async function devDo(act,old){if(DEV.busy)return;DEV.busy=true;const uid=user&&user.id;document.querySelectorAll('#devbox button').forEach(b=>b.disabled=true);let d=null,bad=false;
+ try{d=await devCall(act,old)}catch(e){bad=true}DEV.busy=false;if(!user||user.id!==uid)return;
+ if(!bad){DEV.seen=Date.now();devSet(d)}else if(!navigator.onLine)devSet(null);else devDraw('Something went wrong. Please try again.')}
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,e=>{const idle=Date.now()-DEV.seen>18e4;DEV.seen=Date.now();if(idle)devBeat();if(DEV.st&&ev==='keydown')e.stopImmediatePropagation()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){DEV.seen=Date.now();devBeat()}});
+setInterval(devBeat,30000);
+async function logout(){if(DEV.st)devSet(null);if(sb&&user)try{await devCall('leave',null,2000)}catch(e){}stopGame();SUB=null;payMsg='';try{await sb.auth.signOut({scope:'local'})}catch(e){}user=null;save={profile:null,progress:{},settings:{assist:true,map:null}};fillHome();setMode(DEV.else?'up':'in');if(DEV.else)$('auth-sub').textContent='Your own account is free to create. Your levels and results will be your own.';showCard('authform');show('s-home')}
 let loading=false;
-async function afterLogin(){if(loading)return;loading=true;demo=false;showCard('boot-card');$('boot-card').textContent='Loading your progress…';const subP=loadSub();
+async function afterLogin(){if(loading)return;loading=true;demo=false;DEV.else=false;DEV.seen=Date.now();showCard('boot-card');$('boot-card').textContent='Loading your progress…';const subP=loadSub();
  try{let local=null;try{if(localStorage.getItem(PEND()))local=JSON.parse(localStorage.getItem(cacheKey()))}catch(_){}
   if(local&&local.profile){save=local;setTimeout(flushSync,0)}else await loadCloud()}
  catch(e){try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.progress)save=c}catch(_){}toastPage(navigator.onLine?'Could not load your saved progress. Using what is saved on this device.':'You are offline. Using the progress saved on this device. It will sync when you are back online.')}
  await subP;loading=false;if(!user)return;fillHome();
  if(!save.profile){try{const old=JSON.parse(localStorage.getItem('k53drive.v2')),dm=demoSave();if(old&&old.profile&&!Object.keys(save.progress).length){save.profile=null;save.progress=old.progress||{};save.settings={assist:true,map:null,...(old.settings||{})};fillHomeFrom(old.profile)}else if(dm&&dm.profile&&!Object.keys(save.progress).length){save.progress=dm.progress||{};for(const c in save.progress)save.progress[c].unlocked=Math.min(save.progress[c].unlocked,DEMO_MAX+1);save.settings={assist:true,map:null,...(dm.settings||{})};const r=$('veh-'+dm.profile.code);if(r)r.checked=true;$('prof-sub').textContent='Your demo progress will be saved to your new account.'}}catch(_){}}
- if(save.profile){showLevels();if(payRef&&payOn()){if(payRef==='cancelled'){payRef=null;showSub('Payment cancelled. You have not been charged.')}else checkPay()}}else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
+ if(save.profile){showLevels();devBeat();if(payRef&&payOn()){if(payRef==='cancelled'){payRef=null;showSub('Payment cancelled. You have not been charged.')}else checkPay()}}else{showCard('signup');$('go').textContent='Save profile and start';show('s-home')}}
 function start(data){
  fillHome();setMode('up');show('s-home');
 
