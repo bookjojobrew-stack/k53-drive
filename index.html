@@ -1700,9 +1700,10 @@ function yardFrom(g,d){g.skip=d;for(const k of g.list)if(d[k])for(const x of d[k
 function newYard(code){
  useCar();const v=VEH[code],P=newPlayer(0,0,0);
  const g={mode:'yard',v,P,t:0,score:100,pens:[],ind:0,indAt:-9,lastObs:-9,keys:{},cd:{},tm:{},toasts:[],list:YARDSETS[code],yi:0,cam:{x:0,y:0,h:Math.PI/2,z:10},S:{}};
- G=g;loadMan();return g;
+ G=g;loadMan(1);return g;
 }
-function loadMan(){crClear();
+/* quiet: set the yard up without the voice, because the player may carry on at a later manoeuvre */
+function loadMan(quiet){crClear();
  const v=G.v,kind=G.list[G.yi],L=fullLen(v),W=v.wid,big=v.key==='EC'?1.7:v.key==='C1'?1.3:1;
  const Y={kind,lines:[],kerbs:[],poles:[],cones:[],moves:0,lastDir:0,still:9,allowed:0,ok:0,phase:0};
  let st;
@@ -1728,7 +1729,7 @@ function loadMan(){crClear();
  if(kind==='estop'){Y.lines=[[-3,-2,-3,170],[3,-2,3,170]];Y.follow=true;st=[-1.2,1,Math.PI/2];Y.text='Ride straight and reach at least 30 km/h. When STOP appears, stop as quickly as you safely can.';Y.goal=()=>Y.phase===3}
  if(kind==='mall'||kind==='hosp')st=lot(Y,v,kind);
  G.P=newPlayer(st[0],st[1],st[2]);G.P.th=st[2];if(G.v.trailer){G.P.x+=Math.cos(st[2])*(G.v.trailer.len-5);}
- G.Y=Y;G.ind=0;G.keys={};say(YNAME[kind]);say(Y.text);if(G.coach)coachYardInit();
+ G.Y=Y;G.ind=0;G.keys={};if(!quiet){if(G.saidMan!==kind){voxStop();G.saidMan=kind}say(YNAME[kind]);say(Y.text)}if(G.coach)coachYardInit();
 }
 function segX(a,b,c,d){const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
 function inPoly(p,P){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins}
@@ -4737,7 +4738,7 @@ $('sgxchk').addEventListener('change',()=>{save.settings.signx=$('sgxchk').check
 $('sqchk').addEventListener('change',()=>{save.settings.signq=$('sqchk').checked;persist();saveSettingsCloud()});
 async function startStage(L){
  stopGame();const v=save.profile.code;
- if(L.yard){G=newYard(v);G.stage=L;if(!MOCK&&!coachOn()){yardFrom(G,ydGet());if(G.yi)loadMan()}$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
+ if(L.yard){G=newYard(v);G.stage=L;if(!MOCK&&!coachOn())yardFrom(G,ydGet());loadMan();$('play-title').textContent='Yard test';$('play-place').textContent=VEH[v].code+' · '+YARDSETS[v].map(k=>YNAME[k]).join(', ')}
  else{const b=$('start');b.disabled=true;b.textContent='Loading map…';
   try{const M=await loadMap(L.toll?'midrand':save.settings.map||'sandton');G=newRoad(L,M,v);G.stage=L;say('Follow the yellow route. Keep left.');}catch(e){b.disabled=false;b.textContent='Start road test';$('berr').textContent='The map could not load. Check your connection and try again.';return}
   $('play-title').textContent=L.real?`Real-life: ${L.name}`:`Level ${L.id}: ${L.name}`;$('play-place').textContent=G.mis?`${G.M.name} · pick up ${G.mis.who} outside ${G.mis.list[0].name}`:G.dest?`${G.M.name} · to ${G.dest.name}`:`${G.M.name} · ${(G.route.len/1000).toFixed(1)} km route`}
