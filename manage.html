@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Schools and checks | K53 Drive</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#0b4a31;--ink:#10201a;--soft:#43544c;--line:#d5e0da}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f7f7f1;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--g);color:#fff;border-bottom:4px solid #ffc72c;padding:14px max(16px,4vw);font:700 24px "Barlow Condensed",sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 16px 60px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;color:var(--g);line-height:1.1;margin:0 0 10px}h1{font-size:36px}h2{font-size:24px;margin-top:34px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 28px}
+label{display:grid;gap:4px;font-weight:600}select,input,button{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:inherit;max-width:100%}
+button,.btn{background:var(--g);color:#fff;border-color:var(--g);font-weight:700;cursor:pointer}.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:11px 18px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b5480f;outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{color:var(--soft);font-weight:600}
+.big{font:700 54px/1 "Barlow Condensed",sans-serif;color:var(--g);margin:14px 0 4px}.soft{color:var(--soft)}.warn{background:#fdecc0;border-radius:10px;padding:12px 16px}
+@media print{.ctl,.noprint{display:none!important}body{background:#fff}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding-top:16px}h2{break-after:avoid}tr{break-inside:avoid}}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 8px}.top div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.top .big{margin:0 0 6px;font-size:46px}.top p{margin:0}td.why{white-space:normal;text-align:left;min-width:170px}th.why{text-align:left}a{color:var(--g)}main p{max-width:70ch}
+td .btn,td button{margin:2px 6px 2px 0;padding:6px 14px;min-height:44px}.alt{background:#fff;color:var(--g)}</style></head><body><header>K53 Drive</header>
+<main><h1>Schools and checks</h1><p id="msg" role="status">Loading…</p>
+<div id="app" hidden><div id="out"></div>
+ <h2>About this page</h2>
+ <p>Phone a driving school before you open it. Once it is open, learners who join show the instructor their name, progress and test date, and some learners are under 18.</p>
+ <p>Closing a school stops the instructor from seeing learners straight away. Learners keep their own accounts.</p>
+ <p>A refused drive is one whose time or speeds did not make sense. It can happen to an honest player with a bad connection, so look at the number before you hide someone.</p>
+ <p><a href="results.html">Results</a> · <a href="report.html">Billboard report</a></p>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>Number(v||0).toLocaleString('en-ZA'),day=d=>new Date(d).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});
+const say=t=>{$('msg').innerHTML=t;$('msg').hidden=!t},ST={waiting:'Waiting for you',open:'Open',closed:'Closed'};
+const table=(H,R)=>`<div class="scroll"><table><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const btn=(w,id,to,t,sure)=>`<button type="button" class="${to==='open'?'':'alt'}" data-what="${w}" data-id="${esc(id)}" data-to="${to}" ${sure?`data-ask="${sure}"`:''}>${t}</button>`;
+let sb;
+function draw(D){$('out').innerHTML=`<div class="top">${[[D.schools.filter(s=>s.status==='waiting').length,'driving schools waiting for you'],[D.invited,'learners joined through a friend'],[D.runs.ok,'drives counted in the last 30 days'],[D.runs.bad,'drives refused in the last 30 days']].map(([a,b])=>`<div><p class="big">${n(a)}</p><p>${b}</p></div>`).join('')}</div>
+ <h2>Driving schools</h2>${D.schools.length?table(['School','Town','Phone','Asked on','Learners','Status',''],D.schools.map(s=>[esc(s.name),esc(s.town),`<a href="tel:${esc(s.phone.replace(/ /g,''))}">${esc(s.phone)}</a>`,day(s.at),n(s.n),ST[s.status]||'',(s.status!=='open'?btn('school',s.id,'open','Open'):'')+(s.status!=='closed'?btn('school',s.id,'closed',s.status==='waiting'?'Refuse':'Close','Click again to be sure'):'')])):'<p>No driving school has asked for an account yet.</p>'}
+ <h2>Leaderboard checks</h2>${D.board.length?table(['Nickname','Times reported','Refused drives','On the board',''],D.board.map(b=>[esc(b.nick),n(b.reports),n(b.bad),b.hidden?'Hidden':'Yes',b.hidden?btn('board',b.ref,'show','Show again'):btn('board',b.ref,'hide','Hide')])):'<p>Nothing to look at. Players show up here when others report them or when 3 or more of their drives are refused.</p>'}`;
+ for(const b of $('out').querySelectorAll('[data-to]'))b.onclick=async()=>{if(b.dataset.ask&&!b.dataset.sure){b.dataset.sure=1;b.textContent=b.dataset.ask;return}b.disabled=true;let q;try{q=await sb.rpc('k53_admin_set',{p_what:b.dataset.what,p_id:b.dataset.id,p_to:b.dataset.to})}catch(e){q={error:e}}if(q.error){b.disabled=false;say('That did not work. Check your internet and try again.');return}load()}}
+async function load(){let q;try{q=await sb.rpc('k53_admin')}catch(e){q={error:e}}
+ if(q.error){$('app').hidden=true;say(q.error.code==='42501'?'This page is only for the owner of K53 Drive. Log in to the game with the owner’s account, then open this page again. <a href="./">Open the game</a>':'This page could not load. Check your internet and refresh it.');return}
+ say('');$('app').hidden=false;draw(q.data)}
+(async()=>{if(!window.supabase){say('This page could not load. Check your internet and refresh it.');return}sb=supabase.createClient('https://xszlmycrptbhlvpzcawt.supabase.co','sb_publishable_d7kzVNZZ89PkLynnT97sqQ_y-omm01p');
+ const {data}=await sb.auth.getSession();if(!data.session){say('Log in to the game first, in this same browser, then come back to this page. <a href="./">Open the game</a>');return}load()})();
+</script></body></html>
