@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Results | K53 Drive</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#0b4a31;--ink:#10201a;--soft:#43544c;--line:#d5e0da}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f7f7f1;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--g);color:#fff;border-bottom:4px solid #ffc72c;padding:14px max(16px,4vw);font:700 24px "Barlow Condensed",sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 16px 60px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;color:var(--g);line-height:1.1;margin:0 0 10px}h1{font-size:36px}h2{font-size:24px;margin-top:34px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 28px}
+label{display:grid;gap:4px;font-weight:600}select,input,button{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:inherit;max-width:100%}
+button,.btn{background:var(--g);color:#fff;border-color:var(--g);font-weight:700;cursor:pointer}.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:11px 18px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b5480f;outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{color:var(--soft);font-weight:600}
+.big{font:700 54px/1 "Barlow Condensed",sans-serif;color:var(--g);margin:14px 0 4px}.soft{color:var(--soft)}.warn{background:#fdecc0;border-radius:10px;padding:12px 16px}
+@media print{.ctl,.noprint{display:none!important}body{background:#fff}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding-top:16px}h2{break-after:avoid}tr{break-inside:avoid}}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 8px}.top div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.top .big{margin:0 0 6px;font-size:46px}.top p{margin:0}td.why{white-space:normal;text-align:left;min-width:170px}th.why{text-align:left}a{color:var(--g)}main p{max-width:70ch}
+</style></head><body><header>K53 Drive</header>
+<main><h1 id="h">Results</h1><p id="msg" role="status">Loading…</p>
+<div id="app" hidden>
+ <div class="ctl"><label>Period<select id="per"></select></label><button type="button" id="csv">Download spreadsheet</button><button type="button" id="pdf">Print or save as PDF</button></div>
+ <div id="out"></div>
+ <h2>About these numbers</h2>
+ <p>Your own account is left out, and so are demo players unless a line says so. Test accounts you made for other people are still counted. Percentages appear once there are at least 10 learners or tests, because a percentage of a handful of people is misleading.</p>
+ <p>Test results are what learners tell us themselves. They show how learners who used K53 Drive did. They do not prove that the game is the reason, so say it that way to investors.</p>
+ <p class="soft">Totals only. This page never shows names or who gave which answer. Days follow South African time. Daily visits are recorded from 31 December 2026, so earlier visits are only partly counted.</p>
+ <p class="noprint"><a href="report.html">Open the billboard report</a></p>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>Number(v||0).toLocaleString('en-ZA');
+const LV={0:'Yard test',1:'Quiet streets',2:'Busier streets',3:'Rush hour',4:'Night drive',5:'Rain',6:'K53 mock road test',11:'Minibus taxis',12:'Pick up a friend',13:'Trip to the mall',14:'Hospital run',15:'Freeway and toll plaza'};
+const LANGS=['af','nr','nso','ss','st','tn','ts','ve','xh','zu'];
+let D=null,EN=null;const say=t=>{$('msg').innerHTML=t;$('msg').hidden=!t};
+const of=(a,b)=>!b?'None yet':b<10?`${n(a)} of ${n(b)}`:`${Math.round(a/b*100)}% (${n(a)} of ${n(b)})`;
+const table=(H,R,w)=>`<div class="scroll"><table><tr>${H.map((h,i)=>`<th scope="col"${i===w?' class="why"':''}>${h}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map((c,i)=>`<td${i===w?' class="why"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const monName=m=>new Date(m+'-15T12:00:00Z').toLocaleDateString('en-ZA',{month:'long',year:'numeric'});
+const test=g=>D.tests.find(t=>t.goal===g)||{passed:0,failed:0,learners:0,lpassed:0,fin:0,finpass:0};
+/* older results were saved in the learner's own language: turn those back into English so the same mistake counts once */
+async function english(){if(EN||!D.fails.length)return;const get=async l=>{try{return await(await fetch(`i18n/${l}.json?v=${D.today}`)).json()}catch(e){return {}}};const all=await Promise.all(LANGS.map(get)),m=new Map();for(const d of all)for(const k in d)if(!m.has(d[k]))m.set(d[k],k);const keys=new Set(all.flatMap(d=>Object.keys(d)));EN=t=>keys.has(t)?t:m.get(t)||t}
+const why=l=>{const m=new Map();for(const f of D.fails)if(f.level===l){const k=EN?EN(f.why):f.why;m.set(k,(m.get(k)||0)+Number(f.n))}return[...m].sort((a,b)=>b[1]-a[1])[0]};
+const levels=()=>D.levels.map(l=>{const w=why(l.level);return[LV[l.level]||'Level '+l.level,l.learners,l.passed,(l.tries/l.learners).toFixed(1),w?`${w[0]} (${w[1]})`:'']});
+function draw(){const all=!$('per').value,d=test('drive'),l=test('learn'),pn=all?'All time':monName($('per').value);$('h').textContent='Results, '+(all?'all time':pn);document.title=$('h').textContent+' | K53 Drive';
+ const mem=D.play.find(p=>p.member)||{},dem=D.play.find(p=>!p.member)||{},mins=p=>n(Math.round((p.seconds||0)/60));
+ let h=`<div class="top">${[[all?D.learners:D.joined,all?'learners with an account':'learners joined'],[all?D.active7:D.active,all?'learners active in the last 7 days':'learners active'],[d.lpassed,'learners say they passed their driving test'],[l.lpassed,"learners say they passed their learner's test"]].map(([a,b])=>`<div><p class="big">${n(a)}</p><p>${b}</p></div>`).join('')}</div>`;
+ h+='<h2>Did they pass?</h2>'+(d.passed+d.failed+l.passed+l.failed?table(['Test','Passed','Did not pass','Pass rate'],[['Driving test',n(d.passed),n(d.failed),of(d.passed,d.passed+d.failed)],["Learner's test",n(l.passed),n(l.failed),of(l.passed,l.passed+l.failed)]])+(d.fin?`<p>Learners who had finished all 7 levels before their driving test passed ${of(d.finpass,d.fin)}. Those who had not: ${of(d.passed-d.finpass,d.passed+d.failed-d.fin)}.</p>`:''):'<p>No answers yet. The game asks learners the day after their test date.</p>');
+ h+=`<p>${n(D.waiting)} ${D.waiting===1?'test date has':'test dates have'} passed without an answer. ${n(D.coming)} ${D.coming===1?'test is':'tests are'} coming up in the next 30 days.</p>`;
+ if(all)h+='<h2>Do they keep playing?</h2>'+table(['After signing up','Learners who came back'],[['On a later day',of(D.again.n,D.again.of)],['A week or more later',of(D.week.n,D.week.of)],['A month or more later',of(D.month.n,D.month.of)]])+`<p>${of(D.reach[6],D.learners)} finished all 7 levels. ${n(D.board)} joined the leaderboard.</p>`;
+ h+='<h2>Where do they get stuck?</h2>'+(D.levels.length?table(['Level','Learners who tried','Learners who passed','Tries each','Most common reason for failing'],levels().map(r=>[esc(r[0]),n(r[1]),n(r[2]),r[3],esc(r[4]||'None')]),4):'<p>No levels were played with an account in this period.</p>');
+ h+='<h2>Time on the road</h2>'+table(['Players','Drives','Minutes'],[['With an account',n(mem.drives),mins(mem)],['Free demo',n(dem.drives),mins(dem)]])+'<p class="soft">This table includes your own drives.</p>';
+ if(all){h+='<h2>Month by month</h2>'+table(['Month','Joined','Active'],D.months.map(m=>[monName(m.m),n(m.joined),n(m.active)]));if(D.provinces.length)h+='<h2>Where they live</h2>'+table(['Province','Learners'],D.provinces.map(p=>[esc(p.p),n(p.n)]))}
+ $('out').innerHTML=h}
+let run=0;async function load(){const m=$('per').value,k=++run,a=m?{p_from:m+'-01',p_to:m+'-'+new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate()}:{};say('Loading…');let q;try{q=await sb.rpc('k53_results',a)}catch(e){q={error:e}}if(k!==run)return;
+ if(q.error){$('app').hidden=true;say(q.error.code==='42501'?'This page is only for the owner of K53 Drive. Log in to the game with the owner’s account, then open this page again. <a href="./">Open the game</a>':'The results could not load. Check your internet and refresh the page.');return}
+ D=q.data;await english();if(k!==run)return;if(!m){const keep=$('per').value;$('per').innerHTML='<option value="">All time</option>'+D.months.slice().reverse().map(x=>`<option value="${x.m}">${monName(x.m)}</option>`).join('');$('per').value=keep}say('');$('app').hidden=false;draw()}
+$('per').innerHTML='<option value="">All time</option>';$('per').onchange=load;$('pdf').onclick=()=>print();
+$('csv').onclick=()=>{const c=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},d=test('drive'),l=test('learn'),R=[['K53 Drive results',$('per').value||'All time'],[],['Learners with an account',D.learners],['Joined in this period',D.joined],['Active in this period',D.active],['Active in the last 7 days',D.active7],[],['Test','Passed','Did not pass'],['Driving test',d.passed,d.failed],["Learner's test",l.passed,l.failed],[],['Came back','Learners','Out of'],['On a later day',D.again.n,D.again.of],['A week or more later',D.week.n,D.week.of],['A month or more later',D.month.n,D.month.of],[],['Level','Learners who tried','Learners who passed','Tries each','Most common reason for failing'],...levels(),[],['Month','Joined','Active'],...D.months.map(m=>[m.m,m.joined,m.active]),[],['Province','Learners'],...D.provinces.map(p=>[p.p,p.n])];const u=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`k53-drive-results-${$('per').value||'all-time'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+let sb;(async()=>{if(!window.supabase){say('The results could not load. Check your internet and refresh the page.');return}sb=supabase.createClient('https://xszlmycrptbhlvpzcawt.supabase.co','sb_publishable_d7kzVNZZ89PkLynnT97sqQ_y-omm01p');
+ const {data}=await sb.auth.getSession();if(!data.session){say('Log in to the game first, in this same browser, then come back to this page. <a href="./">Open the game</a>');return}load()})();
+</script></body></html>
